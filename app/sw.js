@@ -1,5 +1,5 @@
 /* Bộ nhớ đệm để app mở nhanh và xem được khi mạng yếu. Đổi BAN khi sửa file. */
-var BAN = "ttp-app-v1";
+var BAN = "ttp-app-v2";
 var VO = ["./", "index.html", "bao-gia.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "../san-pham.js"];
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(BAN).then(function(c){ return c.addAll(VO); })); self.skipWaiting(); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){return k!==BAN;}).map(function(k){return caches.delete(k);})); })); self.clients.claim(); });

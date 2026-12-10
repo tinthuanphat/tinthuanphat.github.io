@@ -193,6 +193,12 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
 .hd i{font-style:normal;display:grid;place-items:center;width:42px;height:42px;margin:0 auto 6px;border-radius:50%;background:var(--xanh-nhat);font-size:20px}
 .hd::before{counter-increment:b;content:counter(b);position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--xanh);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
 .hd b{display:block;color:var(--xanh-dam);font-size:14px}.hd span{color:var(--phu)}
+.cai-the{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border:0;border-radius:14px;cursor:pointer;text-align:left;
+ background:linear-gradient(135deg,#ffd34d,#ffb800);color:#3b2a00;box-shadow:0 6px 16px rgba(233,138,0,.25);animation:hienLen .45s ease both}
+.cai-the img{width:46px;height:46px;border-radius:12px;background:#fff;padding:3px;flex:none}
+.cai-the b{display:block;font-size:16px}.cai-the span{font-size:12.5px}
+.cai-the i{margin-left:auto;font-style:normal;background:#06305f;color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.cai-buoc{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.6}.cai-buoc b{color:var(--xanh-dam)}
 .combo{background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:hidden;margin-bottom:10px;animation:hienLen .45s ease both}
 .cb-anh{display:flex;align-items:center;gap:6px;padding:10px;background:var(--xanh-nhat)}
 .cb-anh div{flex:1;position:relative;cursor:pointer}
@@ -225,6 +231,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
 
 <!-- Trang chủ -->
 <section id="tab-home"><main>
+  <button class="cai-the an" id="cai-the" onclick="moCai()"><img src="icon-192.png" alt=""><div><b>Cài app Tín Thuận Phát</b><span>Có biểu tượng trên màn hình, mở nhanh, không cần đăng nhập</span></div><i>Cài đặt</i></button>
   <div class="banner" id="banner"></div>
   <div class="khung lh-the"><div><b>Tư vấn &amp; đặt hàng</b><div class="ghi" style="margin:2px 0 0" id="lh-so"></div></div>
     <div class="lh-nut"><button class="nut nut-zalo" onclick="moZalo('')">Zalo</button><a class="nut nut-do" id="lk-goi">Gọi</a><a class="nut nut-bd" id="lk-bd" target="_blank" rel="noopener">Chỉ đường</a></div></div>

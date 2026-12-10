@@ -524,7 +524,26 @@ window.bao=bao;
 /* Cài app */
 var hoiCai=null;
 window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); hoiCai=e; $("nut-cai").classList.remove("an"); });
-$("nut-cai").addEventListener("click",function(){ if(hoiCai){ hoiCai.prompt(); hoiCai=null; $("nut-cai").classList.add("an"); } });
+$("nut-cai").addEventListener("click",function(){ moCai(); });
+/* Cài app ra màn hình: Android/Chrome dùng hộp cài của trình duyệt, iPhone hiện hướng dẫn */
+function daCai(){ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+if(!daCai()){ $("cai-the").classList.remove("an"); $("nut-cai").classList.remove("an"); }
+window.addEventListener("appinstalled",function(){ $("cai-the").classList.add("an"); $("nut-cai").classList.add("an"); bao("Đã cài app. Mở bằng biểu tượng Tín Thuận Phát trên màn hình."); });
+window.chepLinkApp=function(){ var u=location.origin+location.pathname.replace(/[^/]*$/,""); var x=chep(u); if(x&&x.then) x.then(function(){bao("Đã chép link app");},function(){bao(u);}); };
+window.moCai=function(){
+  if(hoiCai){ hoiCai.prompt(); hoiCai.userChoice.then(function(){ hoiCai=null; }); return; }
+  var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
+      trongApp=/zalo|fban|fbav|instagram|line\//i.test(ua), url=location.origin+location.pathname.replace(/[^/]*$/,"");
+  var nd = trongApp
+    ? '<p>Anh/chị đang mở trong Zalo hoặc Facebook nên chưa cài được. Bấm nút <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Safari trên iPhone, Chrome trên Android), rồi bấm lại nút <b>Cài app</b>.</p>'
+    : ios
+    ? '<ol class="cai-buoc"><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên ↑) ở thanh dưới.</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b>Thêm</b>. Biểu tượng Tín Thuận Phát sẽ hiện trên màn hình.</li></ol>'
+    : '<ol class="cai-buoc"><li>Mở trang này bằng <b>Chrome</b>.</li><li>Bấm nút <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng Tín Thuận Phát sẽ hiện trên màn hình.</li></ol>';
+  $("chi-tiet").innerHTML='<div class="tam-noi" style="padding-top:22px"><h3>Cài app Tín Thuận Phát</h3><p class="ghi" style="margin:4px 0 0">Miễn phí, không cần đăng nhập. Khách lẻ xem giá và đặt hàng ngay.</p>'+nd+
+    '<p class="ghi">Gửi link cho người khác: <b>'+esc(url)+'</b></p><div class="tam-nut"><button class="nut nut-trang" onclick="chepLinkApp()">Chép link app</button><button class="nut nut-xanh" onclick="dongChiTiet()">Đã hiểu</button></div></div>';
+  $("lop").classList.add("mo");
+};
+if(/[?&]cai=1/.test(location.search) && !daCai()) setTimeout(moCai, 600);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
 
 (window.KIEU_LOC||[]).forEach(function(k){ var o=document.createElement("option"); o.value=k.ma; o.textContent=k.ten; $("kieu-loc").appendChild(o); });
