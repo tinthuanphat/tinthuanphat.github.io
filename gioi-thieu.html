@@ -90,7 +90,7 @@ summary{font-weight:700;cursor:pointer;color:var(--xanh-dam)}details p{margin:8p
     ["Công trình, đại lý có giá riêng không?","Có. Công trình và đại lý vui lòng gọi hoặc nhắn Zalo để nhận giá tốt theo số lượng. Đại lý có tài khoản đăng nhập app để xem giá đại lý."],
     ["Có thể xem mẫu thật ở đâu?","Ghé cửa hàng tại "+(CH.diaChi||"")+". Các mẫu có nhãn \"Có mẫu tại cửa hàng\" trên catalogue đang được trưng bày."]];
   $("hoi").innerHTML=HOI.map(function(h,i){return '<details'+(i?'':' open')+'><summary>'+esc(h[0])+'</summary><p>'+esc(h[1])+'</p></details>';}).join("");
-  $("lh").innerHTML='<p><b>Công ty TNHH Thương Mại Dịch Vụ Xây Dựng Tín Thuận Phát</b></p><p>📍 '+esc(CH.diaChi||"")+'</p><p>📞 Hotline / Zalo: <a href="tel:'+esc(ZALO)+'"><b>'+esc(HOTLINE)+'</b></a></p><p>🌐 <a href="./">tinthuanphat.github.io</a></p>'+
+  $("lh").innerHTML='<p><b>Công ty TNHH Thương Mại Dịch Vụ Xây Dựng Tín Thuận Phát</b></p><p>🧾 Mã số thuế: <b>'+esc(CH.mst||"")+'</b></p><p>📍 '+esc(CH.diaChi||"")+'</p><p>📞 Hotline / Zalo: <a href="tel:'+esc(ZALO)+'"><b>'+esc(HOTLINE)+'</b></a></p><p>🌐 <a href="./">tinthuanphat.github.io</a></p>'+
     '<div class="nut-hang"><a class="nut n-xanh" href="'+esc(CH.banDo||"#")+'" target="_blank" rel="noopener">📍 Chỉ đường</a><a class="nut n-trang" href="bang-gia.html">📄 Bảng giá</a></div>';
   var bd=$("bd");
   if("IntersectionObserver" in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){bd.src=CH.banDoNhung;o.disconnect();}},{rootMargin:"300px"}).observe(bd);}else bd.src=CH.banDoNhung;

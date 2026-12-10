@@ -54,7 +54,7 @@ D.SAN_PHAM.forEach(function(p){
     '<p class="phu">Giá bán lẻ tham khảo, chưa gồm vận chuyển và lắp đặt. Liên hệ để có giá tốt cho công trình.</p></div>\n</div>\n' +
     (cung.length ? '<h2>Cùng nhóm ' + esc(nhom) + '</h2><div class="luoi">' + cung.map(function(x){ var a = x.anh[0][0];
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
-    '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b><br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
+    '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b> · MST: ' + esc(D.CUA_HANG.mst) + '<br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
     '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../gioi-thieu.html">Giới thiệu</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
     '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n</body>\n</html>\n';
   fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);

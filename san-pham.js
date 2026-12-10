@@ -164,6 +164,7 @@ var CONG_TRINH = [
 /* ---------- Thông tin cửa hàng, dùng chung cho catalogue và app ---------- */
 var CUA_HANG = {
   tenDayDu: "Công ty TNHH TM DV Xây Dựng Tín Thuận Phát",
+  mst: "1402164754",
   diaChi: "Số 576 Lê Văn Cử, Phường Cao Lãnh, Tỉnh Đồng Tháp",
   banDo: "https://www.google.com/maps/search/?api=1&query=576+L%C3%AA+V%C4%83n+C%E1%BB%AD%2C+Cao+L%C3%A3nh%2C+%C4%90%E1%BB%93ng+Th%C3%A1p",
   banDoNhung: "https://maps.google.com/maps?q=576+L%C3%AA+V%C4%83n+C%E1%BB%AD%2C+Cao+L%C3%A3nh%2C+%C4%90%E1%BB%93ng+Th%C3%A1p&z=16&output=embed"
