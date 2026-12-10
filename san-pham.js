@@ -169,6 +169,27 @@ var CUA_HANG = {
   banDoNhung: "https://maps.google.com/maps?q=576+L%C3%AA+V%C4%83n+C%E1%BB%AD%2C+Cao+L%C3%A3nh%2C+%C4%90%E1%BB%93ng+Th%C3%A1p&z=16&output=embed"
 };
 
+/* Giới thiệu cửa hàng (theo thư chào giá 2026). */
+var GIOI_THIEU = {
+  tieuDe: "Về Tín Thuận Phát",
+  mo: "Công ty TNHH Thương Mại Dịch Vụ Xây Dựng Tín Thuận Phát có hơn 10 năm chuyên cung cấp thiết bị vệ sinh cho nhà ở và công trình, đặc biệt là công trình trường học. Chúng tôi cung cấp thiết bị mới, thay thế phụ kiện hư hỏng và sửa chữa nhà vệ sinh, góp phần mang lại không gian sạch đẹp, an toàn, tiết kiệm và tiện nghi.",
+  so: [["10+", "năm kinh nghiệm"], ["Chính hãng", "có hóa đơn, nguồn gốc rõ ràng"], ["Toàn tỉnh", "phục vụ tận nơi tại Đồng Tháp"]],
+  dichVu: [
+    "Cung cấp bồn cầu, lavabo, bồn tiểu, vòi nước, vòi xịt của các thương hiệu thông dụng như Thiên Thanh, Viglacera, HC, INAX…",
+    "Cung cấp và lắp đặt thiết bị vệ sinh chính hãng, có hóa đơn và chứng nhận nguồn gốc.",
+    "Sửa chữa hệ thống cấp thoát nước, xử lý rò rỉ, nghẹt.",
+    "Thay thế phụ kiện nhà vệ sinh hư hỏng.",
+    "Bảo trì, kiểm tra định kỳ cho trường học, cơ quan theo nhu cầu."
+  ],
+  camKet: [
+    "Khảo sát và báo giá miễn phí.",
+    "Thi công nhanh, hạn chế ảnh hưởng đến sinh hoạt và việc dạy học.",
+    "Thiết bị chính hãng, bảo hành rõ ràng.",
+    "Giá hợp lý, không qua trung gian, xuất hóa đơn VAT theo yêu cầu.",
+    "Phục vụ tận nơi trên toàn tỉnh Đồng Tháp."
+  ]
+};
+
 /* Mã sản phẩm bán chạy (hiện ở mục "Bán chạy"). Sửa danh sách này theo thực tế. */
 var BAN_CHAY = ["CK30", "CK32", "CD48", "LD01", "LT04", "BM005", "BM001", "UT01"];
 

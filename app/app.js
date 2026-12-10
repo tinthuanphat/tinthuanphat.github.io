@@ -182,6 +182,11 @@ function khoiTaoTrangChu(){
   $("ch-dc").textContent = CHG.diaChi || "";
   $("ch-bd").href = CHG.banDo || "#";
   var bt = {"Bảo hành":"✓","Đổi trả":"⟲","Giao hàng":"🚚","Thanh toán":"₫"};
+  var GT=window.GIOI_THIEU;
+  if(GT){ var g=$("gioi-thieu"); g.classList.remove("an");
+    g.innerHTML='<h2>'+esc(GT.tieuDe)+'</h2><p>'+esc(GT.mo)+'</p><div class="gt-so">'+GT.so.map(function(s){return '<div><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>';}).join("")+'</div>'+
+      '<h3>Dịch vụ</h3><ul>'+GT.dichVu.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
+      '<h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'; }
   $("cs-luoi").innerHTML = (window.CHINH_SACH||[]).map(function(c){
     return '<div class="cs"><i>'+(bt[c.ten]||"•")+'</i><div><b>'+esc(c.ten)+'</b><span>'+esc(c.nd)+'</span></div></div>'; }).join("");
   $("tv-ds").innerHTML = (window.TU_VAN||[]).map(function(t){
