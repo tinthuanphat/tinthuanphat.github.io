@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo giá – Tín Thuận Phát</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--xanh:#0b4f9c;--xanh-dam:#06305f;--vien:#d6e2f0;--phu:#5b6b7c;--gia:#d6262e}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a3a;background:#eef3f9}
+.trang{max-width:800px;margin:16px auto;background:#fff;padding:28px 30px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.dau{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--xanh);padding-bottom:14px}
+.dau img{width:64px;height:64px;object-fit:contain}
+.dau h1{margin:0;font-size:22px;color:var(--xanh-dam)}
+.dau .phu{font-size:13px;color:var(--phu)}
+.dau .so{margin-left:auto;text-align:right;font-size:13px}
+.dau .so b{font-size:20px;color:var(--xanh);display:block}
+.tt{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:16px 0;font-size:14px}
+.tt span{color:var(--phu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--xanh);color:#fff;text-align:left;padding:8px;font-weight:600}
+td{padding:8px;border-bottom:1px solid var(--vien);vertical-align:middle}
+td img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#e8f1fb}
+.so-r{text-align:right;white-space:nowrap}
+.nho{font-size:12px;color:var(--phu)}
+.tong td{font-weight:800;font-size:16px;border-bottom:0}
+.tong .so-r{color:var(--gia)}
+.ghi{font-size:12.5px;color:var(--phu);margin-top:16px;line-height:1.5}
+.ky{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:30px;font-size:14px}
+.ky small{display:block;color:var(--phu);margin-bottom:60px}
+.nut-hang{max-width:800px;margin:0 auto 20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.nut{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer;background:var(--xanh);color:#fff}
+.nut.trang{background:#fff;color:var(--xanh);border:1px solid var(--vien)}
+.trong{text-align:center;padding:40px;color:var(--phu)}
+@media (max-width:600px){.trang{margin:0;border-radius:0;padding:18px 14px}.tt{grid-template-columns:1fr}.dau .so b{font-size:16px}td img{width:40px;height:40px}}
+@media print{body{background:#fff}.trang{box-shadow:none;margin:0;max-width:none;padding:0}.nut-hang{display:none}@page{size:A4;margin:14mm}}
+</style>
+</head>
+<body>
+<div class="trang" id="trang"><div class="trong">Đang tải báo giá…</div></div>
+<div class="nut-hang">
+  <button class="nut" onclick="window.print()">In / Lưu PDF</button>
+  <button class="nut trang" onclick="history.length>1?history.back():window.close()">Quay lại app</button>
+</div>
+<p class="nut-hang nho" style="text-align:center">Lưu PDF: bấm "In / Lưu PDF", chọn máy in "Lưu dưới dạng PDF" (iPhone: bấm Chia sẻ trong màn hình in). Gửi file PDF cho khách qua Zalo.</p>
+<script>
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function tien(n){return Number(n).toLocaleString("vi-VN")+" đ";}
+  var bg=null; try{bg=JSON.parse(localStorage.getItem("ttb_baogia"));}catch(e){}
+  var t=document.getElementById("trang");
+  if(!bg||!bg.dong||!bg.dong.length){t.innerHTML='<div class="trong">Chưa có báo giá. Mở app, thêm sản phẩm vào giỏ rồi bấm "Xem báo giá / Lưu PDF".</div>';return;}
+  var d=new Date(bg.luc), ngay=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();
+  var so="BG"+String(d.getFullYear()).slice(2)+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+String(bg.luc).slice(-4);
+  var han=new Date(bg.luc+7*864e5), hanTxt=("0"+han.getDate()).slice(-2)+"/"+("0"+(han.getMonth()+1)).slice(-2)+"/"+han.getFullYear();
+  var kh=bg.kh||{}, thieu=bg.dong.some(function(r){return !r.gia;});
+  document.title="Bao gia "+so+(kh.ten?" - "+kh.ten:"");
+  t.innerHTML=
+    '<div class="dau"><img src="1796831412069_image.png" alt="Logo TTB"><div><h1>TÍN THUẬN PHÁT</h1><div class="phu"><b>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát</b></div><div class="phu">Số 576 Lê Văn Cử, Phường Cao Lãnh, Tỉnh Đồng Tháp</div>'+
+    '<div class="phu">Chuyên Kinh Doanh TBVS · Hotline / Zalo: <b>'+esc(bg.lienHe&&bg.lienHe.hotline||"")+'</b></div></div>'+
+    '<div class="so">BẢNG BÁO GIÁ<b>'+so+'</b>Ngày '+ngay+'</div></div>'+
+    '<div class="tt"><div><span>Khách hàng:</span> <b>'+esc(kh.ten||"……………………")+'</b></div><div><span>Điện thoại:</span> '+esc(kh.sdt||"……………")+'</div>'+
+    '<div><span>Địa chỉ:</span> '+esc(kh.dc||"……………………")+'</div><div><span>Loại giá:</span> '+esc(bg.loai||"Khách lẻ")+'</div></div>'+
+    '<table><thead><tr><th>#</th><th></th><th>Sản phẩm</th><th class="so-r">SL</th><th class="so-r">Đơn giá</th><th class="so-r">Thành tiền</th></tr></thead><tbody>'+
+    bg.dong.map(function(r,i){return '<tr><td>'+(i+1)+'</td><td>'+(r.anh?'<img src="'+esc(r.anh)+'" alt="">':'')+'</td><td><b>'+esc(r.ma)+'</b> '+esc(r.ten)+
+      (r.giaPhu?'<div class="nho">'+esc(r.giaPhu)+'</div>':'')+(r.kt?'<div class="nho">'+esc(r.kt)+'</div>':'')+'</td>'+
+      '<td class="so-r">'+r.sl+'</td><td class="so-r">'+(r.gia?tien(r.gia):"Liên hệ")+'</td><td class="so-r">'+(r.gia?tien(r.gia*r.sl):"Liên hệ")+'</td></tr>';}).join("")+
+    '<tr class="tong"><td colspan="5">Tổng cộng'+(thieu?' (chưa gồm mẫu liên hệ)':'')+'</td><td class="so-r">'+tien(bg.tong||0)+'</td></tr></tbody></table>'+
+    (kh.ghi?'<p class="ghi"><b>Ghi chú:</b> '+esc(kh.ghi)+'</p>':'')+
+    '<p class="ghi">Báo giá có hiệu lực đến '+hanTxt+'. Giá lavabo chưa gồm vòi nước và mặt đá. Giá có thể thay đổi theo thời điểm, vui lòng liên hệ để xác nhận tồn kho và phí vận chuyển.</p>'+
+    '<div class="ky"><div><b>Khách hàng</b><small>(ký, ghi rõ họ tên)</small></div><div><b>Tín Thuận Phát</b><small>(ký, ghi rõ họ tên)</small></div></div>';
+})();
+</script>
+</body>
+</html>

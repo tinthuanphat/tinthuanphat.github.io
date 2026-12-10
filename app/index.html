@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tín Thuận Phát – Đặt hàng</title>
+<meta name="description" content="App đặt hàng Tín Thuận Phát (TTP) – Chuyên Kinh Doanh TBVS cho khách lẻ và đại lý.">
+<meta name="theme-color" content="#0b4f9c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="1796831412069_image.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tín Thuận Phát">
+<style>
+:root{--xanh:#0b4f9c;--xanh-dam:#06305f;--xanh-nhat:#e8f1fb;--xanh-sang:#1f7ae0;--chu:#1b2a3a;--phu:#5b6b7c;--vien:#d6e2f0;--nen:#f5f8fc;--gia:#d6262e;--xl:#16a34a;--cam:#e98a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--chu);background:var(--nen);line-height:1.45;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+img{display:block;max-width:100%}
+button,input,textarea,select{font:inherit}
+.an{display:none!important}
+
+.dau{background:linear-gradient(135deg,var(--xanh-dam),var(--xanh) 60%,var(--xanh-sang));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;position:sticky;top:0;z-index:6}
+.dau-hang{display:flex;align-items:center;gap:10px;max-width:900px;margin:auto}
+.logo{width:42px;height:42px;flex:none;background:#fff;border-radius:50%;padding:4px;object-fit:contain}
+.dau h1{margin:0;font-size:17px;line-height:1.2}
+.dau .slogan{font-size:11.5px;opacity:.85;letter-spacing:.3px}
+.vai{margin-left:auto;font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);white-space:nowrap;cursor:pointer}
+.vai.dl{background:#ffd34d;color:#4a3500;border-color:#ffd34d}
+.tim-hang{max-width:900px;margin:10px auto 0;display:flex;gap:8px}
+.tim{flex:1;padding:9px 14px;border-radius:24px;border:0;font-size:15px}
+.thu{background:#fff4d6;color:#7a5600;font-size:12.5px;text-align:center;padding:6px 10px;border-bottom:1px solid #f1dfa6}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;max-width:900px;margin:auto;scrollbar-width:none}
+.tab{flex:none;border:1px solid var(--vien);background:#fff;color:var(--xanh-dam);padding:6px 13px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer}
+.tab.chon{background:var(--xanh);border-color:var(--xanh);color:#fff}
+
+main{max-width:900px;margin:auto;padding:0 12px 16px}
+.luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.the{background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.the-anh{aspect-ratio:1/1;background:var(--xanh-nhat);position:relative;cursor:pointer}
+.the-anh img{width:100%;height:100%;object-fit:cover}
+.ton{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;color:#fff;background:var(--xl)}
+.ton.it{background:var(--cam)}.ton.het{background:#888}
+.the-noi{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.ma{font-weight:800;color:var(--xanh);font-size:15px}
+.ten{font-size:13px;color:var(--phu);min-height:2.6em}
+.gia{font-weight:800;color:var(--gia);font-size:16px;margin-top:auto}
+.gia-cu{font-size:12px;color:var(--phu);text-decoration:line-through;font-weight:600}
+.gia.lh{color:var(--xanh);font-size:14px}
+.them{margin-top:6px;border:0;background:var(--xanh);color:#fff;border-radius:9px;padding:8px;font-weight:700;cursor:pointer}
+.them:disabled{background:#b9c4d0}
+
+.nut{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:15px}
+.nut-xanh{background:var(--xanh);color:#fff}.nut-zalo{background:#0068ff;color:#fff}.nut-trang{background:#fff;color:var(--xanh);border:1px solid var(--vien)}
+.nut-rong{width:100%}
+
+.khung{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:14px;margin-top:12px}
+.khung h2{margin:0 0 10px;font-size:18px;color:var(--xanh-dam)}
+.dong-gio{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--vien)}
+.dong-gio:last-child{border-bottom:0}
+.dong-gio img{width:58px;height:58px;object-fit:cover;border-radius:8px;background:var(--xanh-nhat);flex:none}
+.dg-chu{flex:1;min-width:0}
+.dg-chu b{color:var(--xanh)}
+.dg-chu div{font-size:13px;color:var(--phu)}
+.sl{display:flex;align-items:center;border:1px solid var(--vien);border-radius:9px;overflow:hidden}
+.sl button{border:0;background:var(--xanh-nhat);width:30px;height:32px;font-size:18px;cursor:pointer;color:var(--xanh-dam)}
+.sl input{width:40px;border:0;text-align:center;height:32px}
+.tong{display:flex;justify-content:space-between;font-size:17px;font-weight:800;margin-top:10px}
+.tong span:last-child{color:var(--gia)}
+label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:10px 0 4px}
+.o{width:100%;padding:10px 12px;border:1px solid var(--vien);border-radius:9px;font-size:15px}
+.ghi{font-size:12.5px;color:var(--phu);margin-top:8px}
+.trong{text-align:center;color:var(--phu);padding:30px 10px}
+
+.don{border:1px solid var(--vien);border-radius:12px;padding:10px 12px;margin-top:10px}
+.don-dau{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.tt{font-size:12px;padding:2px 8px;border-radius:12px;background:var(--xanh-nhat);color:var(--xanh-dam);white-space:nowrap}
+.tt.xong{background:#dcfce7;color:#166534}.tt.huy{background:#eee;color:#666}
+.don-ct{font-size:13px;color:var(--phu);margin-top:4px;white-space:pre-line}
+
+.day{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--vien);display:flex;z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+.day button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:11.5px;color:var(--phu);cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day button svg{width:24px;height:24px}
+.day button.chon{color:var(--xanh);font-weight:700}
+.dem{position:absolute;top:3px;left:calc(50% + 6px);background:var(--gia);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+
+.lop{position:fixed;inset:0;background:rgba(3,20,40,.7);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.lop.mo{display:flex}
+.tam{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;position:relative;padding-bottom:env(safe-area-inset-bottom)}
+.dong-x{position:absolute;right:10px;top:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:20px;cursor:pointer}
+.truot{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#0d1b2a}
+.truot img{flex:none;width:100%;aspect-ratio:1/1;object-fit:contain;scroll-snap-align:center}
+.tam-noi{padding:14px 16px 18px}
+.tam-noi h3{margin:0;color:var(--xanh);font-size:22px}
+.tam-noi .gia{font-size:22px;margin:6px 0}
+.cham{text-align:center;font-size:12px;color:#cfe0f5;background:#0d1b2a;padding-bottom:6px}
+
+.muc{font-size:17px;color:var(--xanh-dam);margin:18px 2px 10px;display:flex;align-items:center;gap:8px}
+.muc::before{content:"";width:5px;height:18px;background:var(--xanh);border-radius:3px}
+.lh-the{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.lh-nut{display:flex;gap:8px}.lh-nut .nut{padding:9px 14px;text-decoration:none}
+.nut-do{background:#d6262e;color:#fff}
+.o-nhom{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.o-nhom button{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:12px 6px;cursor:pointer;color:var(--xanh-dam);font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.o-nhom img{width:54px;height:54px;object-fit:cover;border-radius:50%;background:var(--xanh-nhat)}
+.o-nhom small{color:var(--phu);font-weight:500}
+.hang-ngang{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;padding-bottom:6px}
+.loc-them{max-width:900px;margin:-4px auto 8px;padding:0 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chk{display:flex;gap:6px;align-items:center;margin:0;font-weight:600;font-size:13.5px;color:var(--chu)}
+.o-nho{padding:6px 8px;border:1px solid var(--vien);border-radius:9px;background:#fff;font-size:13.5px}
+.gia-bang{border:1px solid var(--vien);border-radius:10px;overflow:hidden;margin:8px 0}
+.gia-bang div{display:flex;justify-content:space-between;padding:8px 12px;font-size:14px}
+.gia-bang div+div{border-top:1px solid var(--vien)}
+.gia-bang .dl{background:#fff8dc;font-weight:800}
+.gia-bang b{color:var(--gia)}
+.tam-nut{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tam-nut .nut{padding:11px 8px;font-size:14px;text-decoration:none;text-align:center}
+.ton-hop{padding:9px 12px;border-radius:10px;font-size:14px;margin:6px 0;background:#ecfdf3;color:#166534}
+.ton-hop.it{background:#fff7e6;color:#8a5300}.ton-hop.het{background:#f1f1f1;color:#555}
+.nhan-the{position:absolute;right:6px;top:6px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px;color:#fff;background:var(--xanh-sang)}
+.nhan-the.sale{background:var(--gia)}
+.m2{border:1px dashed var(--xanh-sang);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--xanh-nhat)}
+.m2-hang{display:flex;gap:8px;align-items:center;margin-top:6px}.m2-hang .o{max-width:140px;background:#fff}
+.m2 .nut{margin-top:8px;padding:10px}
+.the.ct img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.phoi-mo{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;cursor:pointer;background:linear-gradient(135deg,#fff,var(--xanh-nhat));border-color:var(--xanh-sang)}
+.phoi-mo b{color:var(--xanh-dam);font-size:16px}.phoi-mo span{font-size:13px;color:var(--phu)}
+.phoi-xem{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.phoi-xem div{position:relative;border-radius:10px;overflow:hidden;background:var(--xanh-nhat)}
+.phoi-xem img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.phoi-xem span{position:absolute;left:6px;bottom:6px;background:rgba(6,48,95,.85);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px}
+.phoi-o{margin-top:12px}
+.phoi-hang{display:grid;grid-auto-flow:column;grid-auto-columns:96px;gap:8px;overflow-x:auto;padding:6px 0}
+.phoi-mau{border:2px solid var(--vien);background:#fff;border-radius:10px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.phoi-mau img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:6px}
+.phoi-mau b{font-size:12.5px;color:var(--xanh)}.phoi-mau small{font-size:11px;color:var(--gia);font-weight:700}
+.phoi-mau.chon{border-color:var(--xanh-sang);box-shadow:0 0 0 2px var(--xanh-sang)}
+.nut:disabled{opacity:.5}
+.bao{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1b2a3a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.bao.hien{opacity:1}
+.nhan-the.ban{background:var(--cam)}
+.nhan-mau{position:absolute;left:6px;bottom:6px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:10px;color:#fff;background:var(--xl)}
+.the{animation:hienLen .45s ease both}
+.the-anh img{transition:transform .4s ease}.the:hover .the-anh img{transform:scale(1.05)}
+@keyframes hienLen{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.banner{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#0d1b2a;margin-top:12px}
+.bn-o{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;cursor:pointer}
+.bn-o.hien{opacity:1}
+.bn-o img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 6s ease}
+.bn-o.hien img{transform:scale(1)}
+.bn-chu{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(3,20,40,.85));color:#fff}
+.bn-chu b{display:block;font-size:17px}.bn-chu span{font-size:13px;opacity:.9}
+.bn-cham{position:absolute;right:10px;bottom:10px;display:flex;gap:5px}
+.bn-cham button{width:8px;height:8px;border-radius:4px;border:0;padding:0;background:rgba(255,255,255,.5);cursor:pointer;transition:width .3s}
+.bn-cham button.chon{width:20px;background:#fff}
+.yc{background:linear-gradient(135deg,var(--xanh-dam),var(--xanh));color:#fff;border:0}
+.yc h2{color:#fff}.yc .o{border:0}.yc .ghi{color:#dbe8f7}
+.yc .nut{background:#ffd34d;color:#3b2a00}
+.cs-luoi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cs{border:1px solid var(--vien);border-radius:12px;padding:10px;display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.cs i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--xanh-nhat);color:var(--xanh);display:grid;place-items:center;flex:none}
+.cs b{display:block;color:var(--xanh-dam)}.cs span{color:var(--phu)}
+.tv{border:1px solid var(--vien);border-radius:12px;margin-top:8px;overflow:hidden}
+.tv summary{padding:11px 14px;cursor:pointer;font-weight:700;color:var(--xanh-dam);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.tv summary::-webkit-details-marker{display:none}
+.tv summary::after{content:"+";font-size:20px;line-height:1;transition:transform .3s}
+.tv[open] summary::after{transform:rotate(45deg)}
+.tv summary small{display:block;font-weight:500;color:var(--phu);font-size:12.5px}
+.tv-noi{padding:0 14px 8px;font-size:14px;animation:hienLen .35s ease}
+.chay{background:linear-gradient(90deg,#06305f,#0b4f9c 50%,#06305f);color:#fff;overflow:hidden;white-space:nowrap;font-size:14.5px;position:relative;border-bottom:2px solid #ffd34d}
+.chay::before,.chay::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:1;pointer-events:none}
+.chay::before{left:0;background:linear-gradient(90deg,#06305f,transparent)}.chay::after{right:0;background:linear-gradient(270deg,#06305f,transparent)}
+.chay-trong{display:inline-flex;align-items:center;padding:8px 0;animation:chay 45s linear infinite;will-change:transform}
+.chay:hover .chay-trong{animation-play-state:paused}
+.c-muc{display:inline-flex;align-items:center;gap:8px;padding:0 6px}
+.c-ten{background:linear-gradient(90deg,#ffd34d,#ffb800);color:#3b2a00;padding:2px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px;font-size:13px}
+.c-so{background:#d6262e;color:#fff!important;padding:2px 10px;border-radius:20px;font-weight:800;text-decoration:none;animation:nhapNhay 1.6s ease-in-out infinite}
+.c-sao{color:#ffd34d;padding:0 28px;font-size:13px}
+@keyframes chay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes nhapNhay{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.0)}50%{box-shadow:0 0 0 4px rgba(255,211,77,.55)}}
+@media (prefers-reduced-motion:reduce){.chay-trong,.c-so{animation:none!important}}
+.tin{background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.tin-anh{aspect-ratio:16/9;background:linear-gradient(135deg,var(--xanh-dam),var(--xanh-sang));position:relative;overflow:hidden}
+.tin-anh img{width:100%;height:100%;object-fit:cover}
+.tin-anh .chu-to{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;padding:10px;text-align:center}
+.tin-loai{position:absolute;left:8px;top:8px;background:#fff;color:var(--xanh);font-size:11px;font-weight:800;padding:2px 9px;border-radius:12px}
+.tin-loai.km{background:var(--gia);color:#fff}
+.tin-noi{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.tin-noi small{color:var(--phu);font-size:11.5px}.tin-noi b{color:var(--xanh-dam);font-size:14px;line-height:1.3}.tin-noi span{font-size:12.5px;color:var(--phu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ds-tin{grid-auto-columns:230px}
+.hd-luoi{display:grid;grid-template-columns:1fr 1fr;gap:8px;counter-reset:b}
+.hd{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:12px 10px;text-align:center;position:relative;font-size:13px}
+.hd i{font-style:normal;display:grid;place-items:center;width:42px;height:42px;margin:0 auto 6px;border-radius:50%;background:var(--xanh-nhat);font-size:20px}
+.hd::before{counter-increment:b;content:counter(b);position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--xanh);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
+.hd b{display:block;color:var(--xanh-dam);font-size:14px}.hd span{color:var(--phu)}
+.combo{background:#fff;border:1px solid var(--vien);border-radius:14px;overflow:hidden;margin-bottom:10px;animation:hienLen .45s ease both}
+.cb-anh{display:flex;align-items:center;gap:6px;padding:10px;background:var(--xanh-nhat)}
+.cb-anh div{flex:1;position:relative;cursor:pointer}
+.cb-anh img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#fff}
+.cb-anh span{position:absolute;left:5px;bottom:5px;background:rgba(6,48,95,.85);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}
+.cb-anh>b{color:var(--xanh);font-size:20px}
+.cb-chu{padding:10px 12px 12px}.cb-chu>b{color:var(--xanh-dam);font-size:15.5px}
+.cb-tk{background:#fde8e8;color:var(--gia);font-size:12px;padding:2px 7px;border-radius:9px}
+.lh-nut .nut-bd{background:var(--xl);color:#fff}
+@media (max-width:480px){.lh-the{flex-wrap:wrap}.lh-nut{width:100%}.lh-nut .nut{flex:1;text-align:center;padding:10px 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:700px){.lop{align-items:center}.tam{border-radius:18px}.truot img{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+
+<header class="dau">
+  <div class="dau-hang">
+    <img class="logo" src="1796831412069_image.png" alt="Logo TTB">
+    <div>
+      <h1>Tín Thuận Phát</h1>
+      <div class="slogan">Uy Tín – Hòa Thuận – Phát Triển</div>
+    </div>
+    <span class="vai" id="vai" onclick="moTab('tk')">Khách lẻ</span>
+  </div>
+  <div class="tim-hang" id="hang-tim"><input class="tim" id="tim" type="search" placeholder="Tìm mã hoặc tên: CK30, lavabo…"></div>
+<div class="chay" style="margin:10px -14px -12px" role="marquee" aria-label="Thông báo"><div class="chay-trong"><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819">📞 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819">📞 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span></div></div>
+</header>
+<div class="thu an" id="thu">Bản thử: giá đại lý và tồn kho chưa phải số thật. Đăng nhập thử: ttp / 1234</div>
+
+<!-- Trang chủ -->
+<section id="tab-home"><main>
+  <div class="banner" id="banner"></div>
+  <div class="khung lh-the"><div><b>Tư vấn &amp; đặt hàng</b><div class="ghi" style="margin:2px 0 0" id="lh-so"></div></div>
+    <div class="lh-nut"><button class="nut nut-zalo" onclick="moZalo('')">Zalo</button><a class="nut nut-do" id="lk-goi">Gọi</a><a class="nut nut-bd" id="lk-bd" target="_blank" rel="noopener">Chỉ đường</a></div></div>
+  <div class="khung" id="khung-goi-dn"><button class="nut nut-trang nut-rong" onclick="moTab('tk')">Đại lý TTP đăng nhập để xem giá đại lý và tồn kho</button></div>
+  <button class="khung phoi-mo" onclick="moPhoi()"><b>Phối bộ phòng tắm</b><span>Chọn bồn cầu, lavabo, gạch trang trí, xem chung và cộng tổng tiền cả bộ</span></button>
+  <h2 class="muc">Nhóm hàng</h2><div class="o-nhom" id="o-nhom"></div>
+  <h2 class="muc an" id="muc-moi">Hàng mới về</h2><div class="hang-ngang" id="moi-ve"></div>
+  <h2 class="muc an" id="muc-combo">Combo giá tốt</h2><div id="ds-combo"></div>
+  <h2 class="muc an" id="muc-ban-chay">Bán chạy</h2><div class="hang-ngang" id="ban-chay"></div>
+  <h2 class="muc an" id="muc-sale">Sale – Thanh lý</h2><div class="hang-ngang" id="hang-sale"></div>
+  <h2 class="muc an" id="muc-gan-day">Xem gần đây</h2><div class="hang-ngang" id="gan-day"></div>
+  <h2 class="muc">Sản phẩm có giá</h2><div class="hang-ngang" id="noi-bat"></div>
+  <h2 class="muc an" id="muc-ct">Công trình đã làm</h2><div class="hang-ngang" id="cong-trinh"></div>
+  <div class="khung yc"><h2>Nhận báo giá miễn phí</h2>
+    <p class="ghi" style="margin-top:-4px">Để lại số điện thoại, cửa hàng gọi lại tư vấn trong ngày.</p>
+    <input class="o" id="yc-ten" placeholder="Tên anh/chị" autocomplete="name" maxlength="80" style="margin-top:4px">
+    <input class="o" id="yc-sdt" type="tel" placeholder="Số điện thoại / Zalo *" autocomplete="tel" maxlength="20" style="margin-top:8px">
+    <textarea class="o" id="yc-nd" rows="2" placeholder="Cần tư vấn gì?" maxlength="500" style="margin-top:8px"></textarea>
+    <button class="nut nut-rong" id="yc-nut" style="margin-top:10px" onclick="guiYeuCau()">Gửi yêu cầu báo giá</button>
+    <div class="ghi" id="yc-tb" style="font-weight:600"></div></div>
+  <h2 class="muc an" id="muc-tin">Tin tức &amp; khuyến mãi</h2><div class="hang-ngang" id="ds-tin"></div>
+  <h2 class="muc">Hướng dẫn mua hàng</h2><div class="hd-luoi">
+    <div class="hd"><i>🔎</i><b>Chọn mẫu</b><span>Xem hình, giá, lọc theo nhóm và mức giá.</span></div>
+    <div class="hd"><i>🛒</i><b>Thêm vào giỏ</b><span>Gạch thì nhập số m² để tính sẵn số viên.</span></div>
+    <div class="hd"><i>💬</i><b>Gửi đơn qua Zalo</b><span>Điền tên, số điện thoại, địa chỉ rồi bấm Đặt hàng. Cửa hàng gọi lại xác nhận.</span></div>
+    <div class="hd"><i>🚚</i><b>Nhận hàng</b><span>Giao tận nơi hoặc ghé 576 Lê Văn Cử, Cao Lãnh. Kiểm tra rồi thanh toán.</span></div>
+  </div>
+  <h2 class="muc">Chính sách mua hàng</h2><div class="cs-luoi" id="cs-luoi"></div>
+  <h2 class="muc" id="muc-tv">Tư vấn chọn hàng</h2><div id="tv-ds"></div>
+  <div class="khung"><h2>Cửa hàng</h2><b id="ch-ten"></b><div class="ghi" id="ch-dc" style="margin:4px 0 10px"></div>
+    <a class="nut nut-xanh nut-rong" id="ch-bd" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📍 Chỉ đường tới cửa hàng</a></div>
+</main></section>
+
+<!-- Sản phẩm -->
+<section id="tab-sp" class="an">
+  <div class="tabs" id="nhom"></div>
+  <div class="loc-them"><label class="chk"><input type="checkbox" id="chi-con-hang"> Chỉ hàng còn</label>
+    <select id="kieu-loc" class="o-nho" aria-label="Kiểu, kích thước"><option value="">Mọi kiểu</option></select>
+    <select id="khoang-gia" class="o-nho" aria-label="Khoảng giá"><option value="">Mọi mức giá</option><option value="0-1000000">Dưới 1 triệu</option><option value="1000000-3000000">1 – 3 triệu</option><option value="3000000-5000000">3 – 5 triệu</option><option value="5000000-">Trên 5 triệu</option></select>
+    <select id="sap-xep" class="o-nho"><option value="">Sắp xếp: mặc định</option><option value="tang">Giá thấp → cao</option><option value="giam">Giá cao → thấp</option><option value="ton">Tồn nhiều nhất</option></select></div>
+  <main><div class="luoi" id="luoi"></div><p class="trong an" id="khong-thay">Không tìm thấy sản phẩm.</p></main>
+</section>
+
+<!-- Giỏ hàng -->
+<section id="tab-gio" class="an"><main>
+  <div class="khung"><h2>Giỏ hàng</h2><div id="ds-gio"></div>
+    <div class="tong" id="tong-gio"><span>Tạm tính</span><span id="tien-gio">0 đ</span></div>
+  </div>
+  <div class="khung" id="khung-tt">
+    <h2>Thông tin nhận hàng</h2>
+    <label for="kh-ten">Tên người nhận / cửa hàng</label><input class="o" id="kh-ten" autocomplete="name">
+    <label for="kh-sdt">Số điện thoại</label><input class="o" id="kh-sdt" type="tel" autocomplete="tel">
+    <label for="kh-dc">Địa chỉ giao hàng</label><textarea class="o" id="kh-dc" rows="2" autocomplete="street-address"></textarea>
+    <label for="kh-ghi">Ghi chú</label><input class="o" id="kh-ghi" placeholder="Giờ giao, màu, phụ kiện…">
+    <button class="nut nut-zalo nut-rong" style="margin-top:14px" onclick="datHang()">Đặt hàng và gửi Zalo</button>
+    <button class="nut nut-trang nut-rong" style="margin-top:8px" onclick="moBaoGia()">Xem báo giá / Lưu PDF</button>
+    <p class="ghi">Bấm nút, app lưu đơn và mở Zalo. Nội dung đơn đã được chép sẵn: chị/anh chỉ cần <b>dán</b> vào ô chat rồi gửi.</p>
+  </div>
+</main></section>
+
+<!-- Đơn hàng -->
+<section id="tab-don" class="an"><main>
+  <div class="khung"><h2>Đơn hàng của tôi</h2><div id="ds-don"></div></div>
+</main></section>
+
+<!-- Tài khoản -->
+<section id="tab-tk" class="an"><main>
+  <div class="khung" id="khung-dn">
+    <h2>Đăng nhập đại lý TTP</h2>
+    <p class="ghi" style="margin-top:0">Đại lý đăng nhập để xem giá đại lý, tồn kho và đơn đã đặt. Khách lẻ không cần đăng nhập.</p>
+    <label for="dn-sdt">Tên đăng nhập</label><input class="o" id="dn-sdt" autocomplete="username" autocapitalize="none">
+    <label for="dn-pin">Mật khẩu</label><input class="o" id="dn-pin" type="password" autocomplete="current-password">
+    <button class="nut nut-xanh nut-rong" style="margin-top:14px" onclick="dangNhap()">Đăng nhập</button>
+    <p class="ghi" id="dn-loi"></p>
+  </div>
+  <div class="khung an" id="khung-dl">
+    <h2>Đại lý: <span id="dl-ten"></span></h2>
+    <p class="ghi" style="margin-top:0">Đang xem <b>giá đại lý</b> và tồn kho. Đơn đặt sẽ ghi là đơn đại lý.</p>
+    <button class="nut nut-trang nut-rong" onclick="dangXuat()">Đăng xuất</button>
+  </div>
+  <div class="khung">
+    <h2>Liên hệ</h2>
+    <div id="lien-he" class="ghi" style="margin:0 0 10px"></div>
+    <a class="nut nut-trang nut-rong" style="display:block;text-align:center;text-decoration:none" href="../">Mở catalogue đầy đủ</a>
+    <button class="nut nut-trang nut-rong an" id="nut-cai" style="margin-top:8px">Cài app ra màn hình điện thoại</button>
+    <p class="ghi" id="hd-cai">Cài app: iPhone mở bằng Safari, bấm nút Chia sẻ rồi chọn "Thêm vào MH chính". Android mở bằng Chrome, bấm ⋮ rồi chọn "Thêm vào màn hình chính".</p>
+  </div>
+</main></section>
+
+<nav class="day">
+  <button data-tab="home" class="chon" onclick="moTab('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trang chủ</button>
+  <button data-tab="sp" onclick="moTab('sp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Sản phẩm</button>
+  <button data-tab="gio" onclick="moTab('gio')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12l2-8H6.5"/></svg>Giỏ hàng<span class="dem an" id="dem"></span></button>
+  <button data-tab="don" onclick="moTab('don')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Đơn hàng</button>
+  <button data-tab="tk" onclick="moTab('tk')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Tài khoản</button>
+</nav>
+
+<div class="lop" id="lop" onclick="if(event.target===this)dongChiTiet()">
+  <div class="tam"><button class="dong-x" onclick="dongChiTiet()" aria-label="Đóng">×</button><div id="chi-tiet"></div></div>
+</div>
+<div class="bao" id="bao"></div>
+
+<script src="../san-pham.js"></script>
+<script src="cau-hinh.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

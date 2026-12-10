@@ -1,0 +1,15 @@
+/* Bộ nhớ đệm để app mở nhanh và xem được khi mạng yếu. Đổi BAN khi sửa file. */
+var BAN = "ttp-app-v1";
+var VO = ["./", "index.html", "bao-gia.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "../san-pham.js"];
+self.addEventListener("install", function(e){ e.waitUntil(caches.open(BAN).then(function(c){ return c.addAll(VO); })); self.skipWaiting(); });
+self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){return k!==BAN;}).map(function(k){return caches.delete(k);})); })); self.clients.claim(); });
+self.addEventListener("fetch", function(e){
+  var u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;   // Apps Script, Zalo: luôn đi mạng
+  if (/\/img\/.+\.jpg$/.test(u.pathname)) {   // ảnh: lấy bộ đệm trước
+    e.respondWith(caches.open(BAN + "-anh").then(function(c){ return c.match(e.request).then(function(r){ return r || fetch(e.request).then(function(n){ if(n.ok) c.put(e.request, n.clone()); return n; }); }); }));
+    return;
+  }
+  // trang và mã: lấy mạng trước, mất mạng thì dùng bản lưu
+  e.respondWith(fetch(e.request).then(function(n){ var k=n.clone(); caches.open(BAN).then(function(c){ c.put(e.request, k); }); return n; }).catch(function(){ return caches.match(e.request); }));
+});
