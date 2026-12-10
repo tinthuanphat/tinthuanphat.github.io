@@ -534,8 +534,14 @@ window.moCai=function(){
   if(hoiCai){ hoiCai.prompt(); hoiCai.userChoice.then(function(){ hoiCai=null; }); return; }
   var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
       trongApp=/zalo|fban|fbav|instagram|line\//i.test(ua), url=location.origin+location.pathname.replace(/[^/]*$/,"");
+  var mayTinh = !/android|iphone|ipad|ipod|mobile/i.test(ua) && !(navigator.maxTouchPoints>1 && /Macintosh/.test(ua)), edge=/Edg\//.test(ua);
   var nd = trongApp
     ? '<p>Anh/chị đang mở trong Zalo hoặc Facebook nên chưa cài được. Bấm nút <b>⋯</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b> (Safari trên iPhone, Chrome trên Android), rồi bấm lại nút <b>Cài app</b>.</p>'
+    : mayTinh
+    ? '<ol class="cai-buoc"><li>Mở trang này bằng <b>Chrome</b> hoặc <b>Edge</b>.</li>'+
+      (edge?'<li>Bấm nút <b>⋯</b> góc trên bên phải, chọn <b>Ứng dụng</b> rồi <b>Cài đặt trang web này dưới dạng ứng dụng</b>.</li>'
+           :'<li>Bấm biểu tượng <b>màn hình có mũi tên ⬇</b> ở cuối thanh địa chỉ, hoặc nút <b>⋮</b> rồi <b>Truyền, lưu và chia sẻ</b> → <b>Cài đặt trang dưới dạng ứng dụng</b>.</li>')+
+      '<li>Bấm <b>Cài đặt</b>. Nếu được hỏi, tick <b>Tạo lối tắt trên màn hình nền (Desktop)</b>.</li><li>Biểu tượng Tín Thuận Phát sẽ có trên màn hình máy tính và trong menu Start, bấm đúp là mở.</li></ol>'
     : ios
     ? '<ol class="cai-buoc"><li>Mở trang này bằng <b>Safari</b>.</li><li>Bấm nút <b>Chia sẻ</b> (hình vuông có mũi tên ↑) ở thanh dưới.</li><li>Kéo xuống, chọn <b>Thêm vào MH chính</b>.</li><li>Bấm <b>Thêm</b>. Biểu tượng Tín Thuận Phát sẽ hiện trên màn hình.</li></ol>'
     : '<ol class="cai-buoc"><li>Mở trang này bằng <b>Chrome</b>.</li><li>Bấm nút <b>⋮</b> ở góc trên bên phải.</li><li>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.</li><li>Bấm <b>Cài đặt</b>. Biểu tượng Tín Thuận Phát sẽ hiện trên màn hình.</li></ol>';
