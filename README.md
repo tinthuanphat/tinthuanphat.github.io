@@ -4,3 +4,10 @@
 - App đặt hàng: https://tinthuanphat.github.io/app/
 
 Dữ liệu sản phẩm dùng chung: `san-pham.js`. Ảnh: `img/`. App: `app/` (cấu hình Apps Script trong `app/cau-hinh.js`, mã máy chủ trong `app/apps-script/`).
+
+## Khi sửa `san-pham.js` (giá, mẫu mới)
+1. `node scripts/tao-trang.js` – tạo lại trang riêng từng sản phẩm `sp/<MÃ>.html`, `sitemap.xml`, `robots.txt`.
+2. Chạy web tại máy (`python3 -m http.server 8766`) rồi `node scripts/tao-pdf.js` – tạo lại `bang-gia-ttp.pdf`.
+3. Ảnh mới: thêm `img/<id>.jpg`, rồi tạo `img/webp/<id>.webp` (chất lượng 72) và `img/nho/<id>.webp` (rộng 480px). Thiếu bản WebP thì web tự dùng ảnh jpg.
+
+Trang khác: `bang-gia.html` (bảng giá, in/lưu PDF), `chinh-sach-bao-mat.html`, `so-sanh.js` (so sánh 2–3 mẫu, dùng chung).
