@@ -31,6 +31,8 @@ label{font-size:12.5px;color:var(--phu);display:block}
 .dong .tt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
 .dong .tt .o{padding:7px 8px;font-size:14px}.dong .tien{font-weight:800;color:var(--gia);align-self:center;text-align:right}
 .ghi{font-size:12.5px;color:var(--phu)}
+.ck-hang{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;color:var(--phu);flex-wrap:wrap;background:#fff7e6;border:1px dashed #f0c36d;border-radius:8px;padding:5px 8px}
+.ck-hang .o{width:110px;padding:5px 7px;font-size:13.5px}.ck-hang .o[data-k="ck"]{width:70px}.ck-hang em{color:#b26b00;font-size:11.5px}
 .thu{background:#fff3cd;color:#7a5a00;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
 .khoa{max-width:520px;margin:60px auto;text-align:center;background:#fff;border-radius:14px;padding:30px;border:1px solid var(--vien)}
 /* Bản in */
@@ -78,9 +80,9 @@ label{font-size:12.5px;color:var(--phu);display:block}
     <div class="kq" id="kq" hidden></div>
     <div class="hang-nut" style="margin-top:8px">
       <button class="nut trang nho" type="button" onclick="themDong()">+ Dòng tự nhập</button>
-      <span class="ghi" style="align-self:center">Chiết khấu so với bảng giá sỉ:</span>
+      <span class="ghi" style="align-self:center">Mức chiết khấu chung (không in ra):</span>
       <input class="o" id="ck" type="number" min="0" max="90" step="0.5" style="width:80px;padding:6px 8px" placeholder="%">
-      <button class="nut trang nho" type="button" onclick="apCK()">Áp cho các dòng</button>
+      <button class="nut trang nho" type="button" onclick="apCK()">Áp cho tất cả dòng</button>
     </div>
     <div id="ds"></div>
     <p class="ghi" id="tong-soan" style="text-align:right;font-size:15px;margin:10px 0 0"></p>
@@ -165,7 +167,8 @@ label{font-size:12.5px;color:var(--phu);display:block}
   });
   window.themDong=function(){bg.dong.push({ma:"",ten:"",loai:"PK TBVS",hieu:"Không",dvt:"Cái",sl:1,giaGoc:0,gia:0,hd:"tt",anh:""});veDs();luu();
     var n=$("ds").querySelectorAll(".dong");n[n.length-1].querySelector("input").focus();};
-  window.apCK=function(){var ck=parseFloat($("ck").value)||0;bg.dong.forEach(function(d){if(d.giaGoc)d.gia=Math.round(d.giaGoc*(1-ck/100)/1000)*1000;});veDs();luu();};
+  function giaSauCK(d){var ck=Number(d.ck)||0;return ck?Math.round(d.giaGoc*(1-ck/100)/1000)*1000:d.giaGoc;}
+  window.apCK=function(){var ck=parseFloat($("ck").value)||0;bg.dong.forEach(function(d){d.ck=ck;if(d.giaGoc)d.gia=giaSauCK(d);});veDs();luu();};
   function veDs(){
     $("ds").innerHTML=bg.dong.map(function(d,i){
       return '<div class="dong" data-i="'+i+'"><label class="anh" style="'+(d.anh?'background-image:url('+esc(d.anh)+')':'')+'">'+(d.anh?'':'📷 Ảnh')+'<input type="file" accept="image/*" hidden data-k="anhTep"></label>'+
@@ -179,11 +182,13 @@ label{font-size:12.5px;color:var(--phu);display:block}
         '<select class="o" data-k="hd"><option value="vat"'+(d.hd==="vat"?" selected":"")+'>Có hóa đơn VAT</option><option value="tt"'+(d.hd==="tt"?" selected":"")+'>Xuất HĐ thay thế</option><option value=""'+(!d.hd?" selected":"")+'>Không ghi</option></select>'+
         '<span class="tien">'+tien(d.sl*d.gia)+'</span>'+
         '<span class="hang-nut" style="justify-content:flex-end">'+(d.anh?'<button class="nut trang nho" type="button" data-x="boAnh">Bỏ ảnh</button>':'')+'<button class="nut trang nho" type="button" data-x="xoa" style="color:#d6262e">Xóa</button></span>'+
-        '</div>'+(d.giaGoc?'<div class="ghi" style="margin-top:4px">Giá sỉ trong bảng: '+tien(d.giaGoc)+'</div>':'')+'</div></div>';}).join("");
+        '</div><div class="ck-hang"><span>Giá gốc</span><input class="o" data-k="giaGoc" type="number" min="0" step="1000" value="'+esc(d.giaGoc||"")+'" placeholder="Giá gốc">'+
+        '<span>Chiết khấu</span><input class="o" data-k="ck" type="number" min="0" max="90" step="0.5" value="'+esc(d.ck||"")+'" placeholder="0"><span>%</span><em>không in ra</em></div></div></div>';}).join("");
     $("ds").querySelectorAll(".dong").forEach(function(el){var i=+el.dataset.i,d=bg.dong[i];
       el.querySelectorAll("[data-k]").forEach(function(f){var k=f.dataset.k;
         if(k==="anhTep"){f.onchange=function(){taiAnh(f.files[0],function(u){d.anh=u;veDs();luu();});};return;}
-        f.addEventListener(f.tagName==="SELECT"?"change":"input",function(){d[k]=(k==="sl"||k==="gia")?(parseFloat(f.value)||0):f.value;
+        f.addEventListener(f.tagName==="SELECT"?"change":"input",function(){d[k]=(k==="sl"||k==="gia"||k==="ck"||k==="giaGoc")?(parseFloat(f.value)||0):f.value;
+          if((k==="ck"||k==="giaGoc")&&d.giaGoc){d.gia=giaSauCK(d);el.querySelector('[data-k="gia"]').value=d.gia;}
           el.querySelector(".tien").textContent=tien(d.sl*d.gia);luu();});});
       el.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){if(b.dataset.x==="xoa")bg.dong.splice(i,1);else d.anh="";veDs();luu();};});
     });
