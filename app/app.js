@@ -185,9 +185,7 @@ function khoiTaoTrangChu(){
   var GT=window.GIOI_THIEU;
   if(GT){ var g=$("gioi-thieu"); g.classList.remove("an");
     g.innerHTML='<h2>'+esc(GT.tieuDe)+'</h2><p>'+esc(GT.mo)+'</p><div class="gt-so">'+GT.so.map(function(s){return '<div><b>'+esc(s[0])+'</b>'+esc(s[1])+'</div>';}).join("")+'</div>'+
-      '<h3>Dịch vụ</h3><ul>'+GT.dichVu.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
-      '<h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'+
-      '<a class="nut nut-trang nut-rong" href="../gioi-thieu.html" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Xem trang giới thiệu đầy đủ</a>'; }
+      '<a class="nut nut-xanh nut-rong" href="../gioi-thieu.html" style="display:block;text-align:center;text-decoration:none">Xem giới thiệu đầy đủ</a>'; }
   $("cs-luoi").innerHTML = (window.CHINH_SACH||[]).map(function(c){
     return '<div class="cs"><i>'+(bt[c.ten]||"•")+'</i><div><b>'+esc(c.ten)+'</b><span>'+esc(c.nd)+'</span></div></div>'; }).join("");
   $("tv-ds").innerHTML = (window.TU_VAN||[]).map(function(t){
