@@ -47,7 +47,7 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
   function tien(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" đ";}
   var d=new Date(), ngay=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear(), CH=window.CUA_HANG||{};
   var h='<div class="dau"><img src="app/1796831412069_image.png" alt="Logo"><div><h1>BẢNG GIÁ TÍN THUẬN PHÁT</h1>'+
-    '<div class="phu"><b>'+esc(CH.tenDayDu||"")+'</b> · Chuyên Kinh Doanh TBVS</div><div class="phu">'+esc(CH.diaChi||"")+'</div>'+
+    '<div class="phu"><b>'+esc(CH.tenDayDu||"")+'</b> · Chuyên Kinh Doanh TBVS</div><div class="phu">'+esc(CH.diaChi||"")+(CH.mst?' · MST: '+esc(CH.mst):'')+'</div>'+
     '<div class="phu">Hotline / Zalo: <b>'+esc(HOTLINE)+'</b> · tinthuanphat.github.io</div></div>'+
     '<div class="ngay">Áp dụng từ<b>'+ngay+'</b></div></div>';
   NHOM.forEach(function(n){
