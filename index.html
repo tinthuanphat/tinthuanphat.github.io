@@ -214,6 +214,13 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 .bg-khoi h2{color:#fff}.bg-khoi p{margin:-6px 0 12px;opacity:.85}
 .bg-khoi .nut{background:#ffd34d;color:#3b2a00;justify-content:center;font-size:16px}
 .bg-tb{margin-top:8px;font-weight:600}
+.menu{background:#fff;border-bottom:1px solid var(--vien)}
+.menu-trong{max-width:1180px;margin:auto;display:flex;gap:2px;overflow-x:auto;padding:0 10px;scrollbar-width:none}.menu-trong::-webkit-scrollbar{display:none}
+.menu a{flex:none;padding:13px 14px;font-weight:700;font-size:14.5px;color:var(--xanh-dam);text-decoration:none;border-bottom:3px solid transparent;text-transform:uppercase;letter-spacing:.2px}
+.menu a:hover,.menu a.chon{color:var(--xanh);border-bottom-color:var(--xanh)}.menu a.mn-gt{color:#c2410c}
+.gt{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center}.gt h2{grid-column:1/-1;margin-bottom:0}
+.gt .nut{background:var(--xanh);color:#fff}
+@media (max-width:700px){.gt{grid-template-columns:1fr}.gt .gt-so b{font-size:16px}.gt .gt-so span{font-size:11.5px;line-height:1.3;display:block}.gt .gt-so div{padding:10px 6px}.menu a{padding:11px 10px;font-size:13px}}
 .gt-mo{margin:0 0 14px;font-size:15.5px}.gt-so{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .gt-so div{background:var(--xanh-nhat);border-radius:12px;padding:12px;text-align:center}.gt-so b{display:block;font-size:22px;color:var(--xanh)}.gt-so span{font-size:13px;color:var(--phu)}
 .gt-hai{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gt-hai h3{margin:0 0 8px;color:var(--xanh-dam);font-size:16px}
@@ -308,6 +315,10 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
     </div>
   </div>
 </header>
+<nav class="menu" aria-label="Menu chính"><div class="menu-trong">
+  <a href="./" class="chon">Trang chủ</a><a href="gioi-thieu.html" class="mn-gt">Giới thiệu</a><a href="#danh-sach">Sản phẩm</a><a href="bang-gia.html">Bảng giá</a>
+  <a href="#tin-tuc">Tin tức</a><a href="#huong-dan">Hướng dẫn mua</a><a href="#cua-hang">Liên hệ</a><a href="app/">App đặt hàng</a>
+</div></nav>
 
 <nav class="loc">
   <div class="loc-trong" id="tabs">
@@ -323,6 +334,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
     <div class="ck"><span class="bieu-tuong">✓</span><div><b>Bảo hành chính hãng</b>Phần sứ 10 năm, phụ kiện 2 năm</div></div>
     <div class="ck"><span class="bieu-tuong">⌂</span><div><b>Ảnh thật + phối cảnh</b>Xem mẫu trong không gian thực tế</div></div>
   </div>
+  <section class="khoi gt" id="gioi-thieu"></section>
   <section id="noi-bat-khoi" class="an">
     <div class="noi-bat-dau" id="nb-tabs"><h2 class="nhom-tieu-de" style="margin:0">Nổi bật</h2></div>
     <div class="luoi nb-luoi" id="nb-luoi"></div>
@@ -348,7 +360,6 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
       <div class="bg-tb"></div>
     </form>
   </section>
-  <section class="khoi cho-hien gt" id="gioi-thieu"></section>
   <section class="khoi cho-hien" id="chinh-sach"><h2>Chính sách mua hàng</h2><div class="cs-luoi" id="cs-luoi"></div></section>
   <section class="khoi cho-hien" id="tu-van"><h2>Tư vấn chọn hàng</h2><div id="tv-ds"></div></section>
   <section class="khoi cho-hien" id="cua-hang"><h2>Cửa hàng</h2>
@@ -552,10 +563,9 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 
   // Giới thiệu
   var GT=window.GIOI_THIEU;
-  if(GT)document.getElementById("gioi-thieu").innerHTML='<h2>'+GT.tieuDe+'</h2><p class="gt-mo">'+GT.mo+'</p>'+
-    '<div class="gt-so">'+GT.so.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div>'+
-    '<div class="gt-hai"><div><h3>Dịch vụ</h3><ul>'+GT.dichVu.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>'+
-    '<div><h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div></div><p style="margin:14px 0 0"><a class="nut" style="background:var(--xanh);color:#fff" href="gioi-thieu.html">Xem trang giới thiệu đầy đủ →</a></p>';
+  if(GT)document.getElementById("gioi-thieu").innerHTML='<h2>'+GT.tieuDe+'</h2><div><p class="gt-mo">'+GT.mo+'</p>'+
+    '<a class="nut" href="gioi-thieu.html">Xem giới thiệu đầy đủ →</a></div>'+
+    '<div class="gt-so" style="margin:0">'+GT.so.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div>';
   else document.getElementById("gioi-thieu").classList.add("an");
   // Chính sách
   var bt={"Bảo hành":"✓","Đổi trả":"⟲","Giao hàng":"🚚","Thanh toán":"₫"};
