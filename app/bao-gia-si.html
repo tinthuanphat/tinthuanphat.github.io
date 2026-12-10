@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo giá sỉ – Tín Thuận Phát</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--xanh:#0b4f9c;--xanh-dam:#06305f;--nhat:#e8f1fb;--vien:#d6e2f0;--phu:#5b6b7c;--gia:#d6262e;--cam:#e98a00}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a3a;background:#eef3f9}
+.thanh{position:sticky;top:0;z-index:5;background:var(--xanh-dam);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.thanh a{color:#cfe0f5;text-decoration:none;font-size:14px}.thanh b{font-size:16px}
+.soan{max-width:900px;margin:12px auto;padding:0 12px}
+.khung{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:14px;margin-bottom:12px}
+.khung h2{margin:0 0 10px;font-size:16px;color:var(--xanh-dam)}
+.luoi2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.luoi3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px}
+label{font-size:12.5px;color:var(--phu);display:block}
+.o{width:100%;border:1px solid var(--vien);border-radius:9px;padding:9px 10px;font:inherit;font-size:15px;background:#fff}
+.o:focus{outline:2px solid #9cc3f0;border-color:var(--xanh)}
+.nut{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14.5px;cursor:pointer;background:var(--xanh);color:#fff;font-family:inherit}
+.nut.trang{background:#fff;color:var(--xanh);border:1px solid var(--vien)}.nut.zl{background:#0068ff}.nut.cam{background:var(--cam)}
+.nut.nho{padding:6px 10px;font-size:13px}
+.hang-nut{display:flex;flex-wrap:wrap;gap:8px}
+.kq{max-height:260px;overflow:auto;border:1px solid var(--vien);border-radius:10px;margin-top:6px}
+.kq button{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;border:0;border-bottom:1px solid var(--vien);background:#fff;padding:9px 10px;text-align:left;cursor:pointer;font:inherit;font-size:14px}
+.kq button:hover{background:var(--nhat)}.kq small{color:var(--phu)}.kq b{color:var(--gia);white-space:nowrap}
+.dong{border:1px solid var(--vien);border-radius:12px;padding:10px;margin-top:8px;display:grid;grid-template-columns:64px 1fr;gap:10px;background:#fbfdff}
+.dong .anh{width:64px;height:64px;border-radius:8px;background:var(--nhat) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--phu);cursor:pointer;text-align:center}
+.dong .tt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+.dong .tt .o{padding:7px 8px;font-size:14px}.dong .tien{font-weight:800;color:var(--gia);align-self:center;text-align:right}
+.ghi{font-size:12.5px;color:var(--phu)}
+.thu{background:#fff3cd;color:#7a5a00;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.khoa{max-width:520px;margin:60px auto;text-align:center;background:#fff;border-radius:14px;padding:30px;border:1px solid var(--vien)}
+/* Bản in */
+.giay{max-width:1000px;margin:12px auto 30px;background:#fff;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.08);font-family:"Times New Roman",Times,serif;color:#000;font-size:13px}
+.giay table{width:100%;border-collapse:collapse}
+.g-dau td{border:1px solid #000;padding:4px 6px;vertical-align:middle}
+.g-dau img{width:90px}
+.g-dau h1{margin:0;font-size:20px;text-align:center}.g-dau .sp{text-align:center;font-weight:700;font-size:12px}
+.g-tt td{border:1px solid #000;padding:3px 6px}.g-tt td.n{width:80px}
+.g-bang th,.g-bang td{border:1px solid #000;padding:4px;text-align:center;vertical-align:middle}
+.g-bang th{font-weight:700;background:#fff}
+.g-bang td.t{text-align:left}.g-bang td.s{text-align:right;white-space:nowrap}
+.g-bang td.a img{max-width:110px;max-height:70px;margin:auto;display:block}
+.g-bang tr.c td{font-weight:700}.g-bang tr.tc td{font-weight:800;background:#ffff99}
+.g-ghi td{padding:2px 6px;vertical-align:top}
+@media (max-width:640px){.luoi2,.luoi3{grid-template-columns:1fr 1fr}.dong .tt{grid-template-columns:1fr 1fr}.giay{padding:8px;font-size:10px;overflow-x:auto}.g-bang td.a img{max-width:60px}}
+@media print{body{background:#fff}.thanh,.soan{display:none}.giay{box-shadow:none;margin:0;max-width:none;padding:0}@page{size:A4;margin:10mm}}
+</style>
+</head>
+<body>
+<div class="thanh"><a href="./#tk">← App</a><b>Báo giá sỉ</b><span style="margin-left:auto;font-size:13px;color:#cfe0f5" id="ai"></span></div>
+<div id="khoa" class="khoa" hidden><h2>Chỉ tài khoản TTP</h2><p class="ghi">Báo giá sỉ chỉ dành cho tài khoản cửa hàng. Vào app, mục Tài khoản, đăng nhập tài khoản TTP rồi mở lại.</p><a class="nut" href="./" style="text-decoration:none;display:inline-block">Mở app</a></div>
+<div class="soan" id="soan" hidden>
+  <div class="thu" id="thu" hidden>Bản thử: giá sỉ đang là số giả lập. Khi nối Google Sheets sẽ lấy giá thật từ trang tính GiaSi.</div>
+  <div class="khung"><h2>Khách hàng</h2>
+    <div class="luoi2">
+      <div><label>Kính gửi</label><input class="o" id="k-ten" placeholder="Anh Toàn"></div>
+      <div><label>Điện thoại</label><input class="o" id="k-sdt" type="tel"></div>
+      <div style="grid-column:1/-1"><label>Công ty</label><input class="o" id="k-cty"></div>
+      <div style="grid-column:1/-1"><label>Địa chỉ</label><input class="o" id="k-dc"></div>
+      <div><label>MST</label><input class="o" id="k-mst" inputmode="numeric"></div>
+      <div><label>Công trình</label><input class="o" id="k-ct"></div>
+    </div></div>
+  <div class="khung"><h2>Thông tin báo giá</h2>
+    <div class="luoi3">
+      <div><label>Số</label><input class="o" id="b-so"></div>
+      <div><label>Ngày</label><input class="o" id="b-ngay" type="date"></div>
+      <div><label>Thuế GTGT (%)</label><input class="o" id="b-vat" type="number" min="0" max="20" step="0.5"></div>
+      <div><label>Người gửi</label><input class="o" id="b-ng"></div>
+      <div><label>Email người gửi</label><input class="o" id="b-email" type="email"></div>
+      <div><label>Sản phẩm</label><input class="o" id="b-sp" value="Thiết bị vệ sinh"></div>
+    </div></div>
+  <div class="khung"><h2>Hàng hóa</h2>
+    <input class="o" id="tim" type="search" placeholder="Tìm trong bảng giá sỉ: CK30, LT04, vòi, xịt…" autocomplete="off">
+    <div class="kq" id="kq" hidden></div>
+    <div class="hang-nut" style="margin-top:8px">
+      <button class="nut trang nho" type="button" onclick="themDong()">+ Dòng tự nhập</button>
+      <span class="ghi" style="align-self:center">Chiết khấu so với bảng giá sỉ:</span>
+      <input class="o" id="ck" type="number" min="0" max="90" step="0.5" style="width:80px;padding:6px 8px" placeholder="%">
+      <button class="nut trang nho" type="button" onclick="apCK()">Áp cho các dòng</button>
+    </div>
+    <div id="ds"></div>
+    <p class="ghi" id="tong-soan" style="text-align:right;font-size:15px;margin:10px 0 0"></p>
+  </div>
+  <div class="khung"><h2>Ghi chú</h2><textarea class="o" id="b-ghi" rows="4"></textarea>
+    <p class="ghi" style="margin:6px 0 0">Mỗi dòng một ý. {vat} sẽ thay bằng % thuế.</p></div>
+  <div class="hang-nut" style="margin-bottom:6px">
+    <button class="nut" type="button" onclick="inBG()">🖨 In / Lưu PDF</button>
+    <button class="nut zl" type="button" onclick="guiZaloBG()">Gửi qua Zalo</button>
+    <button class="nut trang" type="button" onclick="moi()">Báo giá mới</button>
+  </div>
+  <p class="ghi">Bản xem trước ở dưới. Lưu PDF: bấm In / Lưu PDF, chọn "Lưu dưới dạng PDF". Mỗi lần in, app ghi báo giá vào trang tính BaoGiaSi.</p>
+</div>
+<div class="giay" id="giay" hidden></div>
+
+<script src="cau-hinh.js"></script>
+<script src="../san-pham.js"></script>
+<script src="../chia-se.js"></script>
+<script>
+(function(){
+  var CH=window.CAU_HINH||{}, THU=!CH.API_URL;
+  function $(i){return document.getElementById(i);}
+  function doc(k,m){try{var v=localStorage.getItem("ttb_"+k);return v?JSON.parse(v):m;}catch(e){return m;}}
+  function ghi(k,v){try{localStorage.setItem("ttb_"+k,JSON.stringify(v));}catch(e){}}
+  function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function tien(n){return Math.round(Number(n)||0).toLocaleString("vi-VN");}
+  function api(d){return fetch(CH.API_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(j){if(j.loi)throw new Error(j.loi);return j;});}
+  var phien=doc("phien",null);
+  if(!phien||!phien.giaSi||(phien.het&&phien.het<Date.now())){ $("khoa").hidden=false; return; }
+  $("ai").textContent=phien.ten||"";
+
+  var GIA=[], bg=doc("bgsi",null), nam=new Date().getFullYear();
+  function homNay(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+  var GHI_MAC="1- Tổng cộng đã bao gồm thuế GTGT ({vat}%).\n2- Phương thức thanh toán: Thanh toán 100% khi hàng tới công trình.\n3- Vận chuyển: Bên bán vận chuyển bốc xếp tới chân công trình.\n4- Đơn giá có hiệu lực 30 ngày kể từ ngày báo giá hoặc đến khi có thông báo mới thay thế.";
+  function moiBG(so){return {kh:{},so:so||"",ngay:homNay(),vat:8,ng:doc("bgsi_ng",phien.ten||""),email:doc("bgsi_email",""),sp:"Thiết bị vệ sinh",ghi:GHI_MAC,dong:[]};}
+  if(!bg) bg=moiBG();
+
+  /* ảnh từ catalogue theo mã */
+  function anhMa(ma){
+    var ds=window.SAN_PHAM||[], m=String(ma||"").toUpperCase(), cands=[m,m.split("+")[0],m.replace(/-C$/,"")];
+    for(var i=0;i<cands.length;i++){var p=ds.filter(function(x){return x.ma===cands[i];})[0];if(p&&p.anh&&p.anh[0])return "../img/nho/"+p.anh[0][0]+".webp";}
+    return "";
+  }
+
+  /* ---------- Bảng giá sỉ ---------- */
+  function napGia(){
+    if(THU){
+      $("thu").hidden=false;
+      GIA=(window.SAN_PHAM||[]).filter(function(p){return p.gia&&!/^(BM|GKS)/.test(p.ma);}).map(function(p){
+        return {ma:p.ma,ten:p.ma+" "+p.ten,mota:"",hieu:"Thiên Thanh",loai:"TBVS",dvt:"Cái",gia:Math.round(p.gia*0.55/1000)*1000};});
+      GIA.push({ma:"PK-XIT",ten:"Xịt vệ sinh nhựa",hieu:"Không",loai:"PK TBVS",dvt:"Cái",gia:60000});
+      if(!bg.so) bg.so="1/BG/TM-ĐT/"+nam;
+      batDau(); return;
+    }
+    api({a:"giaSi",token:phien.token}).then(function(j){
+      GIA=j.ds||[]; if(!bg.so) bg.so=(j.soTiep||1)+"/BG/TM-ĐT/"+nam;
+      if(!bg.dong.length&&!bg.kh.ten){bg.vat=j.vat||8; if(!bg.ng) bg.ng=j.nguoiGui||"";}
+      batDau();
+    }).catch(function(e){
+      if(/hết hạn|quyền/i.test(e.message)){ $("khoa").hidden=false; $("khoa").querySelector("p").textContent=e.message; return; }
+      alert("Không tải được bảng giá sỉ: "+e.message); batDau();
+    });
+  }
+
+  /* ---------- Soạn ---------- */
+  var O={"k-ten":["kh","ten"],"k-sdt":["kh","sdt"],"k-cty":["kh","cty"],"k-dc":["kh","dc"],"k-mst":["kh","mst"],"k-ct":["kh","ct"],
+         "b-so":[null,"so"],"b-ngay":[null,"ngay"],"b-vat":[null,"vat"],"b-ng":[null,"ng"],"b-email":[null,"email"],"b-sp":[null,"sp"],"b-ghi":[null,"ghi"]};
+  function dienForm(){Object.keys(O).forEach(function(id){var o=O[id],v=o[0]?bg[o[0]][o[1]]:bg[o[1]];$(id).value=v==null?"":v;});}
+  Object.keys(O).forEach(function(id){$(id).addEventListener("input",function(){var o=O[id],v=$(id).value;if(id==="b-vat")v=parseFloat(v)||0;
+    if(o[0])bg[o[0]][o[1]]=v;else bg[o[1]]=v; if(id==="b-ng")ghi("bgsi_ng",v); if(id==="b-email")ghi("bgsi_email",v); luu();});});
+  function luu(){ghi("bgsi",bg);veGiay();veTong();}
+  function boDau(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");}
+  $("tim").addEventListener("input",function(){
+    var q=boDau(this.value.trim()), kq=$("kq");
+    if(!q){kq.hidden=true;return;}
+    var ds=GIA.filter(function(g){return boDau(g.ma+" "+g.ten+" "+g.mota+" "+g.hieu).indexOf(q)>=0;}).slice(0,30);
+    kq.innerHTML=ds.length?ds.map(function(g,i){return '<button type="button" data-i="'+GIA.indexOf(g)+'"><span>'+esc(g.ten)+' <small>'+esc(g.ma)+(g.mota?' · '+esc(g.mota):'')+'</small></span><b>'+(g.gia?tien(g.gia):'—')+'</b></button>';}).join(""):'<div class="ghi" style="padding:10px">Không thấy. Bấm "+ Dòng tự nhập".</div>';
+    kq.hidden=false;
+    kq.querySelectorAll("button").forEach(function(b){b.onclick=function(){var g=GIA[+b.dataset.i];
+      bg.dong.push({ma:g.ma,ten:g.ten,loai:g.loai||"TBVS",hieu:g.hieu||"",dvt:g.dvt||"Cái",sl:1,giaGoc:g.gia||0,gia:g.gia||0,hd:/^PK/i.test(g.loai)?"tt":"vat",anh:anhMa(g.ma)});
+      $("tim").value="";kq.hidden=true;veDs();luu();};});
+  });
+  window.themDong=function(){bg.dong.push({ma:"",ten:"",loai:"PK TBVS",hieu:"Không",dvt:"Cái",sl:1,giaGoc:0,gia:0,hd:"tt",anh:""});veDs();luu();
+    var n=$("ds").querySelectorAll(".dong");n[n.length-1].querySelector("input").focus();};
+  window.apCK=function(){var ck=parseFloat($("ck").value)||0;bg.dong.forEach(function(d){if(d.giaGoc)d.gia=Math.round(d.giaGoc*(1-ck/100)/1000)*1000;});veDs();luu();};
+  function veDs(){
+    $("ds").innerHTML=bg.dong.map(function(d,i){
+      return '<div class="dong" data-i="'+i+'"><label class="anh" style="'+(d.anh?'background-image:url('+esc(d.anh)+')':'')+'">'+(d.anh?'':'📷 Ảnh')+'<input type="file" accept="image/*" hidden data-k="anhTep"></label>'+
+        '<div><div class="tt">'+
+        '<input class="o" data-k="ten" value="'+esc(d.ten)+'" placeholder="Mã số / tên hàng">'+
+        '<select class="o" data-k="loai"><option'+(d.loai==="TBVS"?" selected":"")+'>TBVS</option><option'+(d.loai==="PK TBVS"?" selected":"")+'>PK TBVS</option></select>'+
+        '<input class="o" data-k="hieu" value="'+esc(d.hieu)+'" placeholder="Thương hiệu">'+
+        '<input class="o" data-k="sl" type="number" min="0" step="1" value="'+esc(d.sl)+'" placeholder="SL">'+
+        '<input class="o" data-k="dvt" value="'+esc(d.dvt)+'" placeholder="ĐVT">'+
+        '<input class="o" data-k="gia" type="number" min="0" step="1000" value="'+esc(d.gia)+'" placeholder="Đơn giá trước thuế">'+
+        '<select class="o" data-k="hd"><option value="vat"'+(d.hd==="vat"?" selected":"")+'>Có hóa đơn VAT</option><option value="tt"'+(d.hd==="tt"?" selected":"")+'>Xuất HĐ thay thế</option><option value=""'+(!d.hd?" selected":"")+'>Không ghi</option></select>'+
+        '<span class="tien">'+tien(d.sl*d.gia)+'</span>'+
+        '<span class="hang-nut" style="justify-content:flex-end">'+(d.anh?'<button class="nut trang nho" type="button" data-x="boAnh">Bỏ ảnh</button>':'')+'<button class="nut trang nho" type="button" data-x="xoa" style="color:#d6262e">Xóa</button></span>'+
+        '</div>'+(d.giaGoc?'<div class="ghi" style="margin-top:4px">Giá sỉ trong bảng: '+tien(d.giaGoc)+'</div>':'')+'</div></div>';}).join("");
+    $("ds").querySelectorAll(".dong").forEach(function(el){var i=+el.dataset.i,d=bg.dong[i];
+      el.querySelectorAll("[data-k]").forEach(function(f){var k=f.dataset.k;
+        if(k==="anhTep"){f.onchange=function(){taiAnh(f.files[0],function(u){d.anh=u;veDs();luu();});};return;}
+        f.addEventListener(f.tagName==="SELECT"?"change":"input",function(){d[k]=(k==="sl"||k==="gia")?(parseFloat(f.value)||0):f.value;
+          el.querySelector(".tien").textContent=tien(d.sl*d.gia);luu();});});
+      el.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){if(b.dataset.x==="xoa")bg.dong.splice(i,1);else d.anh="";veDs();luu();};});
+    });
+  }
+  function taiAnh(f,xong){if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+    var k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);xong(c.toDataURL("image/jpeg",0.8));};im.src=r.result;};r.readAsDataURL(f);}
+  function tinh(){var t=bg.dong.reduce(function(s,d){return s+(Number(d.sl)||0)*(Number(d.gia)||0);},0),v=Math.round(t*(Number(bg.vat)||0)/100);return {truoc:t,thue:v,tong:t+v};}
+  function veTong(){var t=tinh();$("tong-soan").innerHTML='Trước thuế: <b>'+tien(t.truoc)+'</b> · Thuế '+esc(bg.vat)+'%: <b>'+tien(t.thue)+'</b> · Tổng: <b style="color:#d6262e">'+tien(t.tong)+' đ</b>';}
+
+  /* ---------- Số ra chữ ---------- */
+  var CS=["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín"];
+  function ba(n,du){var tr=Math.floor(n/100),ch=Math.floor(n%100/10),dv=n%10,s=[];
+    if(du||tr)s.push(CS[tr]+" trăm");
+    if(ch>1)s.push(CS[ch]+" mươi");else if(ch===1)s.push("mười");else if(dv&&(du||tr))s.push("lẻ");
+    if(dv===1&&ch>1)s.push("mốt");else if(dv===5&&ch>0)s.push("lăm");else if(dv)s.push(CS[dv]);
+    return s.join(" ");}
+  function bangChu(n){n=Math.round(Number(n)||0);if(!n)return "Không đồng";
+    var u=["","ngàn","triệu","tỷ","ngàn tỷ","triệu tỷ"],g=[],s=[];
+    while(n>0){g.push(n%1000);n=Math.floor(n/1000);}
+    for(var i=g.length-1;i>=0;i--){if(!g[i])continue;s.push(ba(g[i],i<g.length-1)+(u[i]?" "+u[i]:""));}
+    var c=s.join(" ");return c.charAt(0).toUpperCase()+c.slice(1)+" đồng";}
+  window.__bangChu=bangChu;
+
+  /* ---------- Bản in ---------- */
+  function ngayVN(s){var p=String(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;}
+  function veGiay(){
+    var t=tinh(),kh=bg.kh,CHg=window.CUA_HANG||{};
+    var ghiCh=String(bg.ghi||"").replace(/\{vat\}/g,bg.vat).split("\n").filter(function(x){return x.trim();});
+    $("giay").innerHTML=
+      '<table class="g-dau"><tr><td rowspan="2" style="width:120px;text-align:center"><img src="1796831412069_image.png" alt="Logo"></td>'+
+      '<td rowspan="2"><h1>BẢNG BÁO GIÁ</h1><div class="sp">Sản phẩm: '+esc(bg.sp)+'</div></td><td style="width:230px"><b>Số: '+esc(bg.so)+'</b></td></tr>'+
+      '<tr><td><b>Ngày: '+esc(ngayVN(bg.ngay))+'</b></td></tr></table>'+
+      '<table class="g-tt"><tr><td class="n">Kính gửi:</td><td><b>'+esc(kh.ten)+'</b></td><td class="n">Người gửi :</td><td>'+esc(bg.ng)+'</td></tr>'+
+      '<tr><td class="n">Công ty:</td><td>'+esc(kh.cty)+'</td><td class="n">Công ty:</td><td>Cty TNHH TM DV XD Tín Thuận Phát</td></tr>'+
+      '<tr><td class="n">Địa chỉ:</td><td>'+esc(kh.dc)+'</td><td class="n">Địa chỉ:</td><td>576, Lê Văn Cử, Phường Cao Lãnh, tỉnh Đồng Tháp</td></tr>'+
+      '<tr><td class="n">Điện thoại:</td><td>'+esc(kh.sdt)+'</td><td class="n">Điện thoại:</td><td>'+esc((window.ZALO||"0788696819"))+'</td></tr>'+
+      '<tr><td class="n">MST</td><td>'+esc(kh.mst)+'</td><td class="n">Email:</td><td>'+esc(bg.email)+'</td></tr>'+
+      '<tr><td class="n">Công trình:</td><td colspan="3">'+esc(kh.ct)+'</td></tr></table>'+
+      '<p style="margin:6px 0">Trước tiên, <b>Công ty TNHH TM DV XD Tín Thuận Phát</b> chân thành cảm ơn Quý khách hàng đã tín nhiệm và sử dụng sản phẩm của chúng tôi.<br>Căn cứ theo nhu cầu của Quý Công ty, chúng tôi xin trân trọng thông báo giá sản phẩm cụ thể như sau:</p>'+
+      '<table class="g-bang"><tr><th>Stt</th><th>Chủng loại</th><th>Thương hiệu</th><th>Mã số</th><th>ĐVT</th><th>Khối lượng</th><th>Đơn giá trước thuế (VNĐ)</th><th>Thành tiền (VNĐ)</th><th>Hình Ảnh</th><th>Có hóa đơn VAT</th><th>xuất hóa đơn thay thế</th></tr>'+
+      (bg.dong.length?bg.dong.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.loai)+'</td><td>'+esc(d.hieu)+'</td><td class="t">'+esc(d.ten)+'</td><td>'+esc(d.dvt)+'</td><td>'+esc(d.sl)+'</td>'+
+        '<td class="s">'+tien(d.gia)+'</td><td class="s">'+tien(d.sl*d.gia)+'</td><td class="a">'+(d.anh?'<img src="'+esc(d.anh)+'" alt="" onerror="if(/webp/.test(this.src))this.src=this.src.replace(\'/nho/\',\'/\').replace(\'.webp\',\'.jpg\');else this.remove()">':'')+'</td>'+
+        '<td>'+(d.hd==="vat"?"X":"")+'</td><td>'+(d.hd==="tt"?"X":"")+'</td></tr>';}).join(""):'<tr><td colspan="11" style="padding:20px;color:#888">Chưa có hàng hóa</td></tr>')+
+      '<tr class="c"><td colspan="7">Cộng giá trị hàng hóa trước thuế</td><td class="s">'+tien(t.truoc)+'</td><td colspan="3"></td></tr>'+
+      '<tr class="c"><td colspan="7">Thuế GTGT '+esc(bg.vat)+'%</td><td class="s">'+tien(t.thue)+'</td><td colspan="3"></td></tr>'+
+      '<tr class="tc"><td colspan="7">Tổng cộng giá trị thanh toán (Bao gồm VAT)</td><td class="s">'+tien(t.tong)+'</td><td colspan="3"></td></tr></table>'+
+      '<p style="margin:6px 0"><b>Bằng chữ: '+esc(bangChu(t.tong))+'</b></p>'+
+      (ghiCh.length?'<table class="g-ghi"><tr><td style="width:70px"><b>Ghi chú:</b></td><td>'+ghiCh.map(esc).join("<br>")+'</td></tr></table>':'');
+    $("giay").hidden=false;
+  }
+
+  window.inBG=function(){
+    if(!bg.dong.length){alert("Chưa có hàng hóa.");return;}
+    document.title="Bao gia "+String(bg.so).replace(/\//g,"-")+(bg.kh.ten?" - "+bg.kh.ten:"");
+    var t=tinh(), goi=THU?Promise.resolve({so:bg.so}):api({a:"luuBGSi",token:phien.token,so:bg.so,
+      bg:{nguoiGui:bg.ng,kh:bg.kh,truocThue:t.truoc,tong:t.tong,dong:bg.dong.map(function(d){return {ten:d.ten,sl:d.sl,gia:d.gia};})}});
+    goi.catch(function(){return {};}).then(function(){ bg.daIn=true; luu(); window.print(); });
+  };
+  window.guiZaloBG=function(){
+    var t=tinh();
+    var chu="TÍN THUẬN PHÁT – BÁO GIÁ "+bg.so+(bg.kh.ten?"\nKính gửi: "+bg.kh.ten:"")+(bg.kh.cty?" – "+bg.kh.cty:"")+"\n"+
+      bg.dong.map(function(d,i){return (i+1)+". "+d.ten+" × "+d.sl+" "+d.dvt+": "+tien(d.gia)+" = "+tien(d.sl*d.gia);}).join("\n")+
+      "\nCộng trước thuế: "+tien(t.truoc)+"\nThuế GTGT "+bg.vat+"%: "+tien(t.thue)+"\nTỔNG CỘNG: "+tien(t.tong)+" đ\n("+bangChu(t.tong)+")\nNgười gửi: "+bg.ng+" – 0788 696 819";
+    guiZalo({tieuDe:"Báo giá "+bg.so,chu:chu});
+  };
+  window.moi=function(){
+    if(bg.dong.length&&!confirm("Bắt đầu báo giá mới? Báo giá đang soạn sẽ bị xóa khỏi màn hình (đã in thì vẫn còn trong Google Sheets)."))return;
+    var so=String(bg.so).replace(/^(\d+)/,function(m){return String(+m+1);});
+    bg=moiBG(so); dienForm(); veDs(); luu();
+  };
+  function batDau(){$("soan").hidden=false;dienForm();veDs();veGiay();veTong();}
+  napGia();
+})();
+</script>
+</body>
+</html>

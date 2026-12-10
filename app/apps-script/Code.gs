@@ -8,7 +8,9 @@
  *  Nhom     : Mã nhóm | Tên nhóm
  *  TaiKhoan : Tên đăng nhập | Mật khẩu | Tên hiển thị | Hoạt động
  *  DonHang  : app tự ghi; chị sửa cột "Trạng thái" thì đại lý thấy trong mục Đơn hàng
- *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON)
+ *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON, TK_GIA_SI, SO_BG_SI_BAT_DAU)
+ *  GiaSi    : Mã | Tên | Mô tả | Thương hiệu | Chủng loại | ĐVT | Giá sỉ chưa thuế | Ẩn  (chỉ tài khoản trong TK_GIA_SI xem được)
+ *  BaoGiaSi : app tự ghi mỗi báo giá sỉ đã in / gửi
  *
  * Khách lẻ chỉ nhận: giá lẻ + Còn hàng / Sắp hết / Hết hàng.
  * Giá đại lý và số tồn chỉ trả về khi có mã đăng nhập hợp lệ.
@@ -27,6 +29,8 @@ function doPost(e) {
     if (d.a === 'donToi') return traVe(donCuaToi(d.token));
     if (d.a === 'yeuCau') return traVe(ghiYeuCau(d));
     if (d.a === 'tin') return traVe(layTin());
+    if (d.a === 'giaSi') return traVe(layGiaSi(d.token));
+    if (d.a === 'luuBGSi') return traVe(luuBaoGiaSi(d));
     return traVe({ loi: 'Yêu cầu không hợp lệ' });
   } catch (err) {
     return traVe({ loi: String(err.message || err) });
@@ -91,7 +95,7 @@ function dangNhap(u, pw) {
     Utilities.sleep(800);
     return { loi: 'Sai tên đăng nhập hoặc mật khẩu.' };
   }
-  return { ten: String(tk['Tên hiển thị'] || tk['Tên đăng nhập']), token: taoToken(u) };
+  return { ten: String(tk['Tên hiển thị'] || tk['Tên đăng nhập']), token: taoToken(u), giaSi: duocXemGiaSi(u) };
 }
 
 /* ---------- Danh sách sản phẩm ---------- */
@@ -239,6 +243,42 @@ function donCuaToi(token) {
   };
 }
 
+/* ---------- Báo giá sỉ: chỉ tài khoản trong CaiDat TK_GIA_SI (mặc định: ttp) ---------- */
+function duocXemGiaSi(u) {
+  var ds = (caiDat()['TK_GIA_SI'] || 'ttp').toLowerCase().split(/[,;\s]+/).filter(String);
+  return ds.indexOf(String(u).toLowerCase()) >= 0;
+}
+function soBGSi(sh) {
+  var bd = Number(caiDat()['SO_BG_SI_BAT_DAU']) || 1;
+  return bd + Math.max(0, sh.getLastRow() - 1);
+}
+function layGiaSi(token) {
+  var tk = kiemToken(token);
+  if (!tk) return { hetPhien: true, loi: 'Phiên đăng nhập hết hạn, đăng nhập lại.' };
+  if (!duocXemGiaSi(tk.u)) return { loi: 'Tài khoản này không xem được giá sỉ.' };
+  var ds = docBang('GiaSi').filter(function (r) { return !co(r['Ẩn']); }).map(function (r) {
+    return { ma: String(r['Mã']).trim(), ten: String(r['Tên'] || ''), mota: String(r['Mô tả'] || ''), hieu: String(r['Thương hiệu'] || ''),
+      loai: String(r['Chủng loại'] || 'TBVS'), dvt: String(r['ĐVT'] || 'Cái'), gia: so(r['Giá sỉ chưa thuế']) };
+  });
+  var cd = caiDat(), sh = SpreadsheetApp.getActive().getSheetByName('BaoGiaSi');
+  return { ds: ds, nguoiGui: tk.ten, vat: Number(cd['THUE_VAT']) || 8, soTiep: sh ? soBGSi(sh) : (Number(cd['SO_BG_SI_BAT_DAU']) || 1) };
+}
+function luuBaoGiaSi(d) {
+  var tk = kiemToken(d.token);
+  if (!tk || !duocXemGiaSi(tk.u)) return { loi: 'Không có quyền.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('BaoGiaSi');
+    if (!sh) { sh = ss.insertSheet('BaoGiaSi'); sh.appendRow(['Thời gian', 'Số', 'Người gửi', 'Kính gửi', 'Công ty', 'SĐT', 'Công trình', 'Chi tiết', 'Trước thuế', 'Tổng có VAT']); sh.setFrozenRows(1); }
+    var b = d.bg || {}, kh = b.kh || {};
+    var so_ = d.so || (soBGSi(sh) + '/BG/TM-ĐT/' + new Date().getFullYear());
+    sh.appendRow([new Date(), so_, String(b.nguoiGui || tk.ten).slice(0, 80), String(kh.ten || '').slice(0, 120), String(kh.cty || '').slice(0, 200),
+      String(kh.sdt || '').slice(0, 30), String(kh.ct || '').slice(0, 200),
+      (b.dong || []).slice(0, 100).map(function (r) { return r.ten + ' x ' + r.sl + ' @' + r.gia; }).join('\n'), Number(b.truocThue) || 0, Number(b.tong) || 0]);
+    return { so: so_ };
+  } finally { lock.releaseLock(); }
+}
+
 /* ---------- Tạo trang tính lần đầu (chạy 1 lần trong trình soạn Apps Script) ---------- */
 function khoiTao() {
   var ss = SpreadsheetApp.getActive();
@@ -263,8 +303,13 @@ function khoiTao() {
     ['ZALO_DAILY', '', 'Số Zalo nhận đơn đại lý (trống = dùng ZALO_KHACH)'],
     ['HOTLINE', '', 'Số gọi điện'],
     ['NGUONG_SAP_HET', 3, 'Tồn từ 1 đến số này thì khách thấy "Sắp hết"'],
-    ['EMAIL_BAO_DON', '', 'Email nhận tin báo khi có đơn mới (trống = không gửi)']
+    ['EMAIL_BAO_DON', '', 'Email nhận tin báo khi có đơn mới (trống = không gửi)'],
+    ['TK_GIA_SI', 'ttp', 'Tài khoản được làm báo giá sỉ, cách nhau dấu phẩy'],
+    ['SO_BG_SI_BAT_DAU', 99, 'Số báo giá sỉ đầu tiên trong app'],
+    ['THUE_VAT', 8, 'Thuế GTGT mặc định (%) cho báo giá sỉ']
   ]);
+  tao('GiaSi', ['Mã', 'Tên', 'Mô tả', 'Thương hiệu', 'Chủng loại', 'ĐVT', 'Giá sỉ chưa thuế', 'Ẩn']).getRange('G:G').setNumberFormat('#,##0');
+  tao('BaoGiaSi', ['Thời gian', 'Số', 'Người gửi', 'Kính gửi', 'Công ty', 'SĐT', 'Công trình', 'Chi tiết', 'Trước thuế', 'Tổng có VAT']);
   var mac = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
   if (mac && ss.getSheets().length > 1 && mac.getLastRow() === 0) ss.deleteSheet(mac);
 }
