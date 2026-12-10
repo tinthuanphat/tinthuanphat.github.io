@@ -167,6 +167,8 @@ function veTaiKhoan(){
   $("khung-dn").classList.toggle("an", laDL());
   $("khung-dl").classList.toggle("an", !laDL());
   if(laDL()) $("dl-ten").textContent = phien.ten||"";
+  $("nut-bgsi").classList.toggle("an", !(laDL() && phien.giaSi));
+  $("o-bgsi").classList.toggle("an", !(laDL() && phien.giaSi));
   var dsLh=[]; if(zalo.hotline) dsLh.push("Hotline: <b>"+esc(zalo.hotline)+"</b>");
   if(zalo.khach) dsLh.push("Zalo đặt hàng: <b>"+esc(zalo.khach)+"</b>");
   if(laDL() && zalo.daily && zalo.daily!==zalo.khach) dsLh.push("Zalo đơn đại lý: <b>"+esc(zalo.daily)+"</b>");
@@ -522,12 +524,12 @@ window.dangNhap=function(){
   var u=$("dn-sdt").value.trim(), pw=$("dn-pin").value;
   $("dn-loi").textContent="";
   if(!u||!pw){ $("dn-loi").textContent="Nhập tên đăng nhập và mật khẩu."; return; }
-  var xong=function(ten,token){
-    phien={ten:ten,token:token,het:Date.now()+30*864e5}; LS.ghi("phien",phien);
+  var xong=function(ten,token,giaSi){
+    phien={ten:ten,token:token,het:Date.now()+30*864e5,giaSi:!!giaSi}; LS.ghi("phien",phien);
     $("dn-pin").value=""; bao("Đã đăng nhập: "+ten); taiDuLieu(); veLai();
   };
-  if(THU){ if(u.toLowerCase()==="ttp"&&pw==="1234") xong("TTP","thu"); else $("dn-loi").textContent="Sai tên hoặc mật khẩu (bản thử: ttp / 1234)."; return; }
-  api({a:"dangNhap", u:u, p:pw}).then(function(j){ xong(j.ten,j.token); })
+  if(THU){ if(u.toLowerCase()==="ttp"&&pw==="1234") xong("TTP","thu",true); else $("dn-loi").textContent="Sai tên hoặc mật khẩu (bản thử: ttp / 1234)."; return; }
+  api({a:"dangNhap", u:u, p:pw}).then(function(j){ xong(j.ten,j.token,j.giaSi); })
     .catch(function(e){ $("dn-loi").textContent=e.message; });
 };
 window.dangXuat=function(){
