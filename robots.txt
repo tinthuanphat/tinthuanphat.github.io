@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tinthuanphat.github.io/sitemap.xml

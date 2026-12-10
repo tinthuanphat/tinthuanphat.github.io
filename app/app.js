@@ -34,12 +34,13 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function boDau(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");}
 function soDt(s){return String(s||"").replace(/\D/g,"");}
 function giaBan(p){ return laDL() && p.giaDl ? p.giaDl : p.gia; }
-function anhUrl(a){ return (CH.THU_MUC_ANH||"") + a.id + ".jpg"; }
+function anhUrl(a){ return (CH.THU_MUC_ANH||"") + "webp/" + a.id + ".webp"; }
+function anhJpg(a){ return (CH.THU_MUC_ANH||"") + a.id + ".jpg"; }
 function anhDrive(id){ return "https://lh3.googleusercontent.com/d/"+id+"=w1000"; }
-window.anhLoi = function(img,id){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(id);} };
+window.anhLoi = function(img,id){ if(/\.webp/.test(img.src)){ img.src=(CH.THU_MUC_ANH||"")+id+".jpg"; return; } if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(id);} };
 function imgTag(p,i,cls){
   var a=p.anh[i||0]; if(!a) return '<div class="'+(cls||"")+'"></div>';
-  return '<img loading="lazy" src="'+esc(anhUrl(a))+'" onerror="anhLoi(this,\''+esc(a.id)+'\')" alt="'+esc(p.ma)+'">';
+  return '<img loading="lazy" src="'+esc((CH.THU_MUC_ANH||"")+"nho/"+a.id+".webp")+'" onerror="anhLoi(this,\''+esc(a.id)+'\')" alt="'+esc(p.ma)+'">';
 }
 
 /* Tình trạng tồn kho: đại lý thấy số, khách lẻ thấy Còn hàng / Sắp hết / Hết hàng */
@@ -284,10 +285,17 @@ window.xem = function(ma, giuNguyen){
       '<button class="nut nut-zalo" onclick="hoiZalo(\''+esc(p.ma)+'\')">Hỏi Zalo</button>'+
       '<button class="nut nut-trang" onclick="chepBaoGia(\''+esc(p.ma)+'\')">Chép báo giá</button>'+
       '<button class="nut nut-trang" onclick="anhGuiKhach(\''+esc(p.ma)+'\')">Ảnh gửi khách</button>'+
+      '<button class="nut nut-trang" onclick="themSoSanh(\''+esc(p.ma)+'\')">⚖ So sánh</button>'+
+      '<button class="nut nut-trang" onclick="chiaSeSp(\''+esc(p.ma)+'\')">🔗 Gửi link</button>'+
     '</div></div>';
   $("lop").classList.add("mo");
   if(!giuNguyen){ $("truot").scrollLeft=0; if(location.hash!=="#xem="+ma) history.pushState(null,"","#xem="+ma); }
   veTrangChu();
+};
+window.chiaSeSp = function(ma){
+  var p=timSp(ma), u=new URL("../sp/"+encodeURIComponent(ma)+".html", location.href).href;
+  if(navigator.share) navigator.share({title:p?p.ma+" "+p.ten:ma, url:u}).catch(function(){});
+  else chep(u).then(function(){ bao("Đã chép link sản phẩm, dán vào Zalo gửi khách."); });
 };
 window.dongChiTiet = function(){ $("lop").classList.remove("mo"); dangXem=null; if(location.hash.indexOf("#xem=")===0) history.back(); };
 window.addEventListener("popstate",function(){ if(location.hash.indexOf("#xem=")!==0){ $("lop").classList.remove("mo"); dangXem=null; } });
@@ -335,7 +343,7 @@ window.anhGuiKhach=function(ma){
     },"image/jpeg",0.9);
   };
   img.onerror=function(){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(a.id);} else bao("Không tải được ảnh."); };
-  img.src=anhUrl(a);
+  img.src=anhJpg(a);
 };
 
 /* Gạch tính theo m²: đổi ra số viên, cộng 5% hao hụt, làm tròn lên */
@@ -400,7 +408,7 @@ window.moBaoGia=function(){
   if(!gio.length){ bao("Giỏ hàng trống."); return; }
   var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
   var dong=gio.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
-    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhUrl(p.anh[0]):""};});
+    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
   LS.ghi("baogia",{kh:kh, dong:dong, tong:tongGio(), loai:laDL()?"Đại lý "+(phien.ten||""):"Khách lẻ", luc:Date.now(),
     lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}});
   window.open("bao-gia.html","_blank");

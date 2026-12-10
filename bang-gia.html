@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng giá Tín Thuận Phát – Thiết bị vệ sinh, gạch bông gió, gạch kính sáng</title>
+<meta name="description" content="Bảng giá bán lẻ Tín Thuận Phát: bồn cầu, lavabo, bồn tiểu, gạch bông gió, gạch kính sáng. Tải PDF hoặc in. Hotline/Zalo 0788 696 819.">
+<link rel="canonical" href="https://tinthuanphat.github.io/bang-gia.html">
+<link rel="icon" href="app/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bảng giá Tín Thuận Phát – Chuyên Kinh Doanh TBVS">
+<meta property="og:description" content="Toàn bộ mẫu kèm hình và giá bán lẻ. Tải PDF hoặc in.">
+<meta property="og:image" content="https://tinthuanphat.github.io/img/1CfRHIkw7vB3j6H13p7SBT2XxVLso0XFw.jpg">
+<meta property="og:url" content="https://tinthuanphat.github.io/bang-gia.html">
+<style>
+:root{--xanh:#0b4f9c;--xanh-dam:#06305f;--nhat:#e8f1fb;--vien:#d6e2f0;--phu:#5b6b7c;--gia:#d6262e}
+*{box-sizing:border-box}body{margin:0;background:#eef3f9;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a3a}
+.cong-cu{position:sticky;top:0;z-index:5;background:#06305f;color:#fff;display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+.cong-cu a,.cong-cu button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:none}
+.in{background:#ffd34d;color:#3b2a00}.tai{background:#fff;color:var(--xanh)}.ve{background:transparent;color:#cfe0f5;margin-right:auto}
+.trang{max-width:900px;margin:16px auto;background:#fff;padding:26px 30px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.dau{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--xanh);padding-bottom:12px}
+.dau img{width:64px;height:64px;object-fit:contain}.dau h1{margin:0;font-size:22px;color:var(--xanh-dam)}.dau .phu{font-size:12.5px;color:var(--phu)}
+.dau .ngay{margin-left:auto;text-align:right;font-size:12.5px;color:var(--phu)}.dau .ngay b{display:block;font-size:18px;color:var(--xanh)}
+h2{background:var(--xanh);color:#fff;font-size:15px;margin:18px 0 0;padding:7px 10px;border-radius:6px 6px 0 0;break-after:avoid}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid var(--vien);padding:5px 6px;vertical-align:middle}
+tr{break-inside:avoid}td.a{width:52px}td.a img{width:46px;height:46px;object-fit:cover;border-radius:6px;background:var(--nhat);display:block}
+td.ma{width:110px;font-weight:700;color:var(--xanh-dam)}td.ma a{color:inherit;text-decoration:none}td.ma small{display:block;font-weight:400;color:#1b2a3a}
+td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;font-weight:800;color:var(--gia);width:120px}td.g small{display:block;font-weight:400;color:var(--phu);font-size:11px}
+.cuoi{margin-top:18px;font-size:12px;color:var(--phu);border-top:1px solid var(--vien);padding-top:10px}
+@media (max-width:640px){.trang{margin:0;border-radius:0;padding:16px 12px}td.mt{display:none}.dau .ngay{display:none}}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}.cong-cu{display:none}.trang{box-shadow:none;margin:0;padding:0;max-width:none}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="cong-cu"><a class="ve" href="./">← Catalogue</a>
+  <button class="in" type="button" onclick="window.print()">🖨 In / Lưu PDF</button>
+  <a class="tai" href="bang-gia-ttp.pdf" download>⬇ Tải file PDF</a></div>
+<div class="trang" id="trang"></div>
+<script src="san-pham.js"></script>
+<script>
+(function(){
+  function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function tien(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" đ";}
+  var d=new Date(), ngay=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear(), CH=window.CUA_HANG||{};
+  var h='<div class="dau"><img src="app/1796831412069_image.png" alt="Logo"><div><h1>BẢNG GIÁ TÍN THUẬN PHÁT</h1>'+
+    '<div class="phu"><b>'+esc(CH.tenDayDu||"")+'</b> · Chuyên Kinh Doanh TBVS</div><div class="phu">'+esc(CH.diaChi||"")+'</div>'+
+    '<div class="phu">Hotline / Zalo: <b>'+esc(HOTLINE)+'</b> · tinthuanphat.github.io</div></div>'+
+    '<div class="ngay">Áp dụng từ<b>'+ngay+'</b></div></div>';
+  NHOM.forEach(function(n){
+    var ds=SAN_PHAM.filter(function(p){return p.nhom===n.ma;}); if(!ds.length) return;
+    h+='<h2>'+esc(n.ten)+' ('+ds.length+' mẫu)</h2><table>'+ds.map(function(p){var a=p.anh[0][0];
+      return '<tr><td class="a"><img src="img/nho/'+a+'.webp" onerror="if(/webp/.test(this.src))this.src=\'img/'+a+'.jpg\'" alt=""></td>'+
+        '<td class="ma"><a href="sp/'+encodeURIComponent(p.ma)+'.html">'+esc(p.ma)+'</a>'+(p.ten?'<small>'+esc(p.ten)+'</small>':'')+'</td>'+
+        '<td class="mt">'+esc(p.mota||"")+(p.kt?'<br>KT: '+esc(p.kt):'')+'</td>'+
+        '<td class="g">'+(p.gia?tien(p.gia)+(p.vienM2?'<small>/viên · ~'+p.vienM2+' viên/m²</small>':''):'Liên hệ')+(p.giaPhu?'<small>'+esc(p.giaPhu)+'</small>':'')+'</td></tr>';}).join("")+'</table>';
+  });
+  h+='<div class="cuoi">Giá bán lẻ tham khảo, chưa gồm vận chuyển và lắp đặt. Giá có thể thay đổi, vui lòng gọi xác nhận trước khi đặt. Công trình, đại lý liên hệ để có giá tốt.</div>';
+  document.getElementById("trang").innerHTML=h;
+})();
+</script>
+</body>
+</html>
