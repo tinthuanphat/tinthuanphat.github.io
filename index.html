@@ -214,6 +214,11 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 .bg-khoi h2{color:#fff}.bg-khoi p{margin:-6px 0 12px;opacity:.85}
 .bg-khoi .nut{background:#ffd34d;color:#3b2a00;justify-content:center;font-size:16px}
 .bg-tb{margin-top:8px;font-weight:600}
+.gt-mo{margin:0 0 14px;font-size:15.5px}.gt-so{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.gt-so div{background:var(--xanh-nhat);border-radius:12px;padding:12px;text-align:center}.gt-so b{display:block;font-size:22px;color:var(--xanh)}.gt-so span{font-size:13px;color:var(--phu)}
+.gt-hai{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gt-hai h3{margin:0 0 8px;color:var(--xanh-dam);font-size:16px}
+.gt-hai ul{margin:0;padding:0;list-style:none}.gt-hai li{padding:5px 0 5px 26px;position:relative;font-size:14.5px}.gt-hai li::before{content:"✓";position:absolute;left:2px;top:4px;color:#16a34a;font-weight:800}
+@media (max-width:700px){.gt-hai{grid-template-columns:1fr}.gt-so b{font-size:17px}}
 .cs-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .cs{border:1px solid var(--vien);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:flex-start;transition:border-color .2s,box-shadow .2s}
 .cs:hover{border-color:var(--xanh-sang);box-shadow:0 6px 16px rgba(6,48,95,.08)}
@@ -343,6 +348,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
       <div class="bg-tb"></div>
     </form>
   </section>
+  <section class="khoi cho-hien gt" id="gioi-thieu"></section>
   <section class="khoi cho-hien" id="chinh-sach"><h2>Chính sách mua hàng</h2><div class="cs-luoi" id="cs-luoi"></div></section>
   <section class="khoi cho-hien" id="tu-van"><h2>Tư vấn chọn hàng</h2><div id="tv-ds"></div></section>
   <section class="khoi cho-hien" id="cua-hang"><h2>Cửa hàng</h2>
@@ -356,7 +362,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 
 <footer>
   <div class="chan">
-    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5">📍 Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
+    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5">📍 Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="#gioi-thieu" style="color:#cfe0f5">Giới thiệu</a> · <a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
     <div class="lk-goi-chan an">Hotline: <b class="so-hl"></b></div>
     <a class="qr-chan" href="app/"><img src="img/qr-app.png" alt="Mã QR mở app đặt hàng" width="96" height="96"><span>Quét để mở<br><b>app đặt hàng</b></span></a>
   </div>
@@ -544,6 +550,13 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   // chỉ tải bản đồ khi khách cuộn tới gần
   if("IntersectionObserver" in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){bdn.src=CH.banDoNhung;o.disconnect();}},{rootMargin:"300px"}).observe(bdn);}else bdn.src=CH.banDoNhung;
 
+  // Giới thiệu
+  var GT=window.GIOI_THIEU;
+  if(GT)document.getElementById("gioi-thieu").innerHTML='<h2>'+GT.tieuDe+'</h2><p class="gt-mo">'+GT.mo+'</p>'+
+    '<div class="gt-so">'+GT.so.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div>'+
+    '<div class="gt-hai"><div><h3>Dịch vụ</h3><ul>'+GT.dichVu.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>'+
+    '<div><h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div></div>';
+  else document.getElementById("gioi-thieu").classList.add("an");
   // Chính sách
   var bt={"Bảo hành":"✓","Đổi trả":"⟲","Giao hàng":"🚚","Thanh toán":"₫"};
   document.getElementById("cs-luoi").innerHTML=(window.CHINH_SACH||[]).map(function(c){
