@@ -408,7 +408,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
         </div>
         <div class="dong-nut phu2">
           <a class="nut" id="ct-app" href="app/">🛒 Đặt trong app</a>
-          <button class="nut" type="button" id="ct-chia">🔗 Chia sẻ</button>
+          <button class="nut nut-zl" type="button" id="ct-chia">Gửi Zalo</button>
           <button class="nut" type="button" id="ct-ss">⚖ So sánh</button>
           <a class="nut" id="ct-trang" href="#">Trang sản phẩm</a>
         </div>
@@ -420,6 +420,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 <script src="san-pham.js"></script>
 <script src="app/cau-hinh.js"></script>
 <script src="so-sanh.js"></script>
+<script src="chia-se.js"></script>
 <script>
 (function(){
   function nguon(id){return "img/webp/"+id+".webp";}
@@ -517,11 +518,8 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
     document.getElementById("ct-trang").href=trang;
     document.getElementById("ct-app").href="app/#xem="+encodeURIComponent(p.ma);
     document.getElementById("ct-ss").onclick=function(){themSoSanh(p.ma);};
-    var cb=document.getElementById("ct-chia");cb.textContent="🔗 Chia sẻ";
-    cb.onclick=function(){var u=new URL(trang,location.href).href;
-      if(navigator.share)navigator.share({title:tieuDe(p),url:u}).catch(function(){});
-      else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){cb.textContent="✓ Đã chép link";});
-      else prompt("Chép link:",u);};
+    document.getElementById("ct-chia").onclick=function(){
+      guiZalo({tieuDe:tieuDe(p),chu:"Tín Thuận Phát – "+tieuDe(p)+" – "+(p.gia?tien(p.gia):"Giá liên hệ"),link:new URL(trang,location.href).href});};
     dat(0);lop.classList.add("mo");document.body.style.overflow="hidden";
     history.replaceState(null,"","#"+p.ma);
   }

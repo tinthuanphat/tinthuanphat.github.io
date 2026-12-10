@@ -41,9 +41,11 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#e8f
 <div class="trang" id="trang"><div class="trong">Đang tải báo giá…</div></div>
 <div class="nut-hang">
   <button class="nut" onclick="window.print()">In / Lưu PDF</button>
+  <button class="nut nut-zl" id="gui-zl">Gửi qua Zalo</button>
   <button class="nut trang" onclick="history.length>1?history.back():window.close()">Quay lại app</button>
 </div>
-<p class="nut-hang nho" style="text-align:center">Lưu PDF: bấm "In / Lưu PDF", chọn máy in "Lưu dưới dạng PDF" (iPhone: bấm Chia sẻ trong màn hình in). Gửi file PDF cho khách qua Zalo.</p>
+<p class="nut-hang nho" style="text-align:center">Lưu PDF: bấm "In / Lưu PDF", chọn máy in "Lưu dưới dạng PDF" (iPhone: bấm Chia sẻ trong màn hình in). Hoặc bấm "Gửi qua Zalo" để gửi ngay ảnh báo giá cho khách.</p>
+<script src="../chia-se.js"></script>
 <script>
 (function(){
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -56,6 +58,7 @@ td img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#e8f
   var han=new Date(bg.luc+7*864e5), hanTxt=("0"+han.getDate()).slice(-2)+"/"+("0"+(han.getMonth()+1)).slice(-2)+"/"+han.getFullYear();
   var kh=bg.kh||{}, thieu=bg.dong.some(function(r){return !r.gia;});
   document.title="Bao gia "+so+(kh.ten?" - "+kh.ten:"");
+  document.getElementById("gui-zl").onclick=function(){ guiZalo({tieuDe:"Báo giá "+so, chu:chuBaoGia(bg).replace("Báo giá","Báo giá "+so), tep:function(){return anhBaoGia(bg);}}); };
   t.innerHTML=
     '<div class="dau"><img src="1796831412069_image.png" alt="Logo TTB"><div><h1>TÍN THUẬN PHÁT</h1><div class="phu"><b>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát</b></div><div class="phu">Số 576 Lê Văn Cử, Phường Cao Lãnh, Tỉnh Đồng Tháp</div>'+
     '<div class="phu">Chuyên Kinh Doanh TBVS · Hotline / Zalo: <b>'+esc(bg.lienHe&&bg.lienHe.hotline||"")+'</b></div></div>'+

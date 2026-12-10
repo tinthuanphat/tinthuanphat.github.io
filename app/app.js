@@ -283,19 +283,23 @@ window.xem = function(ma, giuNguyen){
     '<div class="tam-nut">'+
       '<button class="nut nut-xanh" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\')">+ Thêm vào giỏ</button>'+
       '<button class="nut nut-zalo" onclick="hoiZalo(\''+esc(p.ma)+'\')">Hỏi Zalo</button>'+
-      '<button class="nut nut-trang" onclick="chepBaoGia(\''+esc(p.ma)+'\')">Chép báo giá</button>'+
-      '<button class="nut nut-trang" onclick="anhGuiKhach(\''+esc(p.ma)+'\')">Ảnh gửi khách</button>'+
+      '<button class="nut nut-trang nut-zl" onclick="baoGiaZalo(\''+esc(p.ma)+'\')">Báo giá qua Zalo</button>'+
+      '<button class="nut nut-trang nut-zl" onclick="anhGuiKhach(\''+esc(p.ma)+'\')">Ảnh gửi Zalo</button>'+
       '<button class="nut nut-trang" onclick="themSoSanh(\''+esc(p.ma)+'\')">⚖ So sánh</button>'+
-      '<button class="nut nut-trang" onclick="chiaSeSp(\''+esc(p.ma)+'\')">🔗 Gửi link</button>'+
+      '<button class="nut nut-trang nut-zl" onclick="chiaSeSp(\''+esc(p.ma)+'\')">🔗 Gửi link Zalo</button>'+
     '</div></div>';
   $("lop").classList.add("mo");
   if(!giuNguyen){ $("truot").scrollLeft=0; if(location.hash!=="#xem="+ma) history.pushState(null,"","#xem="+ma); }
   veTrangChu();
 };
+function linkSp(ma){ return new URL("../sp/"+encodeURIComponent(ma)+".html", location.href).href; }
 window.chiaSeSp = function(ma){
-  var p=timSp(ma), u=new URL("../sp/"+encodeURIComponent(ma)+".html", location.href).href;
-  if(navigator.share) navigator.share({title:p?p.ma+" "+p.ten:ma, url:u}).catch(function(){});
-  else chep(u).then(function(){ bao("Đã chép link sản phẩm, dán vào Zalo gửi khách."); });
+  var p=timSp(ma)||{ma:ma,ten:""};
+  guiZalo({tieuDe:p.ma+" "+p.ten, chu:"Tín Thuận Phát – "+p.ma+" "+p.ten+(giaBan(p)?" – "+tien(giaBan(p)):""), link:linkSp(ma)});
+};
+window.baoGiaZalo = function(ma){
+  var p=timSp(ma);
+  guiZalo({tieuDe:"Báo giá "+p.ma, chu:"Tín Thuận Phát – Chuyên Kinh Doanh TBVS\n"+dongBaoGia(p), link:linkSp(ma)});
 };
 window.dongChiTiet = function(){ $("lop").classList.remove("mo"); dangXem=null; if(location.hash.indexOf("#xem=")===0) history.back(); };
 window.addEventListener("popstate",function(){ if(location.hash.indexOf("#xem=")!==0){ $("lop").classList.remove("mo"); dangXem=null; } });
@@ -338,8 +342,7 @@ window.anhGuiKhach=function(ma){
     x.fillText("Tín Thuận Phát · Uy Tín – Hòa Thuận – Phát Triển", W-f*0.8, H+f*2.7);
     c.toBlob(function(b){
       var file=new File([b],"TTP-"+p.ma+".jpg",{type:"image/jpeg"});
-      if(navigator.canShare && navigator.canShare({files:[file]})) navigator.share({files:[file],title:p.ma}).catch(function(){});
-      else { var l=document.createElement("a"); l.href=URL.createObjectURL(b); l.download=file.name; l.click(); bao("Đã lưu ảnh, gửi qua Zalo cho khách."); }
+      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(giaBan(p)?tien(giaBan(p)):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
     },"image/jpeg",0.9);
   };
   img.onerror=function(){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(a.id);} else bao("Không tải được ảnh."); };
@@ -388,7 +391,8 @@ window.moPhoi=function(){
     '<div class="dl"><span>Tổng cả bộ</span><b>'+tien(tong)+(thieuGia?" + mẫu liên hệ":"")+'</b></div></div>'+
     (phoi.gach&&!(phoi.m2>0)?'<p class="ghi">Nhập số m² gạch trang trí để tính số viên.</p>':'')+
     '<div class="tam-nut"><button class="nut nut-xanh" '+(dong.length?'':'disabled')+' onclick="themBoPhoi()">+ Thêm cả bộ vào giỏ</button>'+
-    '<button class="nut nut-trang" '+(dong.length?'':'disabled')+' onclick="chepBoPhoi()">Chép báo giá bộ</button></div></div>';
+    '<button class="nut nut-trang nut-zl" '+(dong.length?'':'disabled')+' onclick="chepBoPhoi()">Gửi báo giá bộ qua Zalo</button>'+
+    '<button class="nut nut-trang" '+(dong.length?'':'disabled')+' onclick="baoGiaPhoi()">🧾 Báo giá PDF</button></div></div>';
   $("chi-tiet").innerHTML=h; $("lop").classList.add("mo");
 };
 window.chonPhoi=function(k,ma){ phoi[k] = phoi[k]===ma ? null : ma; LS.ghi("phoi",phoi); var y=document.querySelector(".tam").scrollTop; moPhoi(); document.querySelector(".tam").scrollTop=y; };
@@ -399,19 +403,36 @@ window.themBoPhoi=function(){
 };
 window.chepBoPhoi=function(){
   var dong=dongPhoi(), tong=dong.reduce(function(s,d){return s+(giaBan(d.p)||0)*d.sl;},0);
-  chep("Tín Thuận Phát – Bộ phòng tắm\n"+dong.map(function(d,i){return (i+1)+". "+d.p.ma+" "+d.p.ten+" × "+d.sl+": "+(giaBan(d.p)?tien(giaBan(d.p)*d.sl):"Liên hệ");}).join("\n")+"\nTổng: "+tien(tong)+"\nHotline/Zalo: "+(zalo.hotline||zalo.khach))
-    .then(function(){bao("Đã chép báo giá bộ, dán vào Zalo để gửi.");});
+  var bg=duLieuBaoGia(dong.map(function(d){return {ma:d.p.ma,sl:d.sl};}));
+  guiZalo({tieuDe:"Báo giá bộ phòng tắm", chu:chuBaoGia(bg).replace("Báo giá","Bộ phòng tắm"), tep:function(){return anhBaoGia(bg);}});
+};
+window.baoGiaPhoi=function(){
+  var dong=dongPhoi(); if(!dong.length){ bao("Chọn ít nhất 1 mẫu trong Phối bộ."); return; }
+  LS.ghi("baogia",duLieuBaoGia(dong.map(function(d){return {ma:d.p.ma,sl:d.sl};}))); window.open("bao-gia.html","_blank");
 };
 
 /* ---------- Báo giá PDF: lưu ảnh chụp giỏ rồi mở trang in ---------- */
+function duLieuBaoGia(ds){
+  var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
+  var dong=ds.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
+    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
+  var tong=dong.reduce(function(s,r){return s+(r.gia?r.gia*r.sl:0);},0);
+  return {kh:kh, dong:dong, tong:tong, loai:laDL()?"Đại lý "+(phien.ten||""):"Khách lẻ", luc:Date.now(),
+    lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}};
+}
 window.moBaoGia=function(){
   if(!gio.length){ bao("Giỏ hàng trống."); return; }
-  var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
-  var dong=gio.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
-    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
-  LS.ghi("baogia",{kh:kh, dong:dong, tong:tongGio(), loai:laDL()?"Đại lý "+(phien.ten||""):"Khách lẻ", luc:Date.now(),
-    lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}});
-  window.open("bao-gia.html","_blank");
+  LS.ghi("baogia",duLieuBaoGia(gio)); window.open("bao-gia.html","_blank");
+};
+window.guiBaoGiaGio=function(){
+  if(!gio.length){ bao("Giỏ hàng trống."); return; }
+  var bg=duLieuBaoGia(gio); LS.ghi("baogia",bg);
+  guiZalo({tieuDe:"Báo giá Tín Thuận Phát", chu:chuBaoGia(bg), tep:function(){return anhBaoGia(bg);}});
+};
+window.baoGiaNhanh=function(){
+  if(gio.length) return moBaoGia();
+  if(dongPhoi().length) return baoGiaPhoi();
+  bao("Chọn sản phẩm vào giỏ (hoặc Phối bộ phòng tắm) trước, rồi bấm Báo giá PDF."); moTab("sp");
 };
 
 /* ---------- Giỏ hàng ---------- */

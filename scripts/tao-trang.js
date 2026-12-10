@@ -46,17 +46,17 @@ D.SAN_PHAM.forEach(function(p){
     (p.vienM2 ? '<div class="phu">Khoảng ' + p.vienM2 + ' viên/m²' + (p.gia ? ' ≈ ' + tien(p.gia * p.vienM2) + '/m²' : '') + '</div>' : '') +
     (p.mota ? '<p>' + esc(p.mota) + '</p>' : '') + (p.kt ? '<p><b>Kích thước:</b> ' + esc(p.kt) + '</p>' : '') +
     (D.CO_MAU.indexOf(p.ma) >= 0 ? '<p class="mau">✓ Có mẫu trưng bày tại cửa hàng</p>' : '') +
-    '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi Zalo</a>' +
+    '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi shop qua Zalo</a>' +
     '<a class="nut goi" href="tel:' + D.ZALO + '">Gọi ' + esc(D.HOTLINE) + '</a>' +
     '<a class="nut xanh" href="../app/#xem=' + encodeURIComponent(p.ma) + '">Đặt hàng trong app</a>' +
-    '<button class="nut trang" type="button" id="chia">Chia sẻ</button>' +
+    '<button class="nut zalo" type="button" id="chia">Gửi link qua Zalo</button>' +
     '<button class="nut trang" type="button" onclick="themSoSanh(\'' + esc(p.ma) + '\')">+ So sánh</button></div>' +
     '<p class="phu">Giá bán lẻ tham khảo, chưa gồm vận chuyển và lắp đặt. Liên hệ để có giá tốt cho công trình.</p></div>\n</div>\n' +
     (cung.length ? '<h2>Cùng nhóm ' + esc(nhom) + '</h2><div class="luoi">' + cung.map(function(x){ var a = x.anh[0][0];
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
     '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b><br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
     '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
-    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="trang-sp.js"></script>\n</body>\n</html>\n';
+    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n</body>\n</html>\n';
   fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);
 });
 

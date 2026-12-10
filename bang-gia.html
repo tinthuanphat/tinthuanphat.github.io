@@ -17,7 +17,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eef3f9;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a3a}
 .cong-cu{position:sticky;top:0;z-index:5;background:#06305f;color:#fff;display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
 .cong-cu a,.cong-cu button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer;text-decoration:none}
-.in{background:#ffd34d;color:#3b2a00}.tai{background:#fff;color:var(--xanh)}.ve{background:transparent;color:#cfe0f5;margin-right:auto}
+.in{background:#ffd34d;color:#3b2a00}.zl{background:#0068ff;color:#fff}.tai{background:#fff;color:var(--xanh)}.ve{background:transparent;color:#cfe0f5;margin-right:auto}
 .trang{max-width:900px;margin:16px auto;background:#fff;padding:26px 30px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
 .dau{display:flex;gap:14px;align-items:center;border-bottom:3px solid var(--xanh);padding-bottom:12px}
 .dau img{width:64px;height:64px;object-fit:contain}.dau h1{margin:0;font-size:22px;color:var(--xanh-dam)}.dau .phu{font-size:12.5px;color:var(--phu)}
@@ -36,9 +36,11 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
 <body>
 <div class="cong-cu"><a class="ve" href="./">← Catalogue</a>
   <button class="in" type="button" onclick="window.print()">🖨 In / Lưu PDF</button>
-  <a class="tai" href="bang-gia-ttp.pdf" download>⬇ Tải file PDF</a></div>
+  <a class="tai" href="bang-gia-ttp.pdf" download>⬇ Tải file PDF</a>
+  <button class="zl" type="button" id="gui-zl">Gửi qua Zalo</button></div>
 <div class="trang" id="trang"></div>
 <script src="san-pham.js"></script>
+<script src="chia-se.js"></script>
 <script>
 (function(){
   function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -58,6 +60,10 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
   });
   h+='<div class="cuoi">Giá bán lẻ tham khảo, chưa gồm vận chuyển và lắp đặt. Giá có thể thay đổi, vui lòng gọi xác nhận trước khi đặt. Công trình, đại lý liên hệ để có giá tốt.</div>';
   document.getElementById("trang").innerHTML=h;
+  document.getElementById("gui-zl").onclick=function(){
+    guiZalo({tieuDe:"Bảng giá Tín Thuận Phát", chu:"Bảng giá Tín Thuận Phát – Chuyên Kinh Doanh TBVS (hình + giá bán lẻ toàn bộ mẫu)", link:"https://tinthuanphat.github.io/bang-gia.html",
+      tep:function(){ return fetch("bang-gia-ttp.pdf").then(function(r){return r.blob();}).then(function(b){return new File([b],"Bang-gia-Tin-Thuan-Phat.pdf",{type:"application/pdf"});}); }});
+  };
 })();
 </script>
 </body>

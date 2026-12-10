@@ -124,6 +124,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
 .m2 .nut{margin-top:8px;padding:10px}
 .the.ct img{width:100%;aspect-ratio:4/3;object-fit:cover}
 .phoi-mo{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;cursor:pointer;background:linear-gradient(135deg,#fff,var(--xanh-nhat));border-color:var(--xanh-sang)}
+.hai-o{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hai-o>.khung{margin:0}
 .phoi-mo b{color:var(--xanh-dam);font-size:16px}.phoi-mo span{font-size:13px;color:var(--phu)}
 .phoi-xem{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
 .phoi-xem div{position:relative;border-radius:10px;overflow:hidden;background:var(--xanh-nhat)}
@@ -233,11 +234,13 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
 <section id="tab-home"><main>
   <button class="cai-the an" id="cai-the" onclick="moCai()"><img src="icon-192.png" alt=""><div><b>Cài app Tín Thuận Phát</b><span>Có biểu tượng trên màn hình, mở nhanh, không cần đăng nhập</span></div><i>Cài đặt</i></button>
   <div class="banner" id="banner"></div>
+  <div class="hai-o"><button class="khung phoi-mo" onclick="baoGiaNhanh()"><b>🧾 Báo giá PDF</b><span>Từ giỏ hàng hoặc bộ phối, lưu PDF / gửi Zalo</span></button>
+  <a class="khung phoi-mo" href="../bang-gia.html" style="text-decoration:none;color:inherit"><b>📄 Bảng giá PDF</b><span>Toàn bộ mẫu kèm giá bán lẻ</span></a></div>
   <div class="khung lh-the"><div><b>Tư vấn &amp; đặt hàng</b><div class="ghi" style="margin:2px 0 0" id="lh-so"></div></div>
     <div class="lh-nut"><button class="nut nut-zalo" onclick="moZalo('')">Zalo</button><a class="nut nut-do" id="lk-goi">Gọi</a><a class="nut nut-bd" id="lk-bd" target="_blank" rel="noopener">Chỉ đường</a></div></div>
   <div class="khung" id="khung-goi-dn"><button class="nut nut-trang nut-rong" onclick="moTab('tk')">Đại lý TTP đăng nhập để xem giá đại lý và tồn kho</button></div>
   <button class="khung phoi-mo" onclick="moPhoi()"><b>Phối bộ phòng tắm</b><span>Chọn bồn cầu, lavabo, gạch trang trí, xem chung và cộng tổng tiền cả bộ</span></button>
-  <a class="khung phoi-mo" href="../bang-gia.html" style="display:block;text-decoration:none;color:inherit"><b>📄 Bảng giá PDF</b><span>Toàn bộ mẫu kèm hình và giá bán lẻ, lưu PDF hoặc in ra</span></a>
+  
   <h2 class="muc">Nhóm hàng</h2><div class="o-nhom" id="o-nhom"></div>
   <h2 class="muc an" id="muc-moi">Hàng mới về</h2><div class="hang-ngang" id="moi-ve"></div>
   <h2 class="muc an" id="muc-combo">Combo giá tốt</h2><div id="ds-combo"></div>
@@ -289,7 +292,8 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
     <label for="kh-dc">Địa chỉ giao hàng</label><textarea class="o" id="kh-dc" rows="2" autocomplete="street-address"></textarea>
     <label for="kh-ghi">Ghi chú</label><input class="o" id="kh-ghi" placeholder="Giờ giao, màu, phụ kiện…">
     <button class="nut nut-zalo nut-rong" style="margin-top:14px" onclick="datHang()">Đặt hàng và gửi Zalo</button>
-    <button class="nut nut-trang nut-rong" style="margin-top:8px" onclick="moBaoGia()">Xem báo giá / Lưu PDF</button>
+    <button class="nut nut-trang nut-rong" style="margin-top:8px" onclick="moBaoGia()">🧾 Xem báo giá / Lưu PDF</button>
+    <button class="nut nut-trang nut-rong nut-zl" style="margin-top:8px" onclick="guiBaoGiaGio()">Gửi báo giá qua Zalo</button>
     <p class="ghi">Bấm nút, app lưu đơn và mở Zalo. Nội dung đơn đã được chép sẵn: chị/anh chỉ cần <b>dán</b> vào ô chat rồi gửi.</p>
     <p class="ghi" style="font-size:12px">Thông tin nhận hàng chỉ dùng để giao hàng và chăm sóc khách. Xem <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a>.</p>
   </div>
@@ -341,5 +345,6 @@ label{display:block;font-size:13px;font-weight:600;color:var(--xanh-dam);margin:
 <script src="cau-hinh.js"></script>
 <script src="app.js"></script>
 <script src="../so-sanh.js"></script>
+<script src="../chia-se.js"></script>
 </body>
 </html>
