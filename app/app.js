@@ -229,7 +229,7 @@ window.guiYeuCau = function(){
 var tinDs = window.TIN_TUC || [];
 function anhTin(t){ return t.anhDrive ? anhDrive(t.anhDrive) : (t.anh ? (CH.THU_MUC_ANH||"")+t.anh+".jpg" : ""); }
 function dauTin(t){ var a=anhTin(t), km=/khuy/i.test(t.loai||"");
-  return '<div class="tin-anh">'+(a?'<img loading="lazy" alt="" src="'+esc(a)+'"'+(t.anh&&!t.anhDrive?' onerror="anhLoi(this,\''+esc(t.anh)+'\')"':'')+'>':'<div class="chu-to">'+esc(t.tieuDe)+'</div>')+
+  return '<div class="tin-anh">'+(a?'<img loading="lazy" alt="'+esc(t.tieuDe||"Tin tức")+'" src="'+esc(a)+'"'+(t.anh&&!t.anhDrive?' onerror="anhLoi(this,\''+esc(t.anh)+'\')"':'')+'>':'<div class="chu-to">'+esc(t.tieuDe)+'</div>')+
     '<span class="tin-loai'+(km?' km':'')+'">'+esc(t.loai||"Tin tức")+'</span></div>'; }
 function veTin(){
   $("muc-tin").classList.toggle("an", !tinDs.length);

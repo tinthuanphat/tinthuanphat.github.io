@@ -53,7 +53,7 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
   NHOM.forEach(function(n){
     var ds=SAN_PHAM.filter(function(p){return p.nhom===n.ma;}); if(!ds.length) return;
     h+='<h2>'+esc(n.ten)+' ('+ds.length+' mẫu)</h2><table>'+ds.map(function(p){var a=p.anh[0][0];
-      return '<tr><td class="a"><img src="img/nho/'+a+'.webp" onerror="if(/webp/.test(this.src))this.src=\'img/'+a+'.jpg\'" alt=""></td>'+
+      return '<tr><td class="a"><img src="img/nho/'+a+'.webp" onerror="if(/webp/.test(this.src))this.src=\'img/'+a+'.jpg\'" alt="'+esc(p.ma+(p.ten?" – "+p.ten:""))+'"></td>'+
         '<td class="ma"><a href="sp/'+encodeURIComponent(p.ma)+'.html">'+esc(p.ma)+'</a>'+(p.ten?'<small>'+esc(p.ten)+'</small>':'')+'</td>'+
         '<td class="mt">'+esc(p.mota||"")+(p.kt?'<br>KT: '+esc(p.kt):'')+'</td>'+
         '<td class="g">'+(p.gia?tien(p.gia)+(p.vienM2?'<small>/viên · ~'+p.vienM2+' viên/m²</small>':''):'Liên hệ')+(p.giaPhu?'<small>'+esc(p.giaPhu)+'</small>':'')+'</td></tr>';}).join("")+'</table>';

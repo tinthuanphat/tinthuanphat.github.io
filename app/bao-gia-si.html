@@ -91,7 +91,7 @@ label{font-size:12.5px;color:var(--phu);display:block}
     <p class="ghi" style="margin:6px 0 0">Mỗi dòng một ý. {vat} sẽ thay bằng % thuế.</p></div>
   <div class="hang-nut" style="margin-bottom:6px">
     <button class="nut" type="button" onclick="inBG()">🖨 In / Lưu PDF</button>
-    <button class="nut zl" type="button" onclick="guiZaloBG()">Gửi qua Zalo</button>
+    <button class="nut zl" type="button" onclick="guiZaloBG()">Gửi ảnh báo giá qua Zalo</button>
     <button class="nut trang" type="button" onclick="moi()">Báo giá mới</button>
   </div>
   <p class="ghi">Bản xem trước ở dưới. Lưu PDF: bấm In / Lưu PDF, chọn "Lưu dưới dạng PDF". Mỗi lần in, app ghi báo giá vào trang tính BaoGiaSi.</p>
@@ -231,7 +231,7 @@ label{font-size:12.5px;color:var(--phu);display:block}
       '<p style="margin:6px 0">Trước tiên, <b>Công ty TNHH TM DV XD Tín Thuận Phát</b> chân thành cảm ơn Quý khách hàng đã tín nhiệm và sử dụng sản phẩm của chúng tôi.<br>Căn cứ theo nhu cầu của Quý Công ty, chúng tôi xin trân trọng thông báo giá sản phẩm cụ thể như sau:</p>'+
       '<table class="g-bang"><tr><th>Stt</th><th>Chủng loại</th><th>Thương hiệu</th><th>Mã số</th><th>ĐVT</th><th>Khối lượng</th><th>Đơn giá trước thuế (VNĐ)</th><th>Thành tiền (VNĐ)</th><th>Hình Ảnh</th><th>Có hóa đơn VAT</th><th>xuất hóa đơn thay thế</th></tr>'+
       (bg.dong.length?bg.dong.map(function(d,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(d.loai)+'</td><td>'+esc(d.hieu)+'</td><td class="t">'+esc(d.ten)+'</td><td>'+esc(d.dvt)+'</td><td>'+esc(d.sl)+'</td>'+
-        '<td class="s">'+tien(d.gia)+'</td><td class="s">'+tien(d.sl*d.gia)+'</td><td class="a">'+(d.anh?'<img src="'+esc(d.anh)+'" alt="" onerror="if(/webp/.test(this.src))this.src=this.src.replace(\'/nho/\',\'/\').replace(\'.webp\',\'.jpg\');else this.remove()">':'')+'</td>'+
+        '<td class="s">'+tien(d.gia)+'</td><td class="s">'+tien(d.sl*d.gia)+'</td><td class="a">'+(d.anh?'<img src="'+esc(d.anh)+'" alt="'+esc(d.ten)+'" onerror="if(/webp/.test(this.src))this.src=this.src.replace(\'/nho/\',\'/\').replace(\'.webp\',\'.jpg\');else this.remove()">':'')+'</td>'+
         '<td>'+(d.hd==="vat"?"X":"")+'</td><td>'+(d.hd==="tt"?"X":"")+'</td></tr>';}).join(""):'<tr><td colspan="11" style="padding:20px;color:#888">Chưa có hàng hóa</td></tr>')+
       '<tr class="c"><td colspan="7">Cộng giá trị hàng hóa trước thuế</td><td class="s">'+tien(t.truoc)+'</td><td colspan="3"></td></tr>'+
       '<tr class="c"><td colspan="7">Thuế GTGT '+esc(bg.vat)+'%</td><td class="s">'+tien(t.thue)+'</td><td colspan="3"></td></tr>'+
@@ -248,12 +248,69 @@ label{font-size:12.5px;color:var(--phu);display:block}
       bg:{nguoiGui:bg.ng,kh:bg.kh,truocThue:t.truoc,tong:t.tong,dong:bg.dong.map(function(d){return {ten:d.ten,sl:d.sl,gia:d.gia};})}});
     goi.catch(function(){return {};}).then(function(){ bg.daIn=true; luu(); window.print(); });
   };
+  /* Ảnh báo giá sỉ (JPEG) để gửi Zalo – không có giá gốc / chiết khấu */
+  function taiAnhBG(src){return new Promise(function(r){if(!src)return r(null);var i=new Image();i.onload=function(){r(i);};i.onerror=function(){
+    if(/\/nho\/.*\.webp/.test(i.src)){i.onerror=function(){r(null);};i.src=i.src.replace("/nho/","/").replace(".webp",".jpg");}else r(null);};i.src=src;});}
+  function catChu(x,t,rong){var tu=String(t||"").split(" "),d=[],h="";tu.forEach(function(w){var th=h?h+" "+w:w;if(x.measureText(th).width>rong&&h){d.push(h);h=w;}else h=th;});if(h)d.push(h);return d;}
+  function anhBGSi(){
+    var W=1080,P=44,HANG=124,t=tinh(),kh=bg.kh;
+    var ghiCh=String(bg.ghi||"").replace(/\{vat\}/g,bg.vat).split("\n").filter(function(x){return x.trim();});
+    return Promise.all([taiAnhBG("1796831412069_image.png")].concat(bg.dong.map(function(d){return taiAnhBG(d.anh);}))).then(function(anh){
+      var c=document.createElement("canvas"),x=c.getContext("2d");
+      x.font="17px Arial";
+      var chuBang=catChu(x,"Bằng chữ: "+bangChu(t.tong),W-2*P), ghiD=[];
+      ghiCh.forEach(function(g){ghiD=ghiD.concat(catChu(x,"• "+g,W-2*P-20));});
+      var ttKH=[["Kính gửi",kh.ten],["Công ty",kh.cty],["Địa chỉ",kh.dc],["Điện thoại",kh.sdt],["MST",kh.mst],["Công trình",kh.ct]].filter(function(a){return String(a[1]||"").trim();});
+      var H=200+90+Math.max(ttKH.length,3)*30+40+50+bg.dong.length*HANG+170+chuBang.length*26+(ghiD.length?40+ghiD.length*25:0)+70;
+      c.width=W;c.height=H;x.fillStyle="#fff";x.fillRect(0,0,W,H);
+      x.fillStyle="#06305f";x.fillRect(0,0,W,190);
+      var logo=anh[0];if(logo){x.fillStyle="#fff";x.beginPath();x.arc(P+60,95,62,0,7);x.fill();x.drawImage(logo,P+12,47,96,96);}
+      x.fillStyle="#fff";x.font="bold 38px Arial";x.fillText("TÍN THUẬN PHÁT",P+150,72);
+      x.font="19px Arial";x.fillStyle="#cfe0f5";
+      x.fillText("Công ty TNHH TM DV Xây Dựng Tín Thuận Phát · MST "+((window.CUA_HANG||{}).mst||"1402164754"),P+150,106);
+      x.fillText("Số 576 Lê Văn Cử, Phường Cao Lãnh, Tỉnh Đồng Tháp",P+150,134);
+      x.fillStyle="#ffd34d";x.font="bold 21px Arial";x.fillText("Điện thoại / Zalo: 0788 696 819",P+150,166);
+      var y=244;x.fillStyle="#06305f";x.font="bold 34px Arial";x.fillText("BẢNG BÁO GIÁ",P,y);
+      x.textAlign="right";x.font="bold 19px Arial";x.fillStyle="#1b2a3a";x.fillText("Số: "+bg.so,W-P,y-16);
+      x.font="19px Arial";x.fillStyle="#5b6b7c";x.fillText("Ngày "+ngayVN(bg.ngay),W-P,y+10);x.textAlign="left";
+      if(bg.sp){y+=30;x.font="18px Arial";x.fillStyle="#5b6b7c";x.fillText("Sản phẩm: "+bg.sp,P,y);}
+      y+=14;var y0=y;x.font="18px Arial";
+      ttKH.forEach(function(a){y+=30;x.fillStyle="#5b6b7c";x.fillText(a[0]+":",P,y);x.fillStyle="#1b2a3a";x.font=(a[0]==="Kính gửi"?"bold ":"")+"18px Arial";
+        var v=String(a[1]);while(v.length>4&&x.measureText(v).width>W/2+40)v=v.slice(0,-2);x.fillText(v,P+110,y);x.font="18px Arial";});
+      var yr=y0;[["Người gửi",bg.ng],["Email",bg.email]].forEach(function(a){if(!String(a[1]||"").trim())return;yr+=30;x.textAlign="right";x.fillStyle="#1b2a3a";x.fillText(a[0]+": "+a[1],W-P,yr);x.textAlign="left";});
+      y=Math.max(y,yr,y0+90)+24;
+      x.fillStyle="#0b4f9c";x.fillRect(P,y,W-2*P,46);x.fillStyle="#fff";x.font="bold 18px Arial";
+      x.fillText("Hàng hóa",P+118,y+30);x.textAlign="right";x.fillText("SL",W-P-350,y+30);x.fillText("Đơn giá (trước thuế)",W-P-150,y+30);x.fillText("Thành tiền",W-P-12,y+30);x.textAlign="left";
+      y+=46;
+      bg.dong.forEach(function(d,i){
+        var a=anh[i+1];if(i%2){x.fillStyle="#f5f8fc";x.fillRect(P,y,W-2*P,HANG);}
+        if(a){var s=Math.min(a.naturalWidth,a.naturalHeight);x.drawImage(a,(a.naturalWidth-s)/2,(a.naturalHeight-s)/2,s,s,P+10,y+14,96,96);}
+        else{x.fillStyle="#06305f";x.font="bold 30px Arial";x.textAlign="center";x.fillText(String(i+1),P+58,y+72);x.textAlign="left";}
+        x.fillStyle="#06305f";x.font="bold 20px Arial";var ten=String(d.ten||"");while(ten.length>3&&x.measureText(ten).width>W-2*P-118-430)ten=ten.slice(0,-2)+"…";
+        x.fillText(ten,P+118,y+40);
+        x.fillStyle="#5b6b7c";x.font="17px Arial";x.fillText([d.loai,d.hieu].filter(Boolean).join(" · "),P+118,y+68);
+        var hd=d.hd==="vat"?"Có hóa đơn VAT":(d.hd==="tt"?"Xuất hóa đơn thay thế":"");if(hd){x.fillStyle="#0b4f9c";x.fillText(hd,P+118,y+94);}
+        x.textAlign="right";x.fillStyle="#1b2a3a";x.font="19px Arial";x.fillText((d.sl||0)+" "+(d.dvt||""),W-P-350,y+66);
+        x.fillText(tien(d.gia),W-P-150,y+66);x.fillStyle="#d6262e";x.font="bold 20px Arial";x.fillText(tien(d.sl*d.gia),W-P-12,y+66);x.textAlign="left";
+        y+=HANG;x.fillStyle="#d6e2f0";x.fillRect(P,y-1,W-2*P,1);
+      });
+      y+=14;[["Cộng giá trị hàng hóa trước thuế",tien(t.truoc)],["Thuế GTGT "+bg.vat+"%",tien(t.thue)]].forEach(function(a){y+=32;x.font="19px Arial";x.fillStyle="#1b2a3a";x.fillText(a[0],P+16,y);x.textAlign="right";x.fillText(a[1]+" đ",W-P-12,y);x.textAlign="left";});
+      y+=18;x.fillStyle="#e8f1fb";x.fillRect(P,y,W-2*P,58);x.fillStyle="#06305f";x.font="bold 22px Arial";x.fillText("TỔNG CỘNG (gồm VAT)",P+16,y+38);
+      x.textAlign="right";x.fillStyle="#d6262e";x.font="bold 30px Arial";x.fillText(tien(t.tong)+" đ",W-P-12,y+40);x.textAlign="left";
+      y+=88;x.fillStyle="#1b2a3a";x.font="italic 17px Arial";chuBang.forEach(function(g){x.fillText(g,P,y);y+=26;});
+      if(ghiD.length){y+=14;x.fillStyle="#06305f";x.font="bold 17px Arial";x.fillText("Ghi chú:",P,y);y+=26;x.fillStyle="#5b6b7c";x.font="16px Arial";ghiD.forEach(function(g){x.fillText(g,P+10,y);y+=25;});}
+      y+=20;x.fillStyle="#0b4f9c";x.font="bold 18px Arial";x.fillText("tinthuanphat.github.io",P,y);
+      return new Promise(function(r){c.toBlob(function(b){r(new File([b],("Bao-gia-"+bg.so+(kh.ten?"-"+kh.ten:"")).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^\w]+/g,"-")+".jpg",{type:"image/jpeg"}));},"image/jpeg",0.9);});
+    });
+  }
+  window.__anhBGSi=anhBGSi;
   window.guiZaloBG=function(){
     var t=tinh();
     var chu="TÍN THUẬN PHÁT – BÁO GIÁ "+bg.so+(bg.kh.ten?"\nKính gửi: "+bg.kh.ten:"")+(bg.kh.cty?" – "+bg.kh.cty:"")+"\n"+
       bg.dong.map(function(d,i){return (i+1)+". "+d.ten+" × "+d.sl+" "+d.dvt+": "+tien(d.gia)+" = "+tien(d.sl*d.gia);}).join("\n")+
       "\nCộng trước thuế: "+tien(t.truoc)+"\nThuế GTGT "+bg.vat+"%: "+tien(t.thue)+"\nTỔNG CỘNG: "+tien(t.tong)+" đ\n("+bangChu(t.tong)+")\nNgười gửi: "+bg.ng+" – 0788 696 819";
-    guiZalo({tieuDe:"Báo giá "+bg.so,chu:chu});
+    if(!bg.dong.length){alert("Chưa có hàng hóa.");return;}
+    guiZalo({tieuDe:"Báo giá "+bg.so,chu:chu,tep:anhBGSi});
   };
   window.moi=function(){
     if(bg.dong.length&&!confirm("Bắt đầu báo giá mới? Báo giá đang soạn sẽ bị xóa khỏi màn hình (đã in thì vẫn còn trong Google Sheets)."))return;
