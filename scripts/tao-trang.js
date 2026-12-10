@@ -55,12 +55,12 @@ D.SAN_PHAM.forEach(function(p){
     (cung.length ? '<h2>Cùng nhóm ' + esc(nhom) + '</h2><div class="luoi">' + cung.map(function(x){ var a = x.anh[0][0];
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
     '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b><br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
-    '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
+    '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../gioi-thieu.html">Giới thiệu</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
     '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n</body>\n</html>\n';
   fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);
 });
 
-var them = ["", "app/", "bang-gia.html", "chinh-sach-bao-mat.html"];
+var them = ["", "app/", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + "\n" +
   D.SAN_PHAM.map(function(p){ return '  <url><loc>' + WEB + 'sp/' + file(p.ma) + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';

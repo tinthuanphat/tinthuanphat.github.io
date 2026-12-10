@@ -362,7 +362,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 
 <footer>
   <div class="chan">
-    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5">📍 Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="#gioi-thieu" style="color:#cfe0f5">Giới thiệu</a> · <a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
+    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5">📍 Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="gioi-thieu.html" style="color:#cfe0f5">Giới thiệu</a> · <a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
     <div class="lk-goi-chan an">Hotline: <b class="so-hl"></b></div>
     <a class="qr-chan" href="app/"><img src="img/qr-app.png" alt="Mã QR mở app đặt hàng" width="96" height="96"><span>Quét để mở<br><b>app đặt hàng</b></span></a>
   </div>
@@ -555,7 +555,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   if(GT)document.getElementById("gioi-thieu").innerHTML='<h2>'+GT.tieuDe+'</h2><p class="gt-mo">'+GT.mo+'</p>'+
     '<div class="gt-so">'+GT.so.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div>'+
     '<div class="gt-hai"><div><h3>Dịch vụ</h3><ul>'+GT.dichVu.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div>'+
-    '<div><h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div></div>';
+    '<div><h3>Cam kết</h3><ul>'+GT.camKet.map(function(x){return '<li>'+x+'</li>';}).join("")+'</ul></div></div><p style="margin:14px 0 0"><a class="nut" style="background:var(--xanh);color:#fff" href="gioi-thieu.html">Xem trang giới thiệu đầy đủ →</a></p>';
   else document.getElementById("gioi-thieu").classList.add("an");
   // Chính sách
   var bt={"Bảo hành":"✓","Đổi trả":"⟲","Giao hàng":"🚚","Thanh toán":"₫"};
