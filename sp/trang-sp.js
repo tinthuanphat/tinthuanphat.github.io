@@ -12,9 +12,7 @@ function dp(img,id){ if(/\.webp/.test(img.src)){ img.src="../img/"+id+".jpg"; re
   if(p) g.innerHTML=p.gia?"Giá lẻ: "+tien(p.gia)+(p.giaGoc&&p.giaGoc>p.gia?" <s>"+tien(p.giaGoc)+"</s>":""):"Giá: Liên hệ";
   var c=document.getElementById("chia");
   if(c) c.onclick=function(){
-    var u=location.href.split("#")[0], t=document.title;
-    if(navigator.share) navigator.share({title:t,url:u}).catch(function(){});
-    else if(navigator.clipboard) navigator.clipboard.writeText(u).then(function(){c.textContent="Đã chép link ✓";setTimeout(function(){c.textContent="Chia sẻ";},2000);});
-    else prompt("Chép link:",u);
+    var h=document.querySelector("h1").textContent;
+    guiZalo({tieuDe:h, chu:"Tín Thuận Phát – "+h+" – "+g.textContent.replace("Giá lẻ: ",""), link:location.href.split("#")[0]});
   };
 })();
