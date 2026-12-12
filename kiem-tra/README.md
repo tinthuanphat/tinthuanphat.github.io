@@ -1,0 +1,41 @@
+# Kiểm tra tự động web + app Tín Thuận Phát
+
+Bộ này bấm thử các luồng chính trên **điện thoại (390 px)** và **máy tính (1366 px)**, theo cách làm của bộ kỹ năng replica-test.
+Nó chạy trên máy và giả lập Google Apps Script, nên **không ghi gì vào Google Sheets và không mở Zalo thật**.
+
+## Cách chạy
+
+```bash
+npm i -g playwright && npx playwright install chromium   # cài một lần
+node kiem-tra/kiem-tra.js
+```
+
+Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lại sau mỗi lần sửa `san-pham.js`, `app/app.js` hoặc `index.html`.
+
+## Các mục được kiểm tra (32 mục × 2 cỡ màn hình)
+
+| Khu vực | Nội dung |
+| --- | --- |
+| Mọi trang | Trang chủ, Giới thiệu, Bảng giá, Chính sách, App, Báo giá sỉ, trang sản phẩm: mở được, không lỗi JS, không tràn ngang, không ảnh hỏng |
+| Catalogue | Tìm không dấu, lọc theo khoảng giá, xem nhanh và đóng bằng Esc, link `#MÃ` mở đúng mẫu, form "Nhận báo giá" gửi lên Sheets |
+| Trang sản phẩm | Có giá, nút Zalo, dữ liệu cho Google (JSON-LD) hợp lệ |
+| App (khách lẻ) | Thêm vào giỏ, đổi số lượng, tổng tiền; chặn đơn thiếu tên/SĐT; đặt hàng (gửi Sheets, lưu đơn, chép nội dung Zalo); khoá nút khi hết hàng; tìm kiếm; tính m² gạch; phối bộ; báo giá PDF; form "Nhận báo giá" |
+| App (đăng nhập) | Sai mật khẩu; đại lý thường thấy số tồn nhưng chỉ giá lẻ, không có Báo giá sỉ; tài khoản ttp thấy giá ĐL và Báo giá sỉ; gửi khách và báo giá PDF không lộ giá ĐL; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
+
+## Lỗi tìm thấy (12/12/2026)
+
+| Mã | Mức | Lỗi | Trạng thái |
+| --- | --- | --- | --- |
+| B1 | S2 | Đại lý bấm **"Gửi link Zalo"** hoặc **"Ảnh gửi Zalo"** cho khách thì dòng chữ kèm theo ghi **giá đại lý** thay vì giá lẻ (ảnh thì vẫn ghi giá lẻ). | Đã sửa: luôn ghi giá lẻ |
+| B2 | S2 | Phiên đăng nhập đại lý hết hạn (30 ngày) nhưng **giá đại lý và số tồn vẫn nằm trong bộ nhớ máy**; ai cầm máy đó vẫn có thể đọc được. | Đã sửa: hết phiên thì xoá luôn |
+
+Mức: S1 chặn luồng chính hoặc mất dữ liệu · S2 tính năng sai, không có cách khác · S3 sai nhưng có cách khác · S4 hình thức.
+
+| B3 | S2 | Mọi tài khoản đăng nhập đều thấy cột **Giá đại lý**, trong khi chị muốn chỉ tài khoản **ttp** thấy (các tài khoản khác chỉ giá lẻ). | Đã sửa trong app và `Code.gs` (theo danh sách `TK_GIA_SI`) |
+
+> Sau khi gộp: dán lại `app/apps-script/Code.gs` vào Apps Script rồi **Triển khai → Quản lý triển khai → sửa → Phiên bản mới**, để máy chủ cũng ngừng gửi giá đại lý cho tài khoản khác.
+
+## Ghi chú
+
+- Báo giá PDF và ảnh báo giá gửi Zalo luôn in **giá lẻ**, kể cả khi tài khoản ttp đăng nhập (chị chọn ngày 12/12/2026).
+- Bộ kiểm tra dùng Apps Script giả. Phần chạy thật với Google Sheets (đơn vào sheet DonHang, email báo đơn) vẫn cần thử tay một lần trên điện thoại.

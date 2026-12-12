@@ -13,7 +13,7 @@
  *  BaoGiaSi : app tự ghi mỗi báo giá sỉ đã in / gửi
  *
  * Khách lẻ chỉ nhận: giá lẻ + Còn hàng / Sắp hết / Hết hàng.
- * Giá đại lý và số tồn chỉ trả về khi có mã đăng nhập hợp lệ.
+ * Số tồn chỉ trả về khi có mã đăng nhập hợp lệ; giá đại lý chỉ cho tài khoản trong TK_GIA_SI (mặc định ttp).
  */
 
 var NGAY_PHIEN = 30;
@@ -101,6 +101,7 @@ function dangNhap(u, pw) {
 /* ---------- Danh sách sản phẩm ---------- */
 function layDanhSach(token) {
   var dl = kiemToken(token);
+  var xemGiaDl = !!dl && duocXemGiaSi(dl.u);
   var cd = caiDat();
   var nguong = so(cd.NGUONG_SAP_HET) || 3;
   var sp = docBang('SanPham').map(function (r) {
@@ -117,7 +118,7 @@ function layDanhSach(token) {
     if (ton !== null) o.tinh = ton <= 0 ? 'het' : (ton <= nguong ? 'it' : 'con');
     if (dl) {
       o.ton = ton;
-      o.giaDl = so(r['Giá đại lý']);
+      if (xemGiaDl) o.giaDl = so(r['Giá đại lý']);   // giá đại lý: chỉ tài khoản trong TK_GIA_SI (ttp)
     }
     return o;
   });
@@ -180,6 +181,7 @@ function ghiYeuCau(d) {
 /* ---------- Đơn hàng ---------- */
 function ghiDon(d) {
   var dl = kiemToken(d.token);
+  var xemGiaDl = !!dl && duocXemGiaSi(dl.u);   // tài khoản khác ttp: đơn tính giá lẻ
   var kh = d.kh || {};
   if (!kh.ten || String(kh.sdt || '').replace(/\D/g, '').length < 9) return { loi: 'Thiếu tên hoặc số điện thoại.' };
   if (!d.dong || !d.dong.length) return { loi: 'Giỏ hàng trống.' };
@@ -189,7 +191,7 @@ function ghiDon(d) {
   var dong = d.dong.slice(0, 100).map(function (x) {
     var r = bangGia[x.ma] || {};
     var sl = Math.max(1, Math.min(9999, parseInt(x.sl, 10) || 1));
-    var gia = (dl && so(r['Giá đại lý'])) || so(r['Giá lẻ']) || null;
+    var gia = (xemGiaDl && so(r['Giá đại lý'])) || so(r['Giá lẻ']) || null;
     if (gia) tong += gia * sl;
     return { ma: String(x.ma).slice(0, 30), ten: String(r['Tên'] || ''), sl: sl, gia: gia };
   });

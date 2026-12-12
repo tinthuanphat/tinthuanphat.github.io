@@ -20,7 +20,7 @@ var sp = (window.SAN_PHAM||[]).map(function(p){
           vienM2:p.vienM2||0, moi:!!p.moi, giaGoc:p.giaGoc||null};
 });
 var phien = LS.doc("phien", null);     // {ten, token, het}
-if(phien && phien.het && phien.het < Date.now()) phien = null;
+if(phien && phien.het && phien.het < Date.now()){ phien = null; LS.ghi("phien",null); LS.ghi("cache",null); }   // hết phiên: xoá luôn giá ĐL / tồn đã lưu
 var gio = LS.doc("gio", []);            // [{ma, sl}]
 var ganDay = LS.doc("ganday", []);
 var donLuu = LS.doc("don", []);
@@ -33,7 +33,8 @@ function tien(n){return (n==null||n==="")?"":Number(n).toLocaleString("vi-VN")+"
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function boDau(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");}
 function soDt(s){return String(s||"").replace(/\D/g,"");}
-function giaBan(p){ return laDL() && p.giaDl ? p.giaDl : p.gia; }
+function xemGiaDl(){ return laDL() && !!phien.giaSi; }   // giá đại lý: chỉ tài khoản ttp (TK_GIA_SI)
+function giaBan(p){ return xemGiaDl() && p.giaDl ? p.giaDl : p.gia; }
 function anhUrl(a){ return (CH.THU_MUC_ANH||"") + "webp/" + a.id + ".webp"; }
 function anhJpg(a){ return (CH.THU_MUC_ANH||"") + a.id + ".jpg"; }
 function anhDrive(id){ return "https://lh3.googleusercontent.com/d/"+id+"=w1000"; }
@@ -95,14 +96,14 @@ function duLieuThu(){
     var n = (i*7+3)%15;
     p.tinh = n===0?"het":(n<=3?"it":"con");
     p.ton = laDL()? n : null;
-    p.giaDl = laDL() && p.gia ? Math.round(p.gia*0.7/1000)*1000 : null;
+    p.giaDl = xemGiaDl() && p.gia ? Math.round(p.gia*0.7/1000)*1000 : null;
   });
 }
 
 /* ---------- Vẽ giao diện ---------- */
 function theSp(p){
   var tt = tinhTrang(p), g = giaBan(p);
-  var gHtml = g ? '<div class="gia">'+tien(g)+'</div>'+(laDL()&&p.giaDl&&p.gia?'<div class="gia-cu">Lẻ '+tien(p.gia)+'</div>':(!laDL()&&p.giaGoc&&p.giaGoc>g?'<div class="gia-cu">'+tien(p.giaGoc)+'</div>':''))
+  var gHtml = g ? '<div class="gia">'+tien(g)+'</div>'+(xemGiaDl()&&p.giaDl&&p.gia?'<div class="gia-cu">Lẻ '+tien(p.gia)+'</div>':(!laDL()&&p.giaGoc&&p.giaGoc>g?'<div class="gia-cu">'+tien(p.giaGoc)+'</div>':''))
                 : '<div class="gia lh">Liên hệ</div>';
   return '<div class="the"><div class="the-anh" onclick="xem(\''+esc(p.ma)+'\')">'+imgTag(p,0)+
     (tt?'<span class="ton '+(tt.k==="con"?"":tt.k)+'">'+esc(tt.chu)+'</span>':'')+nhanThe(p)+'</div>'+
@@ -275,7 +276,7 @@ window.xem = function(ma, giuNguyen){
   var tt=tinhTrang(p), nhomTen=(nhom.filter(function(n){return n.ma===p.nhom;})[0]||{}).ten||"";
   var gia='<div class="gia-bang"><div><span>Giá bán lẻ</span><b>'+(p.gia?tien(p.gia):"Liên hệ")+'</b></div>'+
     (p.giaPhu?'<div><span>Kèm theo</span><span>'+esc(p.giaPhu)+'</span></div>':'')+
-    (laDL()?'<div class="dl"><span>Giá đại lý</span><b>'+(p.giaDl?tien(p.giaDl):"Chưa có")+'</b></div>':'')+'</div>';
+    (xemGiaDl()?'<div class="dl"><span>Giá đại lý</span><b>'+(p.giaDl?tien(p.giaDl):"Chưa có")+'</b></div>':'')+'</div>';
   var ton = tt ? '<div class="ton-hop '+(tt.k==="con"?"":tt.k)+'">'+(tt.k==="het"?"<b>Hết hàng</b> · liên hệ để hỏi ngày về":(laDL()&&p.ton!=null?"Kho còn <b>"+p.ton+"</b> cái":"<b>"+tt.chu+"</b>"))+'</div>'
              : (laDL()?'':'<div class="ghi">Đại lý đăng nhập để xem giá đại lý và số tồn.</div>');
   $("chi-tiet").innerHTML='<div class="truot" id="truot">'+anh+'</div>'+(p.anh.length>1?'<div class="cham">Vuốt ngang để xem '+p.anh.length+' ảnh</div>':'')+
@@ -301,7 +302,7 @@ window.xem = function(ma, giuNguyen){
 function linkSp(ma){ return new URL("../sp/"+encodeURIComponent(ma)+".html", location.href).href; }
 window.chiaSeSp = function(ma){
   var p=timSp(ma)||{ma:ma,ten:""};
-  guiZalo({tieuDe:p.ma+" "+p.ten, chu:"Tín Thuận Phát – "+p.ma+" "+p.ten+(giaBan(p)?" – "+tien(giaBan(p)):""), link:linkSp(ma)});
+  guiZalo({tieuDe:p.ma+" "+p.ten, chu:"Tín Thuận Phát – "+p.ma+" "+p.ten+(p.gia?" – "+tien(p.gia):""), link:linkSp(ma)});   // gửi khách: luôn giá lẻ
 };
 window.baoGiaZalo = function(ma){
   var p=timSp(ma);
@@ -348,7 +349,7 @@ window.anhGuiKhach=function(ma){
     x.fillText("Tín Thuận Phát · Uy Tín – Hòa Thuận – Phát Triển", W-f*0.8, H+f*2.7);
     c.toBlob(function(b){
       var file=new File([b],"TTP-"+p.ma+".jpg",{type:"image/jpeg"});
-      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(giaBan(p)?tien(giaBan(p)):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
+      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(p.gia?tien(p.gia):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
     },"image/jpeg",0.9);
   };
   img.onerror=function(){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(a.id);} else bao("Không tải được ảnh."); };
@@ -421,9 +422,9 @@ window.baoGiaPhoi=function(){
 function duLieuBaoGia(ds){
   var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
   var dong=ds.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
-    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
+    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:p.gia||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
   var tong=dong.reduce(function(s,r){return s+(r.gia?r.gia*r.sl:0);},0);
-  return {kh:kh, dong:dong, tong:tong, loai:laDL()?"Đại lý "+(phien.ten||""):"Khách lẻ", luc:Date.now(),
+  return {kh:kh, dong:dong, tong:tong, loai:"Giá bán lẻ", luc:Date.now(),   // báo giá (PDF, ảnh Zalo) luôn in giá lẻ để đưa khách
     lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}};
 }
 window.moBaoGia=function(){
@@ -462,7 +463,7 @@ function veGio(){
   $("tong-gio").classList.remove("an"); $("khung-tt").classList.remove("an");
   $("ds-gio").innerHTML=gio.map(function(g){
     var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]}; var gb=giaBan(p);
-    return '<div class="dong-gio">'+imgTag(p,0)+'<div class="dg-chu"><b>'+esc(p.ma)+'</b> '+esc(p.ten)+'<div>'+(gb?tien(gb)+(laDL()&&p.giaDl?" (giá ĐL)":""):"Liên hệ")+'</div></div>'+
+    return '<div class="dong-gio">'+imgTag(p,0)+'<div class="dg-chu"><b>'+esc(p.ma)+'</b> '+esc(p.ten)+'<div>'+(gb?tien(gb)+(xemGiaDl()&&p.giaDl?" (giá ĐL)":""):"Liên hệ")+'</div></div>'+
       '<div class="sl"><button onclick="doiSl(\''+esc(g.ma)+'\',-1)">−</button><input inputmode="numeric" value="'+g.sl+'" onchange="doiSl(\''+esc(g.ma)+'\',this.value,1)"><button onclick="doiSl(\''+esc(g.ma)+'\',1)">+</button></div></div>';
   }).join("");
   var co=gio.some(function(g){var p=timSp(g.ma);return !p||!giaBan(p);});
