@@ -1,0 +1,37 @@
+# Kiểm tra tự động web + app Tín Thuận Phát
+
+Bộ này bấm thử các luồng chính trên **điện thoại (390 px)** và **máy tính (1366 px)**, theo cách làm của bộ kỹ năng replica-test.
+Nó chạy trên máy và giả lập Google Apps Script, nên **không ghi gì vào Google Sheets và không mở Zalo thật**.
+
+## Cách chạy
+
+```bash
+npm i -g playwright && npx playwright install chromium   # cài một lần
+node kiem-tra/kiem-tra.js
+```
+
+Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lại sau mỗi lần sửa `san-pham.js`, `app/app.js` hoặc `index.html`.
+
+## Các mục được kiểm tra (30 mục × 2 cỡ màn hình)
+
+| Khu vực | Nội dung |
+| --- | --- |
+| Mọi trang | Trang chủ, Giới thiệu, Bảng giá, Chính sách, App, Báo giá sỉ, trang sản phẩm: mở được, không lỗi JS, không tràn ngang, không ảnh hỏng |
+| Catalogue | Tìm không dấu, lọc theo khoảng giá, xem nhanh và đóng bằng Esc, link `#MÃ` mở đúng mẫu, form "Nhận báo giá" gửi lên Sheets |
+| Trang sản phẩm | Có giá, nút Zalo, dữ liệu cho Google (JSON-LD) hợp lệ |
+| App (khách lẻ) | Thêm vào giỏ, đổi số lượng, tổng tiền; chặn đơn thiếu tên/SĐT; đặt hàng (gửi Sheets, lưu đơn, chép nội dung Zalo); khoá nút khi hết hàng; tìm kiếm; tính m² gạch; phối bộ; báo giá PDF; form "Nhận báo giá" |
+| App (đại lý) | Sai mật khẩu; đăng nhập thấy giá ĐL và số tồn; gửi khách không lộ giá ĐL; báo giá sỉ chặn tài khoản không có quyền; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
+
+## Lỗi tìm thấy (12/12/2026)
+
+| Mã | Mức | Lỗi | Trạng thái |
+| --- | --- | --- | --- |
+| B1 | S2 | Đại lý bấm **"Gửi link Zalo"** hoặc **"Ảnh gửi Zalo"** cho khách thì dòng chữ kèm theo ghi **giá đại lý** thay vì giá lẻ (ảnh thì vẫn ghi giá lẻ). | Đã sửa: luôn ghi giá lẻ |
+| B2 | S2 | Phiên đăng nhập đại lý hết hạn (30 ngày) nhưng **giá đại lý và số tồn vẫn nằm trong bộ nhớ máy**; ai cầm máy đó vẫn có thể đọc được. | Đã sửa: hết phiên thì xoá luôn |
+
+Mức: S1 chặn luồng chính hoặc mất dữ liệu · S2 tính năng sai, không có cách khác · S3 sai nhưng có cách khác · S4 hình thức.
+
+## Cần chị xác nhận (chưa phải lỗi)
+
+- **Báo giá PDF khi đại lý đăng nhập** đang in **giá đại lý** (đầu trang ghi "Đại lý …"). Nếu đại lý dùng báo giá này để đưa cho khách của họ thì nên đổi sang giá lẻ.
+- Bộ kiểm tra dùng Apps Script giả. Phần chạy thật với Google Sheets (đơn vào sheet DonHang, email báo đơn) vẫn cần thử tay một lần trên điện thoại.

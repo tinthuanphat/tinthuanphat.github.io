@@ -20,7 +20,7 @@ var sp = (window.SAN_PHAM||[]).map(function(p){
           vienM2:p.vienM2||0, moi:!!p.moi, giaGoc:p.giaGoc||null};
 });
 var phien = LS.doc("phien", null);     // {ten, token, het}
-if(phien && phien.het && phien.het < Date.now()) phien = null;
+if(phien && phien.het && phien.het < Date.now()){ phien = null; LS.ghi("phien",null); LS.ghi("cache",null); }   // hết phiên: xoá luôn giá ĐL / tồn đã lưu
 var gio = LS.doc("gio", []);            // [{ma, sl}]
 var ganDay = LS.doc("ganday", []);
 var donLuu = LS.doc("don", []);
@@ -301,7 +301,7 @@ window.xem = function(ma, giuNguyen){
 function linkSp(ma){ return new URL("../sp/"+encodeURIComponent(ma)+".html", location.href).href; }
 window.chiaSeSp = function(ma){
   var p=timSp(ma)||{ma:ma,ten:""};
-  guiZalo({tieuDe:p.ma+" "+p.ten, chu:"Tín Thuận Phát – "+p.ma+" "+p.ten+(giaBan(p)?" – "+tien(giaBan(p)):""), link:linkSp(ma)});
+  guiZalo({tieuDe:p.ma+" "+p.ten, chu:"Tín Thuận Phát – "+p.ma+" "+p.ten+(p.gia?" – "+tien(p.gia):""), link:linkSp(ma)});   // gửi khách: luôn giá lẻ
 };
 window.baoGiaZalo = function(ma){
   var p=timSp(ma);
@@ -348,7 +348,7 @@ window.anhGuiKhach=function(ma){
     x.fillText("Tín Thuận Phát · Uy Tín – Hòa Thuận – Phát Triển", W-f*0.8, H+f*2.7);
     c.toBlob(function(b){
       var file=new File([b],"TTP-"+p.ma+".jpg",{type:"image/jpeg"});
-      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(giaBan(p)?tien(giaBan(p)):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
+      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(p.gia?tien(p.gia):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
     },"image/jpeg",0.9);
   };
   img.onerror=function(){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(a.id);} else bao("Không tải được ảnh."); };
