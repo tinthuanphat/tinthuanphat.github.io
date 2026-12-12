@@ -12,7 +12,7 @@ node kiem-tra/kiem-tra.js
 
 Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lại sau mỗi lần sửa `san-pham.js`, `app/app.js` hoặc `index.html`.
 
-## Các mục được kiểm tra (30 mục × 2 cỡ màn hình)
+## Các mục được kiểm tra (31 mục × 2 cỡ màn hình)
 
 | Khu vực | Nội dung |
 | --- | --- |
@@ -20,7 +20,7 @@ Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lạ
 | Catalogue | Tìm không dấu, lọc theo khoảng giá, xem nhanh và đóng bằng Esc, link `#MÃ` mở đúng mẫu, form "Nhận báo giá" gửi lên Sheets |
 | Trang sản phẩm | Có giá, nút Zalo, dữ liệu cho Google (JSON-LD) hợp lệ |
 | App (khách lẻ) | Thêm vào giỏ, đổi số lượng, tổng tiền; chặn đơn thiếu tên/SĐT; đặt hàng (gửi Sheets, lưu đơn, chép nội dung Zalo); khoá nút khi hết hàng; tìm kiếm; tính m² gạch; phối bộ; báo giá PDF; form "Nhận báo giá" |
-| App (đại lý) | Sai mật khẩu; đăng nhập thấy giá ĐL và số tồn; gửi khách không lộ giá ĐL; báo giá sỉ chặn tài khoản không có quyền; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
+| App (đăng nhập) | Sai mật khẩu; đại lý thường thấy số tồn nhưng chỉ giá lẻ, không có Báo giá sỉ; tài khoản ttp thấy giá ĐL và Báo giá sỉ; gửi khách không lộ giá ĐL; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
 
 ## Lỗi tìm thấy (12/12/2026)
 
@@ -30,6 +30,10 @@ Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lạ
 | B2 | S2 | Phiên đăng nhập đại lý hết hạn (30 ngày) nhưng **giá đại lý và số tồn vẫn nằm trong bộ nhớ máy**; ai cầm máy đó vẫn có thể đọc được. | Đã sửa: hết phiên thì xoá luôn |
 
 Mức: S1 chặn luồng chính hoặc mất dữ liệu · S2 tính năng sai, không có cách khác · S3 sai nhưng có cách khác · S4 hình thức.
+
+| B3 | S2 | Mọi tài khoản đăng nhập đều thấy cột **Giá đại lý**, trong khi chị muốn chỉ tài khoản **ttp** thấy (các tài khoản khác chỉ giá lẻ). | Đã sửa trong app và `Code.gs` (theo danh sách `TK_GIA_SI`) |
+
+> Sau khi gộp: dán lại `app/apps-script/Code.gs` vào Apps Script rồi **Triển khai → Quản lý triển khai → sửa → Phiên bản mới**, để máy chủ cũng ngừng gửi giá đại lý cho tài khoản khác.
 
 ## Cần chị xác nhận (chưa phải lỗi)
 
