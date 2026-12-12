@@ -20,7 +20,7 @@ Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lạ
 | Catalogue | Tìm không dấu, lọc theo khoảng giá, xem nhanh và đóng bằng Esc, link `#MÃ` mở đúng mẫu, form "Nhận báo giá" gửi lên Sheets |
 | Trang sản phẩm | Có giá, nút Zalo, dữ liệu cho Google (JSON-LD) hợp lệ |
 | App (khách lẻ) | Thêm vào giỏ, đổi số lượng, tổng tiền; chặn đơn thiếu tên/SĐT; đặt hàng (gửi Sheets, lưu đơn, chép nội dung Zalo); khoá nút khi hết hàng; tìm kiếm; tính m² gạch; phối bộ; báo giá PDF; form "Nhận báo giá" |
-| App (đăng nhập) | Sai mật khẩu; đại lý thường thấy số tồn nhưng chỉ giá lẻ, không có Báo giá sỉ; tài khoản ttp thấy giá ĐL và Báo giá sỉ; gửi khách và báo giá PDF không lộ giá ĐL; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
+| App (đăng nhập) | Sai mật khẩu; đại lý thường thấy số tồn nhưng chỉ giá lẻ, không có Báo giá sỉ; tài khoản ttp thấy giá ĐL và Báo giá sỉ; gửi khách không lộ giá ĐL; báo giá PDF: ttp in giá sỉ, đại lý thường in giá lẻ; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
 
 ## Lỗi tìm thấy (12/12/2026)
 
@@ -37,5 +37,5 @@ Mức: S1 chặn luồng chính hoặc mất dữ liệu · S2 tính năng sai, 
 
 ## Ghi chú
 
-- Báo giá PDF và ảnh báo giá gửi Zalo luôn in **giá lẻ**, kể cả khi tài khoản ttp đăng nhập (chị chọn ngày 12/12/2026).
+- Báo giá PDF và ảnh báo giá gửi Zalo: tài khoản **ttp** in **giá sỉ** (cột Giá đại lý), mọi tài khoản khác in giá lẻ (chị chốt ngày 12/12/2026).
 - Bộ kiểm tra dùng Apps Script giả. Phần chạy thật với Google Sheets (đơn vào sheet DonHang, email báo đơn) vẫn cần thử tay một lần trên điện thoại.

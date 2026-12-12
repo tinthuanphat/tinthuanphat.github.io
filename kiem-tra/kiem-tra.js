@@ -185,6 +185,9 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(/Kho còn\s*7/.test(t), 'Không thấy tồn 7');
       phai(!/Giá đại lý|3\.255\.000/.test(t), 'Đại lý thường lại thấy giá đại lý');
       phai(await p.locator('#nut-bgsi.an').count() === 1, 'Đại lý thường lại thấy nút Báo giá sỉ');
+      await p.evaluate(() => { themGio('CK30'); moBaoGia(); doiSl('CK30', 0, 1); });
+      const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_baogia')));
+      phai(bg.dong[0].gia === 4650000, 'Báo giá của đại lý thường không phải giá lẻ: ' + bg.dong[0].gia);
       await p.evaluate(() => dangXuat()); await p.waitForTimeout(600);
     });
     await muc(T + 'App: tài khoản ttp thấy giá đại lý + báo giá sỉ', async () => {
@@ -194,10 +197,10 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(/3\.255\.000/.test(t) && /Kho còn\s*7/.test(t), 'ttp không thấy giá ĐL 3.255.000 / tồn 7');
       phai(await p.locator('#nut-bgsi.an').count() === 0, 'ttp không thấy nút Báo giá sỉ');
     });
-    await muc(T + 'App: báo giá PDF của tài khoản ttp in giá lẻ', async () => {
+    await muc(T + 'App: báo giá PDF của tài khoản ttp in giá sỉ', async () => {
       await p.evaluate(() => { themGio('CK30'); moBaoGia(); });
       const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_baogia')));
-      phai(bg.dong[0].gia === 4650000 && !/Đại lý/.test(bg.loai), 'Báo giá in giá ĐL: ' + bg.dong[0].gia + ' · ' + bg.loai);
+      phai(bg.dong[0].gia === 3255000 && /Giá sỉ/.test(bg.loai), 'Báo giá ttp không in giá sỉ: ' + bg.dong[0].gia + ' · ' + bg.loai);
       await p.evaluate(() => doiSl('CK30', 0, 1));
     });
     await muc(T + 'App: đại lý gửi link / ảnh cho khách KHÔNG lộ giá đại lý', async () => {

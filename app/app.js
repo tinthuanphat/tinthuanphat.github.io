@@ -20,7 +20,7 @@ var sp = (window.SAN_PHAM||[]).map(function(p){
           vienM2:p.vienM2||0, moi:!!p.moi, giaGoc:p.giaGoc||null};
 });
 var phien = LS.doc("phien", null);     // {ten, token, het}
-if(phien && phien.het && phien.het < Date.now()){ phien = null; LS.ghi("phien",null); LS.ghi("cache",null); }   // hết phiên: xoá luôn giá ĐL / tồn đã lưu
+if(phien && phien.het && phien.het < Date.now()){ phien = null; LS.ghi("phien",null); LS.ghi("cache",null); LS.ghi("baogia",null); }   // hết phiên: xoá luôn giá ĐL / tồn đã lưu
 var gio = LS.doc("gio", []);            // [{ma, sl}]
 var ganDay = LS.doc("ganday", []);
 var donLuu = LS.doc("don", []);
@@ -422,9 +422,9 @@ window.baoGiaPhoi=function(){
 function duLieuBaoGia(ds){
   var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
   var dong=ds.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
-    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:p.gia||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
+    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
   var tong=dong.reduce(function(s,r){return s+(r.gia?r.gia*r.sl:0);},0);
-  return {kh:kh, dong:dong, tong:tong, loai:"Giá bán lẻ", luc:Date.now(),   // báo giá (PDF, ảnh Zalo) luôn in giá lẻ để đưa khách
+  return {kh:kh, dong:dong, tong:tong, loai:xemGiaDl()?"Giá sỉ ("+(phien.ten||"")+")":"Giá bán lẻ", luc:Date.now(),   // ttp: in giá sỉ (giá đại lý); tài khoản khác: giá lẻ
     lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}};
 }
 window.moBaoGia=function(){
@@ -534,7 +534,7 @@ window.dangNhap=function(){
     .catch(function(e){ $("dn-loi").textContent=e.message; });
 };
 window.dangXuat=function(){
-  phien=null; LS.ghi("phien",null); LS.ghi("cache",null);
+  phien=null; LS.ghi("phien",null); LS.ghi("cache",null); LS.ghi("baogia",null);
   sp.forEach(function(p){p.ton=null;p.giaDl=null;});
   bao("Đã đăng xuất"); taiDuLieu(); veLai();
 };
