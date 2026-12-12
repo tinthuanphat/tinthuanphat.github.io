@@ -422,9 +422,9 @@ window.baoGiaPhoi=function(){
 function duLieuBaoGia(ds){
   var kh={ten:$("kh-ten").value.trim(), sdt:$("kh-sdt").value.trim(), dc:$("kh-dc").value.trim(), ghi:$("kh-ghi").value.trim()};
   var dong=ds.map(function(g){var p=timSp(g.ma)||{ma:g.ma,ten:"",anh:[]};
-    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:giaBan(p)||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
+    return {ma:p.ma, ten:p.ten||"", sl:g.sl, gia:p.gia||null, giaPhu:p.giaPhu||"", kt:p.kt||"", anh:p.anh&&p.anh[0]?anhJpg(p.anh[0]):""};});
   var tong=dong.reduce(function(s,r){return s+(r.gia?r.gia*r.sl:0);},0);
-  return {kh:kh, dong:dong, tong:tong, loai:laDL()?"Đại lý "+(phien.ten||""):"Khách lẻ", luc:Date.now(),
+  return {kh:kh, dong:dong, tong:tong, loai:"Giá bán lẻ", luc:Date.now(),   // báo giá (PDF, ảnh Zalo) luôn in giá lẻ để đưa khách
     lienHe:{hotline:zalo.hotline||zalo.khach, zalo:zalo.khach}};
 }
 window.moBaoGia=function(){

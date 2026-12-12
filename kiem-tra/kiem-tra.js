@@ -194,6 +194,12 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(/3\.255\.000/.test(t) && /Kho còn\s*7/.test(t), 'ttp không thấy giá ĐL 3.255.000 / tồn 7');
       phai(await p.locator('#nut-bgsi.an').count() === 0, 'ttp không thấy nút Báo giá sỉ');
     });
+    await muc(T + 'App: báo giá PDF của tài khoản ttp in giá lẻ', async () => {
+      await p.evaluate(() => { themGio('CK30'); moBaoGia(); });
+      const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_baogia')));
+      phai(bg.dong[0].gia === 4650000 && !/Đại lý/.test(bg.loai), 'Báo giá in giá ĐL: ' + bg.dong[0].gia + ' · ' + bg.loai);
+      await p.evaluate(() => doiSl('CK30', 0, 1));
+    });
     await muc(T + 'App: đại lý gửi link / ảnh cho khách KHÔNG lộ giá đại lý', async () => {
       await p.evaluate(() => { window.__gui = []; const g = window.guiZalo; window.guiZalo = o => window.__gui.push(o.chu || ''); chiaSeSp('CK30'); baoGiaZalo('CK30'); window.guiZalo = g; });
       const gui = await p.evaluate(() => window.__gui);
