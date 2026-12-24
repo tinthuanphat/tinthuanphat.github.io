@@ -2,7 +2,7 @@
    Bé trả lời theo dữ liệu có sẵn trong san-pham.js (sản phẩm, giá lẻ, tư vấn, chính sách) và tình trạng hàng từ Google Sheets.
    Không dùng AI trả phí. Câu nào bé không biết thì chuyển khách sang Zalo / để lại số.
    Bé luôn báo GIÁ LẺ, kể cả khi đang đăng nhập đại lý.
-   Muốn thêm câu trả lời: thêm 1 dòng vào HOI_DAP ở dưới. */
+   Muốn sửa hoặc thêm câu trả lời: sửa file hoi-dap.js. */
 (function(){
 "use strict";
 var GOC=(document.currentScript&&document.currentScript.src||"").replace(/chat-bot\.js.*$/,"");
@@ -103,28 +103,27 @@ function dsThe(ds,them){   // hiện 4 mẫu, còn lại bấm xem thêm
 }
 function p_(s){ return "<p>"+s+"</p>"; }
 
-/* ---------- Câu hỏi thường gặp: [mẫu câu (không dấu), hàm trả lời] ---------- */
-function chinhSach(ten,them){
-  var c=(window.CHINH_SACH||[]).filter(function(x){return x.ten===ten;})[0], co=c&&c.nd&&!/đang cập nhật/i.test(c.nd);
-  return p_(them||(co?esc(c.nd):"Phần này shop đang cập nhật trên web."))+(them&&co?p_(esc(c.nd)):"")+(co?"":p_("Anh/chị nhắn shop để được báo chính xác nhé."))+lienHe("Cho mình hỏi về "+ten.toLowerCase());
+/* ---------- Câu hỏi thường gặp ----------
+   Câu trả lời soạn sẵn nằm ở hoi-dap.js (HOI_DAP_BE). HOI_DAP dưới đây là các câu cần lấy dữ liệu động. */
+var BE50=window.HOI_DAP_BE||[];
+function dien(t){   // {gia:MÃ} {m2:MÃ} {phu:MÃ} {tu:NHÓM} {hotline} {diachi}
+  return esc(t).replace(/\{(\w+)(?::([\w-]+))?\}/g,function(_,k,v){
+    var p=v&&timMa(v)||{};
+    if(k==="gia") return "<b>"+(p.gia?tien(p.gia):"liên hệ shop")+"</b>"; if(k==="m2") return "<b>"+(p.gia?tien(p.gia*p.vienM2):"liên hệ shop")+"</b>";
+    if(k==="phu") return esc(p.giaPhu||"hỏi shop"); if(k==="hotline") return "<b>"+esc(HL)+"</b>"; if(k==="diachi") return "<b>"+esc(CHG.diaChi||"")+"</b>";
+    if(k==="tu"){ var g=nhomSp([v]).map(function(x){return x.gia;}).filter(Boolean); return "<b>"+(g.length?tien(Math.min.apply(null,g)):"liên hệ shop")+"</b>"; }
+    return ""; });
 }
-function baiTuVan(i){ var t=(window.TU_VAN||[])[i]; return t?"<p><b>"+esc(t.tieuDe)+"</b></p>"+t.doan.map(function(d){return p_(esc(d));}).join(""):p_("Phần này shop đang cập nhật."); }
+function tra50(h){
+  var c=h.cs&&(window.CHINH_SACH||[]).filter(function(x){return x.ten===h.cs;})[0], dap=c&&c.nd&&!/đang cập nhật/i.test(c.nd)?[c.nd]:h.dap;
+  return dap.map(function(d){return p_(dien(d));}).join("")+(h.nut?hangNut(h.nut.map(function(n){ return n==="zalo"?nutZalo(h.hoi):n==="goi"?nutGoi():n==="so"?nut("Để lại số, shop gọi lại","so:"):nut(n[0],n[1]); })):"");
+}
+/* Nhiều câu cùng khớp thì lấy câu khớp đoạn dài nhất (cụ thể nhất) */
+function tim50(t){ var tot=null, d=0; BE50.forEach(function(h){ if(chuan(h.hoi)===t){ d=1e3; tot=h; } var m=t.match(h.khoa); if(m&&m[0].length>d){ d=m[0].length; tot=h; } }); return tot; }
+window.BE_TTP={so:BE50.length, tim:function(c){ var h=tim50(chuan(c)); return h&&h.hoi; }};   // cho kiem-tra.js
+function chuDe50(){ var ten=[]; BE50.forEach(function(h){ if(ten.indexOf(h.nhom)<0) ten.push(h.nhom); });
+  return p_("Bé có sẵn <b>"+BE50.length+" câu trả lời</b>. Anh/chị muốn xem phần nào ạ?")+hangNut(ten.map(function(n){return nut(n,"chude:"+n);})); }
 var HOI_DAP=[
-  [/bao hanh/, function(){ return chinhSach("Bảo hành","Hàng chính hãng: phần sứ bảo hành 10 năm, phụ kiện 2 năm ạ."); }],
-  [/doi tra|tra hang|doi hang|hoan tien/, function(){ return chinhSach("Đổi trả"); }],
-  [/\bship\b|giao hang|giao tan noi|van chuyen|phi giao|giao toi|giao ve|giao den|co giao/, function(){ return chinhSach("Giao hàng","Shop giao tận nơi trong tỉnh Đồng Tháp. Phí và ngày giao shop báo khi xác nhận đơn ạ."); }],
-  [/thanh toan|chuyen khoan|tra gop|tien mat|dat coc|\bcod\b/, function(){ return chinhSach("Thanh toán"); }],
-  [/hoa don|\bvat\b|xuat hd/, function(){ return p_("Shop có xuất hóa đơn VAT theo yêu cầu ạ.")+lienHe("Mình cần xuất hóa đơn VAT"); }],
-  [/lap dat|\btho\b|sua chua|ro ri|\bnghet\b|thay phu kien|bao tri/, function(){ return p_("Shop có nhận lắp đặt thiết bị vệ sinh, sửa rò rỉ, nghẹt và thay phụ kiện. Khảo sát và báo giá miễn phí ạ.")+lienHe("Mình cần lắp đặt / sửa chữa"); }],
-  [/\bapp\b|ung dung/, function(){ return p_(TRONG_APP?"Anh/chị đang dùng app rồi ạ. Bấm nút dưới để đưa biểu tượng ra màn hình.":"App đặt hàng dùng miễn phí, khách lẻ không cần đăng nhập.")+hangNut([nut(TRONG_APP?"Cài ra màn hình":"Mở app","mo:app/?cai=1","dam")]); }],
-  [/dia chi|o dau|cho nao|chi duong|ban do|cua hang nam|toi shop/, function(){ return p_("Cửa hàng ở <b>"+esc(CHG.diaChi||"")+"</b> ạ.")+hangNut(['<a class="cb-n dam" target="_blank" rel="noopener" href="'+esc(CHG.banDo||"#")+'">Chỉ đường</a>',nutGoi()]); }],
-  [/may gio|mo cua|dong cua|gio lam|chu nhat/, function(){ return p_("Giờ mở cửa bé chưa có thông tin chắc chắn. Anh/chị gọi trước khi ghé để shop đón mình nhé.")+hangNut([nutGoi(),nutZalo("Hôm nay shop mở cửa tới mấy giờ ạ?")]); }],
-  [/gia (dai ly|si)|dai ly|mua si|ban si|cong trinh|so luong lon|chiet khau/, function(){ return p_("Giá đại lý và giá công trình shop báo riêng theo số lượng. Anh/chị cho shop biết mẫu và số lượng nhé.")+lienHe("Mình cần báo giá đại lý / công trình"); }],
-  [/bang gia|bao gia|file pdf/, function(){ return p_("Bảng giá lẻ đầy đủ các mẫu ở đây ạ. Muốn có báo giá riêng thì anh/chị để lại số.")+hangNut([nut("Mở bảng giá","mo:bang-gia.html","dam"),nut("Để lại số, shop gọi lại","so:")]); }],
-  [/don (hang )?cua (toi|minh|em|anh|chi)|kiem tra don|tra don|theo doi don/, function(){ return p_("Đơn đã đặt nằm ở mục Đơn hàng trong app, trên máy anh/chị đã dùng để đặt.")+hangNut([nut("Xem đơn hàng","don:","dam"),nutZalo("Cho mình hỏi tình trạng đơn hàng")]); }],
-  [/dat hang|dat mua|mua hang|cach mua|len don|gio hang/, function(){ return datHang(); }],
-  [/trung bay|xem truc tiep|xem mau that|showroom|xem tan mat/, function(){ var ds=(window.CO_MAU||[]).map(timMa).filter(Boolean);
-    return p_("Các mẫu này có trưng bày tại cửa hàng, "+esc(CHG.diaChi||"")+":")+dsThe(ds); }],
   [/ban la ai|em la ai|be la ai|ten gi|gioi thieu|cong ty|uy tin|ma so thue|\bmst\b/, function(){ var g=window.GIOI_THIEU||{};
     return p_("Em là <b>"+TEN+"</b>, trợ lý tự động của Tín Thuận Phát.")+p_(esc(g.mo||""))+hangNut([nut("Xem giới thiệu","mo:gioi-thieu.html")]); }],
   [/tin tuc|khuyen mai|uu dai/, function(){ var t=(window.TIN_TUC||[]).filter(function(x){return /khuy/i.test(x.loai);})[0], p=t&&t.ma&&timMa(t.ma);
@@ -147,7 +146,7 @@ function chonNhom(){ return hangNut((window.NHOM||[]).map(function(n){return nut
 function datHang(){ return p_("Đặt hàng 3 bước: chọn mẫu, thêm vào giỏ, điền tên và số điện thoại rồi bấm <b>Đặt hàng và gửi Zalo</b>. Shop gọi lại xác nhận giá và phí giao.")+
   hangNut([nut(TRONG_APP?"Chọn sản phẩm":"Mở app đặt hàng","sp:","dam"),nut("Xem giỏ hàng","gio:"),nutZalo("Mình muốn đặt hàng")]); }
 function tuVan(){ return p_("Anh/chị muốn tư vấn cách nào ạ? Zalo / Hotline: <b>"+esc(HL)+"</b>")+lienHe("Mình cần tư vấn chọn hàng")+
-  hangNut((window.TU_VAN||[]).map(function(t,i){return nut(t.tieuDe,"bai:"+i);})); }
+  hangNut((window.TU_VAN||[]).map(function(t,i){return nut(t.tieuDe,"bai:"+i);}).concat(BE50.length?[nut("Xem "+BE50.length+" câu hỏi thường gặp","chude:")]:[])); }
 
 /* ---------- Bộ não: nhận câu, trả về HTML ---------- */
 var nho=null, cho="", cauVuaHoi="";    // nho = mã vừa nói tới; cho = "ton" khi bé đang đợi mã để tra tồn
@@ -170,7 +169,7 @@ function traMau(p){
     hangNut([nut("Còn hàng không?","ton:"+p.ma)].concat(p.vienM2?[nut("Tính cho 10 m²","m2:"+p.ma)]:[],[nutZalo("Cho mình hỏi mẫu "+p.ma+" "+p.ten)]));
 }
 function traLoi(cau){
-  var t=chuan(cau), ma=timCacMa(t), hoiTon=/con hang|het hang|ton kho|co san|san hang|con khong|con ko|\bcon k\b|con hong/.test(t), m2=timM2(t), loai=timLoai(t), gia=timGia(t.replace(/\d+(?:[.,]\d+)? ?(m2|met vuong|mv)\b/g," "));
+  var t=chuan(cau), ma=timCacMa(t), hoiTon=/con hang|het hang|ton kho|co san|san hang|hang san|san khong|con khong|con ko|\bcon k\b|con hong/.test(t), m2=timM2(t), loai=timLoai(t), gia=timGia(t.replace(/\d+(?:[.,]\d+)? ?(m2|met vuong|mv)\b/g," "));
   cauVuaHoi=cau.slice(0,200);
   var doiTon=cho==="ton"; cho="";
   // Khách gõ số điện thoại
@@ -183,25 +182,22 @@ function traLoi(cau){
     nho=ma[0].ma;
     if(m2&&ma[0].vienM2) return traM2(m2,[ma[0]]);
     if(hoiTon||doiTon) return traTon(ma);
-    for(var i=0;i<4;i++) if(HOI_DAP[i][0].test(t)) return HOI_DAP[i][1]();
+    var hm=tim50(t); if(hm) return tra50(hm);
     if(ma.length>1) return p_("Đây là "+ma.length+" mẫu anh/chị hỏi:")+dsThe(ma,window.themSoSanh&&ma.length<4?[nut("So sánh các mẫu","ss:"+ma.map(function(p){return p.ma;}).join(","))]:[]);
     return traMau(ma[0]);
   }
   var maLa=t.match(/\b(ck|cka|cd|ce|ct|ld|lb|lt|lv|ut|bm|bk|gks)[ -]?\d{2,3}[a-z]?\b/);
   if(maLa) return p_("Bé không thấy mã <b>"+esc(maLa[0].toUpperCase())+"</b> trên catalogue. Anh/chị xem lại mã hoặc hỏi shop giúp bé nhé.")+chonNhom()+lienHe("Shop có mẫu "+maLa[0].toUpperCase()+" không ạ?");
-  // So sánh, tư vấn chọn hàng
-  if(/\b(1|mot) khoi\b/.test(t)&&/\b(2|hai) khoi\b/.test(t)) return baiTuVan(0)+hangNut([nut("Xem 1 khối","nhom:1K"),nut("Xem 2 khối","nhom:2K")]);
-  if(/dat ban/.test(t)&&/treo/.test(t)) return baiTuVan(2)+hangNut([nut("Xem lavabo","nhom:LVB")]);
+  var h50=hoiTon||gia?null:tim50(t);
+  if(h50&&(!m2||m2===1)) return tra50(h50);
   var gach=loai&&/^(BONG|GKS)$/.test(loai.nhom[0]);
   if(m2&&(gach||!loai)){
     if(!loai&&nho&&(timMa(nho)||{}).vienM2) return traM2(m2,[timMa(nho)]);
     if(!loai||loai.nhom.length>1) return traM2(m2,nhomSp(["BONG"]),"gạch bông gió")+traM2(m2,nhomSp(["GKS"]),"gạch kính sáng");
     return traM2(m2,nhomSp(loai.nhom),loai.ten);
   }
-  if(gach&&/cach tinh|tinh so|bao nhieu vien|may vien/.test(t)) return baiTuVan(1)+p_("Anh/chị nhắn số m², ví dụ <b>10 m2 bông gió</b>, bé tính giúp ạ.");
   // Câu hỏi thường gặp (trừ khi khách đang hỏi loại hàng kèm mức giá)
-  if(!gia) for(var k=0;k<HOI_DAP.length;k++) if(HOI_DAP[k][0].test(t)) return HOI_DAP[k][1]();
-  if(/combo|tron bo|ca bo/.test(t)) return traCombo();
+  if(!gia&&!hoiTon) for(var k=0;k<HOI_DAP.length;k++) if(HOI_DAP[k][0].test(t)) return HOI_DAP[k][1]();
   // Hỏi tiếp về mẫu vừa xem
   var cu=nho&&timMa(nho);
   if(cu&&!loai&&!gia){
@@ -217,6 +213,7 @@ function traLoi(cau){
       if(/tre em|mam non|mau giao|cho be/.test(t)){ ds=ds.filter(function(p){return /trẻ em/i.test(p.mota);}); dk.push("cho trẻ em"); }
       else if(/nho|gon|hep/.test(t)){ ds=ds.filter(kieu("bc-gon")); dk.push("dài dưới 700 mm"); }
     }
+    var dang=t.match(/chu nhat|vuong|tron|oval/); if(dang&&!gach){ var dd=ds.filter(function(p){return chuan(p.ten+" "+p.mota).indexOf(dang[0])>=0;}); if(dd.length){ ds=dd; dk.push({"chu nhat":"chữ nhật",vuong:"vuông",tron:"tròn",oval:"oval"}[dang[0]]); } }
     if(chay) { ds=ds.filter(function(p){return (window.BAN_CHAY||[]).indexOf(p.ma)>=0;}); dk.push("bán chạy"); }
     if(moi) { ds=ds.filter(function(p){return p.moi;}); dk.push("mới về"); }
     if(gia){ ds=ds.filter(function(p){return p.gia&&p.gia>=gia.tu&&p.gia<=gia.den;}); dk.push("giá "+chuGia(gia)); }
@@ -297,12 +294,12 @@ var ds=hop.querySelector(".cb-ds"), go=hop.querySelector(".cb-go"), o=go.querySe
 
 /* Nhớ cuộc trò chuyện trong lượt ghé này (đóng trình duyệt là mất), để qua trang khác vẫn còn */
 var lich=[]; try{ lich=JSON.parse(sessionStorage.getItem(KHOA)||"[]")||[]; }catch(e){}
-function luu(){ try{ sessionStorage.setItem(KHOA,JSON.stringify(lich.slice(-24))); }catch(e){} }
+function luu(){ try{ sessionStorage.setItem(KHOA,JSON.stringify(lich.slice(-40))); }catch(e){} }
 function veTin(ai,html){ var d=document.createElement("div"); d.className="cb-t "+ai; d.innerHTML=html; ds.appendChild(d);
   d.querySelectorAll("img[data-anh]").forEach(function(i){ i.onerror=function(){ i.onerror=null; i.src=GOC+"img/"+i.getAttribute("data-anh")+".jpg"; }; }); return d; }
 function them(ai,html){ var d=veTin(ai,html); lich.push([ai,html]); luu(); cuon(ai==="be"?d:null); return d; }
 function cuon(d){ ds.scrollTop=d?Math.max(0,d.offsetTop-ds.offsetTop-54):ds.scrollHeight; }
-function chao(){ ds.innerHTML='<div class="cb-chao"><img src="'+GOC+'img/be-ttp-chao.webp" alt="'+TEN+' đội nón TTP đang chào" width="560" height="563"><div>Bạn cần hỗ trợ gì hôm nay? 😊<small>Bé tìm mẫu, báo giá lẻ và tính số gạch giúp ạ.</small></div></div>'+viecNut(); }
+function chao(){ ds.innerHTML='<div class="cb-chao"><img src="'+GOC+'img/be-ttp-chao.webp" alt="'+TEN+' đội nón TTP đang chào" width="560" height="563"><div>Bạn cần hỗ trợ gì hôm nay? 😊<small>Bé tìm mẫu, báo giá lẻ và tính số gạch giúp ạ.</small></div></div>'+viecNut()+(BE50.length?hangNut([nut(BE50.length+" câu hỏi thường gặp","chude:")]):""); }
 function moKhung(){
   if(moi){ moi.remove(); moi=null; }
   if(!ds.children.length){ chao(); lich.forEach(function(x){ veTin(x[0],x[1]); }); }
@@ -330,6 +327,13 @@ var LAM={
   ton:function(m){ hoi(m+" còn hàng không?",function(){ cho=""; nho=m; var p=timMa(m); return p?traTon([p]):p_("Mẫu này không còn trên catalogue ạ."); },true); },
   m2:function(m){ hoi("Tính 10 m² mẫu "+m,function(){ nho=m; return traM2(10,[timMa(m)])+p_("Cần diện tích khác thì nhắn bé, ví dụ <b>15 m2</b>."); }); },
   bai:function(i,chu){ hoi(chu,function(){return baiTuVan(+i);}); },
+  hd:function(i,chu){ var h=BE50[+i]; if(h) hoi(h.hoi,function(){return tra50(h);}); },
+  chude:function(n,chu){ hoi(chu,function(){ return n?p_("<b>"+esc(n)+"</b>")+hangNut(BE50.map(function(h,i){return h.nhom===n?nut(h.hoi,"hd:"+i):"";}).concat([nut("← Chủ đề khác","chude:")])):chuDe50(); }); },
+  hoi:function(c){ hoi(c,function(){return traLoi(c);}); },
+  mau:function(v,chu){ hoi(chu,function(){ return p_("Các mẫu có trưng bày tại cửa hàng:")+dsThe((window.CO_MAU||[]).map(timMa).filter(Boolean)); }); },
+  combo:function(v,chu){ hoi(chu,traCombo); },
+  bando:function(){ window.open(CHG.banDo,"_blank","noopener"); },
+  phoi:function(){ if(TRONG_APP&&window.moPhoi){ dongKhung(); window.moPhoi(); } else di("app/#phoi"); },
   so:function(v,chu){ hoi(chu,function(){return formSo("");}); },
   xem:function(m){ if(TRONG_APP&&window.xem){ dongKhung(); window.xem(m); } else di("sp/"+encodeURIComponent(m)+".html"); },
   mua:function(m){ if(TRONG_APP&&window.themGio){ window.themGio(m); them("be",p_("Bé đã thêm <b>"+esc(m)+"</b> vào giỏ.")+hangNut([nut("Xem giỏ hàng","gio:","dam"),nut("Chọn thêm","viec:tim")])); } else di("app/#xem="+encodeURIComponent(m)); },

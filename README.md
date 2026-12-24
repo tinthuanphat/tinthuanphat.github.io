@@ -13,4 +13,4 @@ Dữ liệu sản phẩm dùng chung: `san-pham.js`. Ảnh: `img/`. App: `app/` 
 Trang khác: `bang-gia.html` (bảng giá, in/lưu PDF), `chinh-sach-bao-mat.html`, `so-sanh.js` (so sánh 2–3 mẫu, dùng chung).
 
 ## Bé TTP (chatbot)
-`chat-bot.js` chạy trên catalogue, giới thiệu, bảng giá, trang sản phẩm và app. Bé trả lời theo `san-pham.js`, không dùng AI trả phí, luôn báo giá lẻ. Thêm câu hỏi mới: thêm 1 dòng vào `HOI_DAP`. Hình bé: `img/be-ttp*.webp`. Tình trạng hàng lấy từ cột Tồn kho trong Google Sheets.
+`chat-bot.js` chạy trên catalogue, giới thiệu, bảng giá, trang sản phẩm và app. Bé trả lời theo `san-pham.js`, không dùng AI trả phí, luôn báo giá lẻ. 50 câu hỏi thường gặp nằm ở `hoi-dap.js`: sửa câu trả lời thì sửa phần `dap`, thêm câu mới thì thêm 1 mục. Hình bé: `img/be-ttp*.webp`. Tình trạng hàng lấy từ cột Tồn kho trong Google Sheets.

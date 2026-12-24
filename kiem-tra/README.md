@@ -12,14 +12,14 @@ node kiem-tra/kiem-tra.js
 
 Mỗi mục in ra ✓ (đạt) hoặc ✗ (lỗi, kèm lý do). Nên chạy lại sau mỗi lần sửa `san-pham.js`, `app/app.js` hoặc `index.html`.
 
-## Các mục được kiểm tra (35 mục × 2 cỡ màn hình)
+## Các mục được kiểm tra (36 mục × 2 cỡ màn hình)
 
 | Khu vực | Nội dung |
 | --- | --- |
 | Mọi trang | Trang chủ, Giới thiệu, Bảng giá, Chính sách, App, Báo giá sỉ, trang sản phẩm: mở được, không lỗi JS, không tràn ngang, không ảnh hỏng |
 | Catalogue | Tìm không dấu, lọc theo khoảng giá, xem nhanh và đóng bằng Esc, link `#MÃ` mở đúng mẫu, form "Nhận báo giá" gửi lên Sheets |
 | Trang sản phẩm | Có giá, nút Zalo, dữ liệu cho Google (JSON-LD) hợp lệ |
-| Bé TTP (chatbot) | Mở/đóng, 5 nút, tìm theo giá, tra mã, tính m², tồn kho, để lại số, giữ cuộc trò chuyện, thêm vào giỏ, không lộ giá đại lý |
+| Bé TTP (chatbot) | Mở/đóng, 5 nút, 50 câu hỏi thường gặp, tìm theo giá, tra mã, tính m², tồn kho, để lại số, giữ cuộc trò chuyện, thêm vào giỏ, không lộ giá đại lý |
 | App (khách lẻ) | Thêm vào giỏ, đổi số lượng, tổng tiền; chặn đơn thiếu tên/SĐT; đặt hàng (gửi Sheets, lưu đơn, chép nội dung Zalo); khoá nút khi hết hàng; tìm kiếm; tính m² gạch; phối bộ; báo giá PDF; form "Nhận báo giá" |
 | App (đăng nhập) | Sai mật khẩu; đại lý thường thấy số tồn nhưng chỉ giá lẻ, không có Báo giá sỉ; tài khoản ttp thấy giá ĐL và Báo giá sỉ; gửi khách không lộ giá ĐL; báo giá PDF: ttp in giá sỉ, đại lý thường in giá lẻ; đăng xuất xoá giá ĐL; phiên hết hạn xoá giá ĐL |
 

@@ -130,11 +130,19 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       t = await hoiBe('thời tiết hôm nay'); phai(/chưa trả lời được/.test(t) && /Nhắn Zalo/.test(t), 'Câu lạ không chuyển sang Zalo');
       t = await hoiBe('<img src=x onerror=alert(1)>'); phai(await p.locator('.cb-t.khach img').count() === 0, 'Câu khách gõ bị chạy thành HTML');
     });
+    await muc(T + 'Bé TTP (web): 50 câu hỏi thường gặp, hiểu đúng câu có dấu và không dấu', async () => {
+      const r = await p.evaluate(() => { const bd = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+        return { so: BE_TTP.so, sai: HOI_DAP_BE.filter(h => BE_TTP.tim(h.hoi) !== h.hoi || BE_TTP.tim(bd(h.hoi)) !== h.hoi || !h.dap.length || !h.khoa.test(bd(h.hoi).toLowerCase().replace('²', '2'))).map(h => h.hoi) }; });
+      phai(r.so >= 50, 'Chỉ có ' + r.so + ' câu'); phai(!r.sai.length, 'Hiểu sai: ' + r.sai.join(' | '));
+      for (const [cau, dung] of [['phi ship bao nhieu', /tùy quãng đường/], ['tâm xả là gì', /30 cm/], ['bông gió giá bao nhiêu 1m2', /747\.500/], ['mua gạch bông gió', /37 mẫu/], ['lavabo chữ nhật', /LD01/]]) { const t = await hoiBe(cau); phai(dung.test(t), cau + ' → ' + t.slice(0, 90)); }
+      await p.click('[data-h="chude:"]'); await p.waitForTimeout(600); await p.locator('[data-h="chude:Bồn cầu"]').last().click(); await p.waitForTimeout(600);
+      phai(await p.locator('.cb-t.be').last().locator('[data-h^="hd:"]').count() === 12, 'Danh sách câu hỏi nhóm Bồn cầu sai');
+    });
     await muc(T + 'Bé TTP (web): để lại số gửi lên Sheets, qua trang khác vẫn còn chat', async () => {
       await hoiBe('0901234567'); const f = p.locator('.cb-form').last(); await f.locator('[name=ten]').fill('Khách Chat'); await f.locator('button').click(); await p.waitForTimeout(500);
       const yc = daGui.filter(d => d.a === 'yeuCau').pop(); phai(yc && yc.sdt === '0901234567' && yc.nguon === 'chatbot', 'Không gửi yêu cầu từ bé');
       phai(/đã gửi cho shop/.test(await p.locator('.cb-t.be').last().innerText()), 'Không báo đã gửi');
-      await tai('sp/BM002.html'); await p.click('.cb-mo'); phai(/bon cau duoi 3 trieu/.test(await p.textContent('.cb-ds')), 'Qua trang khác mất cuộc trò chuyện');
+      await tai('sp/BM002.html'); await p.click('.cb-mo'); phai(/0901234567/.test(await p.textContent('.cb-ds')), 'Qua trang khác mất cuộc trò chuyện');
       const t = await hoiBe('10 m2'); phai(/BM002/.test(t) && /263 viên/.test(t), 'Trang sản phẩm: bé không hiểu mẫu đang xem: ' + t);
       await p.evaluate(() => sessionStorage.clear());
     });

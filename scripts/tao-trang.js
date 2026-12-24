@@ -56,7 +56,7 @@ D.SAN_PHAM.forEach(function(p){
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
     '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b> · MST: ' + esc(D.CUA_HANG.mst) + '<br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
     '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../gioi-thieu.html">Giới thiệu</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
-    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
+    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../hoi-dap.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
   fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);
 });
 
