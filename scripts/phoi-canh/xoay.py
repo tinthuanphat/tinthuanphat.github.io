@@ -1,4 +1,4 @@
-import os
+import os.path as duong
 # ảnh sản phẩm xoay 360 độ trong phòng chụp
 import sys; sys.path.insert(0,'/tmp/w')
 import dung as D, phong as P; from phong import *
@@ -24,11 +24,11 @@ def xoay(ma,out,n=24,res=720,spp=32,chi=None):
     l(-1.15,-1.05,.55,.14,1.5,95,5400,True); l(1.25,-.95,.45,.12,1.4,75,5600,True); l(.1,-.6,1.55,1.1,.16,75,5200,True)  # vệt sáng dài trên men, không làm cháy nền
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; b=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); b.inputs[0].default_value=(1,.98,.95,1); b.inputs[1].default_value=.22
     if not w.node_tree.links: w.node_tree.links.new(b.outputs[0],(w.node_tree.nodes.get('World Output') or w.node_tree.nodes.new('ShaderNodeOutputWorld')).inputs[0])
-    D.canh((res,res),spp,phoi=0.42); sc.view_settings.use_white_balance=False; sc.cycles.max_bounces=5; sc.cycles.diffuse_bounces=2; R=S*(2.3 if loai in('treo','tieu') or ma=='CT04' else 2.1); cc=bpy.data.cameras.new('c'); cc.angle=math.radians(28); o=bpy.data.objects.new('c',cc); sc.collection.objects.link(o); e=math.radians(24 if loai in('dat','am') else 15); o.location=tam+Vector((0,-R*math.cos(e),R*math.sin(e))); o.rotation_euler=(tam-o.location).to_track_quat('-Z','Y').to_euler(); sc.camera=o
+    D.canh((res,res),spp,phoi=0.66); sc.view_settings.use_white_balance=False; sc.cycles.max_bounces=5; sc.cycles.diffuse_bounces=2; R=S*(2.3 if loai in('treo','tieu') or ma=='CT04' else 2.1); cc=bpy.data.cameras.new('c'); cc.angle=math.radians(28); o=bpy.data.objects.new('c',cc); sc.collection.objects.link(o); e=math.radians(24 if loai in('dat','am') else 15); o.location=tam+Vector((0,-R*math.cos(e),R*math.sin(e))); o.rotation_euler=(tam-o.location).to_track_quat('-Z','Y').to_euler(); sc.camera=o
     sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=95
     for i in range(n):
         if chi is not None and i not in chi: continue
-        if os.path.exists(out%i): continue  # chạy lại thì làm tiếp từ góc còn thiếu
+        if duong.exists(out%i): continue  # chạy lại thì làm tiếp từ góc còn thiếu
         tr.rotation_euler=(0,0,math.radians(30)+i/n*2*math.pi); D.chup(out%i)
 if __name__=='__main__':
     import time; t=time.time(); xoay(sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),[int(x) for x in sys.argv[6].split(',')] if len(sys.argv)>6 else None); print('xong',time.time()-t)
