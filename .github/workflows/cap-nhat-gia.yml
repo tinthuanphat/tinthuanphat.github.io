@@ -1,0 +1,46 @@
+# Mỗi ngày lấy giá mới từ Google Sheets, tạo lại trang sản phẩm và bảng giá PDF nếu có thay đổi.
+# Chạy ngay: tab Actions > Cập nhật giá từ Google Sheets > Run workflow.
+name: Cập nhật giá từ Google Sheets
+on:
+  schedule:
+    - cron: "17 18 * * *"   # 1 giờ 17 sáng giờ Việt Nam
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: cap-nhat-gia
+jobs:
+  cap-nhat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tạo lại trang sản phẩm
+        id: trang
+        run: |
+          node scripts/tao-trang.js --sheets
+          if [ -n "$(git status --porcelain sp sitemap.xml)" ]; then echo "doi=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Tạo lại bảng giá PDF
+        if: steps.trang.outputs.doi == '1'
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m http.server 8766 > /dev/null 2>&1 &
+          sleep 2
+          PW="$RUNNER_TEMP/pw/node_modules/playwright" node scripts/tao-pdf.js
+      - name: Đưa lên web
+        if: steps.trang.outputs.doi == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sp sitemap.xml bang-gia-ttp.pdf
+          git commit -m "Tự cập nhật giá từ Google Sheets"
+          git pull --rebase origin main
+          git push
+          # Commit do GitHub Actions đẩy lên không tự kích hoạt Pages, nên gọi dựng lại
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

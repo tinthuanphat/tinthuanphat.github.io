@@ -6,7 +6,7 @@
 var HOI_DAP_BE = [
   // ----- Đặt hàng & giá -----
   {nhom:"Đặt hàng & giá", hoi:"Đặt hàng trên web và app như thế nào?", khoa:/cach (dat|mua)|(dat|mua) (hang )?(nhu the nao|the nao|sao|lam sao|kieu gi)|(dat|mua) hang.*(nhu the nao|the nao|lam sao|cach nao)|huong dan (dat|mua)/,
-   dap:["Anh/chị chọn mẫu, bấm Thêm vào giỏ, điền tên và số điện thoại rồi bấm Đặt hàng và gửi Zalo.", "Shop nhận đơn sẽ gọi lại xác nhận mẫu, giá và phí giao."], nut:[["Chọn sản phẩm","sp:"],["Xem giỏ hàng","gio:"]]},
+   dap:["Anh/chị chọn mẫu, bấm Thêm vào giỏ, điền tên và số điện thoại rồi bấm Đặt hàng.", "Shop nhận đơn sẽ gọi lại xác nhận mẫu, giá và phí giao."], nut:[["Chọn sản phẩm","sp:"],["Xem giỏ hàng","gio:"]]},
   {nhom:"Đặt hàng & giá", hoi:"Mua lẻ có cần tạo tài khoản không?", khoa:/tai khoan|dang ky|dang nhap|mat khau/,
    dap:["Dạ không cần. Khách lẻ xem giá và đặt hàng ngay, không phải đăng ký.", "Phần đăng nhập trong app chỉ dành cho đại lý được shop cấp tài khoản."], nut:[["Chọn sản phẩm","sp:"]]},
   {nhom:"Đặt hàng & giá", hoi:"Đặt xong bao lâu shop gọi lại?", khoa:/(bao lau|khi nao|chung nao|may gio).*(goi lai|xac nhan|lien he)|chua (thay )?(ai )?goi|chua (thay )?lien he/,
@@ -26,7 +26,7 @@ var HOI_DAP_BE = [
   {nhom:"Đặt hàng & giá", hoi:"Đặt nhầm thì sửa hoặc hủy đơn được không?", khoa:/huy don|huy hang|sua don|doi don|dat nham|dat lon|them vao don/,
    dap:["Anh/chị gọi hoặc nhắn shop càng sớm càng tốt, kèm mã đơn. Đơn chưa giao thì shop sửa hoặc hủy giúp."], nut:["goi","zalo",["Xem đơn hàng","don:"]]},
   {nhom:"Đặt hàng & giá", hoi:"Xem lại đơn đã đặt ở đâu?", khoa:/xem (lai )?don|don (hang )?cua|kiem tra don|tra don|theo doi don|don hang (cu|da dat)/,
-   dap:["Trong app có mục Đơn hàng, lưu các đơn đã đặt trên máy của anh/chị. Bấm Đặt lại là có ngay giỏ hàng như đơn cũ."], nut:[["Xem đơn hàng","don:"]]},
+   dap:["Trong app có mục Đơn hàng, lưu các đơn đã đặt trên máy và tình trạng từng đơn. Đặt bằng máy khác thì nhập mã đơn và số điện thoại để tra. Bấm Đặt lại là có ngay giỏ hàng như đơn cũ."], nut:[["Xem đơn hàng","don:"]]},
 
   // ----- Giao hàng, thanh toán, bảo hành -----
   {nhom:"Giao hàng, thanh toán, bảo hành", hoi:"Phí giao hàng bao nhiêu?", khoa:/(phi|tien|cuoc) (giao|ship|van chuyen|cho)( hang)?( bao nhieu)?|ship (bao nhieu|het|mat)|(free|mien phi) ?(ship|giao|van chuyen)/,

@@ -32,6 +32,7 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
 @page{size:A4;margin:12mm}
 @media print{body{background:#fff}.cong-cu{display:none}.trang{box-shadow:none;margin:0;padding:0;max-width:none}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
+<link rel="stylesheet" href="hieu-ung.css">
 </head>
 <body>
 <div class="cong-cu"><a class="ve" href="./">← Catalogue</a>
@@ -41,6 +42,8 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
 <div class="trang" id="trang"></div>
 <script src="san-pham.js"></script>
 <script src="chia-se.js"></script>
+<script src="gia-moi.js"></script>
+<script src="hieu-ung.js"></script>
 <script src="app/cau-hinh.js"></script>
 <script defer src="hoi-dap.js"></script>
 <script defer src="chat-bot.js"></script>
@@ -49,6 +52,7 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
   function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function tien(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".")+" đ";}
   var d=new Date(), ngay=("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear(), CH=window.CUA_HANG||{};
+  function ve(){
   var h='<div class="dau"><img src="app/1796831412069_image.png" alt="Logo"><div><h1>BẢNG GIÁ TÍN THUẬN PHÁT</h1>'+
     '<div class="phu"><b>'+esc(CH.tenDayDu||"")+'</b> · Chuyên Kinh Doanh TBVS</div><div class="phu">'+esc(CH.diaChi||"")+(CH.mst?' · MST: '+esc(CH.mst):'')+'</div>'+
     '<div class="phu">Hotline / Zalo: <b>'+esc(HOTLINE)+'</b> · tinthuanphat.github.io</div></div>'+
@@ -56,13 +60,15 @@ td.mt{color:var(--phu);font-size:12px}td.g{text-align:right;white-space:nowrap;f
   NHOM.forEach(function(n){
     var ds=SAN_PHAM.filter(function(p){return p.nhom===n.ma;}); if(!ds.length) return;
     h+='<h2>'+esc(n.ten)+' ('+ds.length+' mẫu)</h2><table>'+ds.map(function(p){var a=p.anh[0][0];
-      return '<tr><td class="a"><img src="img/nho/'+a+'.webp" onerror="if(/webp/.test(this.src))this.src=\'img/'+a+'.jpg\'" alt="'+esc(p.ma+(p.ten?" – "+p.ten:""))+'"></td>'+
+      return '<tr><td class="a"><img src="img/nho/'+a+'.webp" onerror="this.src=/webp/.test(this.src)?\'img/'+a+'.jpg\':\'https://lh3.googleusercontent.com/d/'+a+'=w200\';if(/google/.test(this.src))this.onerror=null" alt="'+esc(p.ma+(p.ten?" – "+p.ten:""))+'"></td>'+
         '<td class="ma"><a href="sp/'+encodeURIComponent(p.ma)+'.html">'+esc(p.ma)+'</a>'+(p.ten?'<small>'+esc(p.ten)+'</small>':'')+'</td>'+
         '<td class="mt">'+esc(p.mota||"")+(p.kt?'<br>KT: '+esc(p.kt):'')+'</td>'+
         '<td class="g">'+(p.gia?tien(p.gia)+(p.vienM2?'<small>/viên · ~'+p.vienM2+' viên/m²</small>':''):'Liên hệ')+(p.giaPhu?'<small>'+esc(p.giaPhu)+'</small>':'')+'</td></tr>';}).join("")+'</table>';
   });
   h+='<div class="cuoi">Giá bán lẻ tham khảo, chưa gồm vận chuyển và lắp đặt. Giá có thể thay đổi, vui lòng gọi xác nhận trước khi đặt. Công trình, đại lý liên hệ để có giá tốt.</div>';
   document.getElementById("trang").innerHTML=h;
+  }
+  ve(); layGiaMoi(ve);
   document.getElementById("gui-zl").onclick=function(){
     guiZalo({tieuDe:"Bảng giá Tín Thuận Phát", chu:"Bảng giá Tín Thuận Phát – Chuyên Kinh Doanh TBVS (hình + giá bán lẻ toàn bộ mẫu)", link:"https://tinthuanphat.github.io/bang-gia.html",
       tep:function(){ return fetch("bang-gia-ttp.pdf").then(function(r){return r.blob();}).then(function(b){return new File([b],"Bang-gia-Tin-Thuan-Phat.pdf",{type:"application/pdf"});}); }});

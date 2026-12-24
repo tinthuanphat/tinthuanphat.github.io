@@ -1,13 +1,15 @@
 /**
  * Máy chủ cho app đặt hàng Thiên Thanh – Google Apps Script gắn với 1 file Google Sheets.
- * Cài: xem HUONG_DAN.md. Lần đầu chạy hàm khoiTao() để tạo các trang tính.
+ * Cài: xem HUONG_DAN.md. Lần đầu chạy hàm khoiTao() để tạo các trang tính. Sau mỗi lần dán bản mới, chạy hàm nangCap() 1 lần.
  *
  * Trang tính:
  *  SanPham  : Mã | Tên | Nhóm | Giá lẻ | Giá đại lý | Tồn kho | Kèm theo | Mô tả | Kích thước | Ảnh Drive | Ẩn
  *             (ô trống = app giữ thông tin có sẵn trong catalogue)
  *  Nhom     : Mã nhóm | Tên nhóm
- *  TaiKhoan : Tên đăng nhập | Mật khẩu | Tên hiển thị | Hoạt động
- *  DonHang  : app tự ghi; chị sửa cột "Trạng thái" thì đại lý thấy trong mục Đơn hàng
+ *  TaiKhoan : Tên đăng nhập | Mật khẩu | Tên hiển thị | Hoạt động  (đổi mật khẩu: gõ mật khẩu mới vào ô, máy tự mã hóa)
+ *  DonHang  : app tự ghi; sửa cột "Trạng thái" thì khách thấy trong app. Chọn "Đã giao" thì tự trừ Tồn kho
+ *  NhapKho  : Ngày | Mã | Số lượng | Ghi chú | Đã cộng  (số dương = nhập, số âm = xuất / điều chỉnh, tự cộng vào Tồn kho)
+ *  TongHop  : tự tính số đơn, doanh số theo tháng, mẫu đặt nhiều
  *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON, TK_GIA_SI, SO_BG_SI_BAT_DAU)
  *  GiaSi    : Mã | Tên | Mô tả | Thương hiệu | Chủng loại | ĐVT | Giá sỉ chưa thuế | Ẩn  (chỉ tài khoản trong TK_GIA_SI xem được)
  *  BaoGiaSi : app tự ghi mỗi báo giá sỉ đã in / gửi
@@ -17,18 +19,22 @@
  */
 
 var NGAY_PHIEN = 30;
+var NHO_GIAY = 300;          // nhớ tạm dữ liệu 5 phút cho app mở nhanh; sửa trong Sheets thì xóa ngay
+var SAI_TOI_DA = 5, KHOA_GIAY = 900;   // nhập sai mật khẩu 5 lần thì khóa 15 phút
+var MK_MAU = 'doi-mat-khau-nay';
 
 function doGet() { return traVe({ ok: true, ten: 'Thiên Thanh API' }); }
 
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents || '{}');
-    if (d.a === 'sp') return traVe(layDanhSach(d.token));
+    if (d.a === 'sp') return traVe(d.token ? layDanhSach(d.token) : nho('spCong', function () { return layDanhSach(null); }));
     if (d.a === 'dangNhap') return traVe(dangNhap(d.u, d.p));
     if (d.a === 'don') return traVe(ghiDon(d));
     if (d.a === 'donToi') return traVe(donCuaToi(d.token));
     if (d.a === 'yeuCau') return traVe(ghiYeuCau(d));
-    if (d.a === 'tin') return traVe(layTin());
+    if (d.a === 'traDon') return traVe(traDon(d));
+    if (d.a === 'tin') return traVe(nho('tin', layTin));
     if (d.a === 'giaSi') return traVe(layGiaSi(d.token));
     if (d.a === 'luuBGSi') return traVe(luuBaoGiaSi(d));
     return traVe({ loi: 'Yêu cầu không hợp lệ' });
@@ -40,6 +46,29 @@ function doPost(e) {
 function traVe(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/* ---------- Nhớ tạm, đếm lượt gửi, làm sạch chữ khách nhập ---------- */
+function nho(khoa, lay) {
+  var c = CacheService.getScriptCache(), v = c.get('n_' + khoa);
+  if (v) return JSON.parse(v);
+  var kq = lay();
+  try { c.put('n_' + khoa, JSON.stringify(kq), NHO_GIAY); } catch (e) { console.log('Không nhớ tạm được ' + khoa + ': ' + e); }
+  return kq;
+}
+function xoaNho() { CacheService.getScriptCache().removeAll(['n_spCong', 'n_tin', 'n_SanPham', 'n_Nhom', 'n_CaiDat']); }
+function docNho(ten) { return nho(ten, function () { return docBang(ten); }); }
+/* true nếu đã vượt số lượt cho phép trong khoảng thời gian (giây) */
+function quaNhieu(khoa, toiDa, giay) {
+  var c = CacheService.getScriptCache(), n = Number(c.get('d_' + khoa) || 0) + 1;
+  c.put('d_' + khoa, String(n), giay);
+  return n > toiDa;
+}
+/* Chữ khách nhập: cắt ngắn, và không cho chạy như công thức trong Sheets */
+function chu(v, dai) {
+  var s = String(v === null || v === undefined ? '' : v).trim().slice(0, dai);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+function soCuoi(v) { return String(v || '').replace(/\D/g, '').slice(-9); }   // so số điện thoại, bỏ qua 0 / +84
 
 /* ---------- Đọc trang tính ---------- */
 function bang(ten) {
@@ -56,13 +85,16 @@ function docBang(ten) {
 }
 function caiDat() {
   var o = {};
-  docBang('CaiDat').forEach(function (r) { o[String(r['Khóa']).trim()] = String(r['Giá trị']).trim(); });
+  docNho('CaiDat').forEach(function (r) { o[String(r['Khóa']).trim()] = String(r['Giá trị']).trim(); });
   return o;
 }
 function so(v) {
   if (v === '' || v === null || v === undefined) return null;
   var n = Number(String(v).replace(/[^\d.-]/g, ''));
   return isNaN(n) ? null : n;
+}
+function cot(sh, ten) {   // số thứ tự cột theo tên ở dòng đầu, 0 nếu không có
+  return sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(function (h) { return String(h).trim(); }).indexOf(ten) + 1;
 }
 function co(v) { return v === true || /^(x|có|co|true|1)$/i.test(String(v).trim()); }
 
@@ -88,13 +120,37 @@ function kiemToken(t) {
   if (!tk || !co(tk['Hoạt động'])) return null;
   return { u: p[0], ten: String(tk['Tên hiển thị'] || tk['Tên đăng nhập']) };
 }
+/* Mật khẩu lưu dạng mh1$muối$mã, trộn với khóa bí mật của script nên nhìn vào Sheets không đoán ra */
+function bamMK(pw, muoi) {
+  return 'mh1$' + muoi + '$' + Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(muoi + '|' + pw, biMat(), Utilities.Charset.UTF_8));
+}
+function daBam(v) { return /^mh1\$/.test(String(v)); }
+function dungMK(luu, pw) {
+  luu = String(luu);
+  return daBam(luu) ? bamMK(String(pw), luu.split('$')[1]) === luu : luu !== '' && luu === String(pw);
+}
+function maHoaMatKhau() {   // mã hóa mọi mật khẩu còn ở dạng chữ thường
+  var sh = bang('TaiKhoan'), v = sh.getDataRange().getValues(), cMK = cot(sh, 'Mật khẩu'), n = 0;
+  for (var i = 1; i < v.length; i++) {
+    var mk = String(v[i][cMK - 1]);
+    if (String(v[i][0]).trim() === '' || mk === '' || mk === MK_MAU || daBam(mk)) continue;
+    sh.getRange(i + 1, cMK).setValue(bamMK(mk, Utilities.getUuid().slice(0, 8))); n++;
+  }
+  return n;
+}
 function dangNhap(u, pw) {
-  u = String(u || '').trim().toLowerCase();
+  u = String(u || '').trim().toLowerCase().slice(0, 60);
+  var c = CacheService.getScriptCache(), kSai = 'sai_' + u, sai = Number(c.get(kSai) || 0);
+  if (sai >= SAI_TOI_DA) return { loi: 'Nhập sai quá ' + SAI_TOI_DA + ' lần. Chờ 15 phút rồi thử lại, hoặc gọi cửa hàng.' };
   var tk = docBang('TaiKhoan').filter(function (r) { return String(r['Tên đăng nhập']).trim().toLowerCase() === u; })[0];
-  if (!tk || String(tk['Mật khẩu']) !== String(pw) || !co(tk['Hoạt động'])) {
+  if (!tk || !dungMK(tk['Mật khẩu'], pw) || !co(tk['Hoạt động'])) {
+    c.put(kSai, String(sai + 1), KHOA_GIAY);
     Utilities.sleep(800);
     return { loi: 'Sai tên đăng nhập hoặc mật khẩu.' };
   }
+  if (String(tk['Mật khẩu']) === MK_MAU) return { loi: 'Tài khoản còn dùng mật khẩu mẫu. Mở trang TaiKhoan trong Sheets, gõ mật khẩu mới rồi đăng nhập lại.' };
+  c.remove(kSai);
+  if (!daBam(tk['Mật khẩu'])) maHoaMatKhau();
   return { ten: String(tk['Tên hiển thị'] || tk['Tên đăng nhập']), token: taoToken(u), giaSi: duocXemGiaSi(u) };
 }
 
@@ -104,7 +160,7 @@ function layDanhSach(token) {
   var xemGiaDl = !!dl && duocXemGiaSi(dl.u);
   var cd = caiDat();
   var nguong = so(cd.NGUONG_SAP_HET) || 3;
-  var sp = docBang('SanPham').map(function (r) {
+  var sp = docNho('SanPham').map(function (r) {
     var o = { ma: String(r['Mã']).trim() };
     if (r['Tên'] !== '') o.ten = String(r['Tên']);
     if (r['Nhóm'] !== '') o.nhom = String(r['Nhóm']).trim();
@@ -122,7 +178,7 @@ function layDanhSach(token) {
     }
     return o;
   });
-  var nhom = docBang('Nhom').map(function (r) { return { ma: String(r['Mã nhóm']).trim(), ten: String(r['Tên nhóm']) }; });
+  var nhom = docNho('Nhom').map(function (r) { return { ma: String(r['Mã nhóm']).trim(), ten: String(r['Tên nhóm']) }; });
   return {
     sp: sp, nhom: nhom,
     lienHe: { zaloKhach: cd.ZALO_KHACH || '', zaloDaiLy: cd.ZALO_DAILY || '', hotline: cd.HOTLINE || '' },
@@ -154,11 +210,12 @@ function layTin() {
 }
 /* ---------- Khách để lại số nhận báo giá (trang YeuCau, tự tạo nếu chưa có) ---------- */
 function ghiYeuCau(d) {
-  var ten = String(d.ten || '').trim().slice(0, 80);
+  var ten = chu(d.ten, 80);
   var sdt = String(d.sdt || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20);
-  var nd = String(d.nd || '').trim().slice(0, 500);
-  var nguon = String(d.nguon || '').slice(0, 30);
+  var nd = chu(d.nd, 500);
+  var nguon = chu(d.nguon, 30);
   if (sdt.replace(/\D/g, '').length < 9) return { loi: 'Số điện thoại chưa đúng.' };
+  if (quaNhieu('yc_' + soCuoi(sdt), 5, 600) || quaNhieu('yc', 60, 600)) return { loi: 'Đã nhận quá nhiều yêu cầu. Gọi hotline giúp cửa hàng.' };
   var khoa = LockService.getScriptLock(); khoa.waitLock(10000);
   try {
     var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('YeuCau');
@@ -180,51 +237,82 @@ function ghiYeuCau(d) {
 
 /* ---------- Đơn hàng ---------- */
 function ghiDon(d) {
+  var kh = d.kh || {};
+  kh = { ten: chu(kh.ten, 120), sdt: String(kh.sdt || '').replace(/[^\d+ ]/g, '').trim().slice(0, 20), dc: chu(kh.dc, 300), ghi: chu(kh.ghi, 500) };
+  if (!kh.ten || kh.sdt.replace(/\D/g, '').length < 9) return { loi: 'Thiếu tên hoặc số điện thoại.' };
+  if (!d.dong || !d.dong.length) return { loi: 'Giỏ hàng trống.' };
+  var c = CacheService.getScriptCache();
+  var maGui = String(d.idd || '').replace(/[^\w-]/g, '').slice(0, 60);   // mỗi lần đặt có 1 mã gửi riêng, gửi lại không tạo đơn mới
+  var cu = maGui && c.get('g_' + maGui);
+  if (cu) return JSON.parse(cu);
+  if (quaNhieu('don_' + soCuoi(kh.sdt), 5, 600) || quaNhieu('don', 60, 600)) return { loi: 'Đã nhận quá nhiều đơn trong ít phút. Gọi hotline giúp cửa hàng.' };
   var dl = kiemToken(d.token);
   var xemGiaDl = !!dl && duocXemGiaSi(dl.u);   // tài khoản khác ttp: đơn tính giá lẻ
-  var kh = d.kh || {};
-  if (!kh.ten || String(kh.sdt || '').replace(/\D/g, '').length < 9) return { loi: 'Thiếu tên hoặc số điện thoại.' };
-  if (!d.dong || !d.dong.length) return { loi: 'Giỏ hàng trống.' };
   var bangGia = {};
-  docBang('SanPham').forEach(function (r) { bangGia[String(r['Mã']).trim()] = r; });
-  var tong = 0;
+  docNho('SanPham').forEach(function (r) { bangGia[String(r['Mã']).trim()] = r; });
+  var tong = 0, thieu = [];
   var dong = d.dong.slice(0, 100).map(function (x) {
-    var r = bangGia[x.ma] || {};
+    var ma = String(x.ma || '').replace(/[^\w.-]/g, '').slice(0, 30), r = bangGia[ma] || {};
     var sl = Math.max(1, Math.min(9999, parseInt(x.sl, 10) || 1));
-    var gia = (xemGiaDl && so(r['Giá đại lý'])) || so(r['Giá lẻ']) || null;
+    var gia = (xemGiaDl && so(r['Giá đại lý'])) || so(r['Giá lẻ']) || null, giaWeb = false;
+    if (!gia && Number(x.gia) > 0 && Number(x.gia) < 1e9) {   // Sheets chưa có giá mẫu này: ghi giá khách thấy trên app và đánh dấu để kiểm tra
+      gia = Math.round(Number(x.gia)); giaWeb = true; thieu.push(ma);
+    }
     if (gia) tong += gia * sl;
-    return { ma: String(x.ma).slice(0, 30), ten: String(r['Tên'] || ''), sl: sl, gia: gia };
+    return { ma: ma, ten: String(r['Tên'] || chu(x.ten, 80)), sl: sl, gia: gia, giaWeb: giaWeb };
   });
-  var khoa = LockService.getScriptLock(); khoa.waitLock(10000);
+  var nhac = thieu.length ? 'Kiểm tra giá (Sheets chưa có): ' + thieu.join(', ') : '';
+  var khoa = LockService.getScriptLock(), maDon, kq; khoa.waitLock(10000);
   try {
+    cu = maGui && c.get('g_' + maGui);   // lần gửi trước vừa ghi xong trong lúc chờ
+    if (cu) return JSON.parse(cu);
     var sh = bang('DonHang');
     var ngay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyMMdd');
     var thu = sh.getLastRow(); // số thứ tự tăng dần
-    var maDon = 'TT' + ngay + '-' + ('000' + thu).slice(-4);
+    maDon = 'TT' + ngay + '-' + ('000' + thu).slice(-4);
     sh.appendRow([
       new Date(), maDon, dl ? 'Đại lý' : 'Khách lẻ', dl ? dl.u : '',
-      kh.ten, "'" + kh.sdt, kh.dc || '',
-      dong.map(function (r) { return r.ma + ' x ' + r.sl + (r.gia ? ' @' + r.gia : ''); }).join('\n'),
-      tong, kh.ghi || '', 'Mới'
+      kh.ten, "'" + kh.sdt, kh.dc,
+      dong.map(function (r) { return r.ma + ' x ' + r.sl + (r.gia ? ' @' + r.gia : '') + (r.giaWeb ? ' (giá web)' : ''); }).join('\n'),
+      tong, [kh.ghi, nhac].filter(String).join(' | '), 'Mới'
     ]);
+    kq = { maDon: maDon, tong: tong, dong: dong, daBao: false };
+    if (maGui) c.put('g_' + maGui, JSON.stringify(kq), 21600);
   } finally { khoa.releaseLock(); }
-  baoDonMoi(maDon, dl, kh, dong, tong);
-  return { maDon: maDon, tong: tong, dong: dong };
+  kq.daBao = baoDonMoi(maDon, dl, kh, dong, tong, nhac);
+  if (maGui) c.put('g_' + maGui, JSON.stringify(kq), 21600);
+  return kq;
+}
+/* Khách tra tình trạng đơn: phải đúng cả mã đơn và số điện thoại. Không trả về tên, địa chỉ. */
+function traDon(d) {
+  if (quaNhieu('tra', 120, 60)) return { loi: 'Đang có nhiều người tra đơn. Thử lại sau 1 phút.' };
+  var hoi = {};
+  (d.ds || []).slice(0, 10).forEach(function (x) { var s = soCuoi(x.sdt); if (s.length === 9) hoi[String(x.ma || '').trim().toUpperCase()] = s; });
+  if (!Object.keys(hoi).length) return { loi: 'Nhập mã đơn và số điện thoại.' };
+  var don = docBang('DonHang').filter(function (r) { var s = hoi[String(r['Mã đơn']).trim().toUpperCase()]; return s && s === soCuoi(r['SĐT']); });
+  return { don: don.map(function (r) { return { ma: r['Mã đơn'], luc: new Date(r['Thời gian']).getTime(), loai: r['Loại'], tt: r['Trạng thái'], tong: r['Tạm tính'], dong: tachDong(r['Chi tiết']) }; }) };
+}
+function tachDong(ct) {
+  return String(ct).split('\n').filter(String).map(function (s) {
+    var m = s.match(/^(.+?) x (\d+)(?: @(\d+))?/);
+    return m ? { ma: m[1], sl: Number(m[2]), gia: m[3] ? Number(m[3]) : null } : { ma: s, sl: 1 };
+  });
 }
 /* Gửi email báo đơn mới tới địa chỉ ở CaiDat > EMAIL_BAO_DON (nhiều email cách nhau dấu phẩy).
-   Ô trống thì không gửi. Lỗi gửi mail không làm hỏng đơn. */
-function baoDonMoi(maDon, dl, kh, dong, tong) {
+   Ô trống thì không gửi. Lỗi gửi mail không làm hỏng đơn. Trả về true khi đã gửi email. */
+function baoDonMoi(maDon, dl, kh, dong, tong, nhac) {
   try {
     var den = String(caiDat().EMAIL_BAO_DON || '').trim();
-    if (!den) return;
+    if (!den) return false;
     var tien = function (n) { return Number(n).toLocaleString('vi-VN') + ' đ'; };
     var nd = 'Mã đơn: ' + maDon + '\nLoại: ' + (dl ? 'Đại lý (' + dl.ten + ')' : 'Khách lẻ') +
       '\nNgười nhận: ' + kh.ten + '\nSĐT: ' + kh.sdt + (kh.dc ? '\nĐịa chỉ: ' + kh.dc : '') + '\n----\n' +
       dong.map(function (r, i) { return (i + 1) + '. ' + r.ma + ' ' + r.ten + ' x ' + r.sl + (r.gia ? ' = ' + tien(r.gia * r.sl) : ' (liên hệ giá)'); }).join('\n') +
-      '\n----\nTạm tính: ' + tien(tong) + (kh.ghi ? '\nGhi chú: ' + kh.ghi : '') +
+      '\n----\nTạm tính: ' + tien(tong) + (kh.ghi ? '\nGhi chú: ' + kh.ghi : '') + (nhac ? '\n' + nhac : '') +
       '\n\nMở Google Sheets, trang DonHang để đổi Trạng thái:\n' + SpreadsheetApp.getActive().getUrl();
     MailApp.sendEmail(den, 'Đơn mới ' + maDon + ' – ' + kh.ten + (tong ? ' – ' + tien(tong) : ''), nd);
-  } catch (e) { console.log('Không gửi được email báo đơn: ' + e); }
+    return true;
+  } catch (e) { console.log('Không gửi được email báo đơn: ' + e); return false; }
 }
 
 function donCuaToi(token) {
@@ -236,10 +324,7 @@ function donCuaToi(token) {
       return {
         ma: r['Mã đơn'], luc: new Date(r['Thời gian']).getTime(), loai: r['Loại'], tt: r['Trạng thái'], tong: r['Tạm tính'],
         kh: { ten: r['Người nhận'], sdt: String(r['SĐT']), dc: r['Địa chỉ'], ghi: r['Ghi chú'] },
-        dong: String(r['Chi tiết']).split('\n').filter(String).map(function (s) {
-          var m = s.match(/^(.+?) x (\d+)(?: @(\d+))?$/);
-          return m ? { ma: m[1], sl: Number(m[2]), gia: m[3] ? Number(m[3]) : null } : { ma: s, sl: 1 };
-        })
+        dong: tachDong(r['Chi tiết'])
       };
     })
   };
@@ -274,11 +359,129 @@ function luuBaoGiaSi(d) {
     if (!sh) { sh = ss.insertSheet('BaoGiaSi'); sh.appendRow(['Thời gian', 'Số', 'Người gửi', 'Kính gửi', 'Công ty', 'SĐT', 'Công trình', 'Chi tiết', 'Trước thuế', 'Tổng có VAT']); sh.setFrozenRows(1); }
     var b = d.bg || {}, kh = b.kh || {};
     var so_ = d.so || (soBGSi(sh) + '/BG/TM-ĐT/' + new Date().getFullYear());
-    sh.appendRow([new Date(), so_, String(b.nguoiGui || tk.ten).slice(0, 80), String(kh.ten || '').slice(0, 120), String(kh.cty || '').slice(0, 200),
-      String(kh.sdt || '').slice(0, 30), String(kh.ct || '').slice(0, 200),
+    sh.appendRow([new Date(), so_, chu(b.nguoiGui || tk.ten, 80), chu(kh.ten, 120), chu(kh.cty, 200),
+      chu(kh.sdt, 30), chu(kh.ct, 200),
       (b.dong || []).slice(0, 100).map(function (r) { return r.ten + ' x ' + r.sl + ' @' + r.gia; }).join('\n'), Number(b.truocThue) || 0, Number(b.tong) || 0]);
     return { so: so_ };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- Tồn kho, tổng hợp: tự chạy khi sửa trong Sheets ---------- */
+function onEdit(e) {
+  var r = e && e.range; if (!r) return;
+  var sh = r.getSheet(), ten = sh.getName(), dau = r.getRow(), so_ = r.getNumRows();
+  xoaNho();
+  if (ten === 'TaiKhoan') {   // vừa đổi mật khẩu thì mở khóa tài khoản đó
+    var c = CacheService.getScriptCache();
+    sh.getRange(dau, 1, so_, 1).getValues().forEach(function (v) { if (v[0]) c.remove('sai_' + String(v[0]).trim().toLowerCase()); });
+  }
+  if (ten !== 'DonHang' && ten !== 'NhapKho') return;
+  var khoa = LockService.getScriptLock(); khoa.waitLock(10000);
+  try {
+    if (ten === 'DonHang') { truKhoTheoDon(sh, dau, so_); tinhTongHop(); }
+    else congNhapKho(sh, dau, so_);
+  } finally { khoa.releaseLock(); }
+}
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('TTP')
+    .addItem('Cập nhật bảng tổng hợp', 'tinhTongHop')
+    .addItem('Thêm mẫu còn thiếu, kiểm tra cài đặt', 'nangCap').addToUi();
+  try { tinhTongHop(); } catch (e) { console.log('Chưa tính được tổng hợp: ' + e); }
+}
+/* doi = {mã: số cộng thêm (âm là trừ)}. taoMoi: ô tồn đang trống thì coi là 0. Trả về {mã: số đã đổi thật}. */
+function doiTon(doi, taoMoi) {
+  var sh = bang('SanPham'), v = sh.getDataRange().getValues(), cTon = cot(sh, 'Tồn kho'), lam = {};
+  for (var i = 1; i < v.length; i++) {
+    var ma = String(v[i][0]).trim(), ton = so(v[i][cTon - 1]);
+    if (!doi[ma] || lam[ma] || (ton === null && !taoMoi)) continue;
+    sh.getRange(i + 1, cTon).setValue((ton || 0) + doi[ma]); lam[ma] = doi[ma];
+  }
+  xoaNho();
+  return lam;
+}
+/* Trạng thái "Đã giao": trừ tồn. Đổi sang trạng thái khác: trả lại đúng số đã trừ. Cột "Đã trừ kho" ghi lại để không trừ 2 lần. */
+function truKhoTheoDon(sh, dau, soDong) {
+  var cTT = cot(sh, 'Trạng thái'), cCT = cot(sh, 'Chi tiết'), cTru = cot(sh, 'Đã trừ kho');
+  if (!cTT || !cCT) return;
+  if (!cTru) { cTru = sh.getLastColumn() + 1; sh.getRange(1, cTru).setValue('Đã trừ kho'); }
+  for (var i = Math.max(2, dau); i < dau + soDong && i <= sh.getLastRow(); i++) {
+    var giao = /đã giao|hoàn/i.test(String(sh.getRange(i, cTT).getValue())), oTru = sh.getRange(i, cTru), da = String(oTru.getValue()), doi = {}, lam;
+    if (giao && !da) {
+      tachDong(sh.getRange(i, cCT).getValue()).forEach(function (d) { doi[d.ma] = (doi[d.ma] || 0) - d.sl; });
+      lam = doiTon(doi, false);
+      oTru.setValue(Object.keys(lam).map(function (m) { return m + ': ' + (-lam[m]); }).join(', ') || 'Không có số tồn');
+    } else if (!giao && da) {
+      da.split(', ').forEach(function (x) { var m = x.match(/^(.+): (\d+)$/); if (m) doi[m[1]] = Number(m[2]); });
+      doiTon(doi, false); oTru.setValue('');
+    }
+  }
+}
+function congNhapKho(sh, dau, soDong) {
+  for (var i = Math.max(2, dau); i < dau + soDong && i <= sh.getLastRow(); i++) {
+    var v = sh.getRange(i, 1, 1, 5).getValues()[0], ma = String(v[1]).trim(), sl = so(v[2]);
+    if (!ma || !sl || String(v[4]) !== '') continue;
+    var doi = {}; doi[ma] = sl;
+    sh.getRange(i, 5).setValue(doiTon(doi, true)[ma] ? 'x' : 'Không thấy mã này trong SanPham');
+    if (v[0] === '') sh.getRange(i, 1).setValue(new Date());
+  }
+}
+function tinhTongHop() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('TongHop') || ss.insertSheet('TongHop');
+  var thang = {}, mau = {}, tt = {};
+  docBang('DonHang').forEach(function (r) {
+    var t = String(r['Trạng thái'] || 'Mới').trim(), huy = /h[ủu][ỷy]/i.test(t);
+    tt[t] = (tt[t] || 0) + 1;
+    if (!(r['Thời gian'] instanceof Date)) return;
+    var k = Utilities.formatDate(r['Thời gian'], 'Asia/Ho_Chi_Minh', 'yyyy-MM');
+    var o = thang[k] = thang[k] || { don: 0, huy: 0, tien: 0, giao: 0 };
+    if (huy) { o.huy++; return; }
+    o.don++; o.tien += so(r['Tạm tính']) || 0;
+    if (/đã giao|hoàn/i.test(t)) o.giao += so(r['Tạm tính']) || 0;
+    tachDong(r['Chi tiết']).forEach(function (d) { var m = mau[d.ma] = mau[d.ma] || { sl: 0, tien: 0 }; m.sl += d.sl; m.tien += (d.gia || 0) * d.sl; });
+  });
+  var dong = [['Trang này tự tính từ trang DonHang, không cần sửa tay.', '', '', '', ''],
+    ['Tháng', 'Số đơn', 'Đơn hủy', 'Tạm tính (trừ đơn hủy)', 'Đã giao']];
+  Object.keys(thang).sort().reverse().slice(0, 12).forEach(function (k) { var o = thang[k]; dong.push(['Tháng ' + k.slice(5) + '/' + k.slice(0, 4), o.don, o.huy, o.tien, o.giao]); });
+  dong.push(['', '', '', '', ''], ['Trạng thái', 'Số đơn', '', '', '']);
+  Object.keys(tt).forEach(function (k) { dong.push([k, tt[k], '', '', '']); });
+  dong.push(['', '', '', '', ''], ['Mẫu đặt nhiều', 'Số lượng', '', 'Thành tiền', '']);
+  Object.keys(mau).sort(function (a, b) { return mau[b].tien - mau[a].tien; }).slice(0, 20).forEach(function (m) { dong.push([m, mau[m].sl, '', mau[m].tien, '']); });
+  sh.clearContents();
+  sh.getRange(1, 1, dong.length, 5).setValues(dong);
+  sh.getRange('D:E').setNumberFormat('#,##0');
+}
+
+/* ---------- Nâng cấp: chạy 1 lần sau khi dán bản Code.gs mới (chạy lại nhiều lần cũng không sao) ---------- */
+var MAU_THEM = (function () {
+  var ds = [], BM = '001 002 003 004 005 006 007 008 009 010 011 012 013 014 015 016 017 018 019 020 021 022 024 025 026 027 028 029 030 031 032 033 034 035 036 038 039'.split(' ');
+  BM.forEach(function (n) { ds.push(['BM' + n, "Bông gió", 'BONG', 29900, "Giá 1 viên"]); });
+  return ds.concat([["GKS-KC", "Gạch kính Kim Cương", "GKS", 55000, "Giá 1 viên"], ["GKS-BB", "Gạch kính Bọt biển", "GKS", 55000, "Giá 1 viên"], ["GKS-SD", "Gạch kính Sọc đũa", "GKS", 55000, "Giá 1 viên"], ["BK990", "Bồn cầu (thanh lý)", "SALE", 2199000, ""]]);
+})();
+function nangCap() {
+  var ss = SpreadsheetApp.getActive(), bao = [];
+  khoiTao();
+  var shSp = bang('SanPham'), coMa = {}, them;
+  docBang('SanPham').forEach(function (r) { coMa[String(r['Mã']).trim()] = 1; });
+  them = MAU_THEM.filter(function (p) { return !coMa[p[0]]; });
+  them.forEach(function (p) { shSp.appendRow([p[0], p[1], p[2], p[3], '', '', p[4]]); });
+  bao.push('Đã thêm ' + them.length + ' mẫu còn thiếu vào trang SanPham.');
+  var shN = bang('Nhom'), coN = {}; docBang('Nhom').forEach(function (r) { coN[String(r['Mã nhóm']).trim()] = 1; });
+  [['BONG', 'Gạch bông gió'], ['GKS', 'Gạch kính sáng'], ['SALE', 'Sale – Thanh lý']].forEach(function (n) { if (!coN[n[0]]) shN.appendRow(n); });
+  var shD = bang('DonHang'), cTT = cot(shD, 'Trạng thái');
+  if (!cot(shD, 'Đã trừ kho')) {   // đơn đã giao từ trước: đánh dấu để không bị trừ kho lại
+    var cTru = shD.getLastColumn() + 1; shD.getRange(1, cTru).setValue('Đã trừ kho');
+    for (var i = 2; i <= shD.getLastRow(); i++) if (/đã giao|hoàn/i.test(String(shD.getRange(i, cTT).getValue()))) shD.getRange(i, cTru).setValue('Giao trước khi nâng cấp');
+  }
+  shD.getRange(2, cTT, Math.max(1, shD.getMaxRows() - 1), 1).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInList(['Mới', 'Đã xác nhận', 'Đang giao', 'Đã giao', 'Hủy'], true).setAllowInvalid(true).build());
+  bao.push('Đã mã hóa ' + maHoaMatKhau() + ' mật khẩu.');
+  if (docBang('TaiKhoan').some(function (r) { return String(r['Mật khẩu']) === MK_MAU; })) bao.push('CẦN LÀM: có tài khoản còn dùng mật khẩu mẫu, đổi ở trang TaiKhoan.');
+  xoaNho();
+  if (!String(caiDat().EMAIL_BAO_DON || '').trim()) bao.push('CẦN LÀM: ô EMAIL_BAO_DON trong trang CaiDat đang trống nên chưa có email báo đơn mới.');
+  tinhTongHop();
+  ss.toast(bao.join('\n'), 'Nâng cấp xong', 30);
+  console.log(bao.join('\n'));
+  return bao;
 }
 
 /* ---------- Tạo trang tính lần đầu (chạy 1 lần trong trình soạn Apps Script) ---------- */
@@ -299,7 +502,8 @@ function khoiTao() {
   shSp.getRange('D:E').setNumberFormat('#,##0');
   tao('Nhom', ['Mã nhóm', 'Tên nhóm'], [['1K', 'Bồn cầu 1 khối'], ['2K', 'Bồn cầu 2 khối'], ['XOM', 'Bồn cầu xổm & két treo'], ['LVB', 'Lavabo'], ['TIEU', 'Bồn tiểu nam'], ['BONG', 'Gạch bông gió'], ['GKS', 'Gạch kính sáng'], ['SALE', 'Sale – Thanh lý']]);
   tao('TaiKhoan', ['Tên đăng nhập', 'Mật khẩu', 'Tên hiển thị', 'Hoạt động'], [['ttp', 'doi-mat-khau-nay', 'TTP', true]]);
-  tao('DonHang', ['Thời gian', 'Mã đơn', 'Loại', 'Tài khoản', 'Người nhận', 'SĐT', 'Địa chỉ', 'Chi tiết', 'Tạm tính', 'Ghi chú', 'Trạng thái']).getRange('I:I').setNumberFormat('#,##0');
+  tao('DonHang', ['Thời gian', 'Mã đơn', 'Loại', 'Tài khoản', 'Người nhận', 'SĐT', 'Địa chỉ', 'Chi tiết', 'Tạm tính', 'Ghi chú', 'Trạng thái', 'Đã trừ kho']).getRange('I:I').setNumberFormat('#,##0');
+  tao('NhapKho', ['Ngày', 'Mã', 'Số lượng', 'Ghi chú', 'Đã cộng']);
   tao('CaiDat', ['Khóa', 'Giá trị', 'Ghi chú'], [
     ['ZALO_KHACH', '', 'Số Zalo nhận đơn khách lẻ'],
     ['ZALO_DAILY', '', 'Số Zalo nhận đơn đại lý (trống = dùng ZALO_KHACH)'],

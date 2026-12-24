@@ -1,0 +1,113 @@
+/* Chữ, biểu tượng, hiệu ứng và cỡ nút dùng chung cho web và app. Nạp sau kiểu riêng của từng trang.
+   Khách bật "giảm chuyển động" trên máy thì mọi hiệu ứng tự tắt. */
+@font-face{font-family:"Be Vietnam Pro";font-weight:400 500;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400 500;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:400 500;font-display:swap;src:url(phong-chu/be-vietnam-pro-vietnamese-400-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600 700;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600 700;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:600 700;font-display:swap;src:url(phong-chu/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800 900;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800 900;font-display:swap;src:url(phong-chu/be-vietnam-pro-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Be Vietnam Pro";font-weight:800 900;font-display:swap;src:url(phong-chu/be-vietnam-pro-vietnamese-800-normal.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+
+:root{--em:cubic-bezier(.22,.8,.28,1)}
+body,button,input,select,textarea{font-family:"Be Vietnam Pro","Segoe UI",Roboto,Arial,sans-serif}
+h1,h2,h3,.gia,.ma,.ten-hang h1{letter-spacing:-.01em}
+.gia,#tien-gio,.don-ct{font-variant-numeric:tabular-nums}
+.dong-x{font-size:26px!important;line-height:1;font-weight:400}
+.bt{width:1.2em;height:1.2em;flex:none;vertical-align:-.24em;fill:none}
+:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+
+/* Nút: nổi nhẹ khi rê chuột, lún khi bấm, gợn sáng theo ngón tay */
+.nut,.them,.tab,.xem-them,.dong-x,.mui,.len-dau,.o-nhom button,.phoi-mo,.cai-the,.the-ss{transition:transform .22s var(--em),box-shadow .22s var(--em),background-color .2s,color .2s,border-color .2s}
+.nut,.them,.xem-them,.cai-the,.phoi-mo{position:relative;overflow:hidden}
+.nut:active,.them:active,.tab:active,.xem-them:active,.o-nhom button:active,.phoi-mo:active,.cai-the:active{transform:scale(.96)}
+.gon{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:gon .6s var(--em) forwards}
+@keyframes gon{to{transform:scale(1);opacity:0}}
+@media (hover:hover){
+  .nut:hover,.xem-them:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(6,48,95,.18)}
+  .tab:not(.chon):hover{border-color:var(--xanh);background:var(--xanh-nhat)}
+}
+.tab.chon{box-shadow:0 4px 12px rgba(11,79,156,.28)}
+
+/* Thẻ sản phẩm: vệt sáng lướt qua ảnh khi rê chuột, ảnh hiện dần khi tải xong */
+.the-anh::after,.on-anh::after,.cb-anh div::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);transform:translateX(-110%);pointer-events:none}
+@media (hover:hover){.the:hover .the-anh::after,.on:hover .on-anh::after,.cb-anh div:hover::after{transform:translateX(110%);transition:transform .8s var(--em)}}
+.the-anh,.on-anh,.anh-lon{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);background-size:220% 100%;animation:cho-anh 1.5s linear infinite}
+.xong-anh{animation:none;background-image:none}
+@keyframes cho-anh{from{background-position:180% 0}to{background-position:-40% 0}}
+.the-anh>img:first-child{transition:opacity .45s ease,transform .6s var(--em)}
+.the-anh:not(.xong-anh)>img:first-child{opacity:0}
+
+/* Hiện dần khi cuộn tới */
+.cho-hien{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .6s var(--em),transform .6s var(--em)}
+.cho-hien.da-hien{opacity:1;transform:none}
+.nhom-tieu-de::before,.muc::before{transform-origin:bottom;animation:moc .5s var(--em) both}
+@keyframes moc{from{transform:scaleY(0)}}
+
+/* Khung chi tiết mở mượt */
+.lop-phu.mo,.moi-bg.mo,.lop.mo{animation:nen-mo .25s ease both}
+@keyframes nen-mo{from{background-color:rgba(3,20,40,0)}}
+.lop-phu.mo .hop-vo{animation:hop-mo .38s var(--em) both}
+@keyframes hop-mo{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.anh-lon img{transition:opacity .25s}.anh-lon.doi img{opacity:0}
+.lop.mo .tam{animation:tam-mo .36s var(--em) both}
+@keyframes tam-mo{from{transform:translateY(60px);opacity:0}}
+.lop-phu.mo .hop-chu>*{animation:chu-len .45s var(--em) both}
+.hop-chu>:nth-child(2){animation-delay:.05s}.hop-chu>:nth-child(3){animation-delay:.1s}.hop-chu>:nth-child(n+4){animation-delay:.15s}
+@keyframes chu-len{from{opacity:0;transform:translateY(12px)}}
+
+/* Ô nhóm hàng trên trang chủ web */
+.on-luoi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.on{position:relative;display:block;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;background:var(--xanh-dam);transition:transform .3s var(--em),box-shadow .3s var(--em)}
+.on-anh{position:relative;aspect-ratio:4/3;overflow:hidden}
+.on-anh img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--em)}
+.on-chu{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(3,20,40,.86));z-index:1}
+.on-chu b{display:block;font-size:16.5px;line-height:1.25}.on-chu span{font-size:13px;opacity:.88}
+@media (hover:hover){.on:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(6,48,95,.22)}.on:hover img{transform:scale(1.07)}}
+.on:active{transform:scale(.97)}
+.on-tat{display:flex;margin:16px auto 0;width:max-content;align-items:center;gap:8px}
+@media (max-width:900px){.on-luoi{grid-template-columns:1fr 1fr;gap:10px}.on-chu{padding:26px 10px 10px}.on-chu b{font-size:14.5px}}
+
+/* Giỏ hàng: ảnh bay vào giỏ, số nảy lên */
+.bay{position:fixed;z-index:60;border-radius:14px;object-fit:cover;pointer-events:none;box-shadow:0 10px 26px rgba(6,48,95,.35)}
+.nay{animation:nay .5s var(--em)}
+@keyframes nay{35%{transform:scale(1.5)}}
+
+/* Đặt hàng xong */
+.xong-don{text-align:center;padding:26px 18px 20px}
+.xong-don h3{font-size:21px;margin:12px 0 4px;color:var(--xanh-dam)}
+.xong-don .ma-don{display:inline-block;margin:8px 0;padding:8px 16px;border-radius:12px;background:var(--xanh-nhat);color:var(--xanh);font-weight:800;font-size:18px}
+.vong{width:84px;height:84px;margin:0 auto;display:block}
+.vong circle{fill:#16a34a;transform-origin:center;animation:hop-mo .4s var(--em) both}
+.vong path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;animation:ve-net .5s .3s var(--em) both}
+@keyframes ve-net{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+
+/* Các bước của đơn */
+.buoc{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 6px;font-size:11.5px;font-weight:600;color:var(--phu);text-align:center}
+.buoc span{position:relative;padding-top:20px}
+.buoc span::before{content:"";position:absolute;top:3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#cfdbe8;z-index:1}
+.buoc span:not(:first-child)::after{content:"";position:absolute;top:8px;right:50%;width:100%;height:3px;background:#cfdbe8}
+.buoc .qua{color:var(--xanh-dam)}.buoc .qua::before,.buoc .qua:not(:first-child)::after{background:#16a34a}
+.buoc .qua:not(:first-child)::after{transform-origin:left;animation:keo .5s var(--em) both}
+@keyframes keo{from{transform:scaleX(0)}}
+
+/* Dễ bấm trên màn hình cảm ứng */
+@media (max-width:760px),(pointer:coarse){
+  .tab,.loc-phu .tab,.loc-phu select,.o-nho,.them,.nut,.xem-them,.the-ss{min-height:44px}
+  .tab{padding-left:16px;padding-right:16px}
+  .o,.tim,.bg-form input,.bg-form textarea{min-height:46px;font-size:16px}
+  .the-noi>.the-ss{position:static;width:100%;margin-top:6px}.hang-ngang .them{font-size:13px;padding:8px 4px;white-space:nowrap}
+  .sl button{width:44px;height:44px}.sl input{height:44px}
+  .dong-x{width:44px;height:44px}
+  .loc-them{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.loc-them>*{flex:none;white-space:nowrap}
+  .chk{min-height:44px;display:inline-flex;align-items:center;gap:6px}.chk input{width:20px;height:20px}
+  .bn-cham{gap:0}.bn-cham button{position:relative;width:26px;height:26px;background:none}
+  .bn-cham button::before{content:"";position:absolute;left:8px;top:8px;width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);transition:all .3s}
+  .bn-cham button.chon{width:40px;background:none}.bn-cham button.chon::before{width:24px;background:#fff}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .cho-hien{opacity:1;transform:none}.the-anh:not(.xong-anh)>img:first-child{opacity:1}
+}
+@media print{.cho-hien{opacity:1!important;transform:none!important}.the-anh>img{opacity:1!important}}
