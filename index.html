@@ -588,7 +588,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
     var trang="sp/"+encodeURIComponent(p.ma)+".html";
     document.getElementById("ct-trang").href=trang;document.getElementById("ct-trang").classList.toggle("an",!!p.chiSheets);
     document.getElementById("ct-app").href="app/#xem="+encodeURIComponent(p.ma);
-    var k360=p.nhom==="LVB"?"lvb":p.nhom==="TIEU"?"ut":"bc", n360=document.getElementById("ct-360"); n360.classList.toggle("an",(window.MAU_3D||[]).indexOf(p.ma)<0);
+    var k360=p.nhom==="LVB"?"lvb":p.nhom==="TIEU"?"ut":p.nhom==="BONG"||p.nhom==="GKS"?"gach":"bc", n360=document.getElementById("ct-360"); n360.classList.toggle("an",(window.MAU_3D||[]).indexOf(p.ma)<0);
     n360.href="app/phoi-canh.html?"+k360+"="+encodeURIComponent(p.ma);
     document.getElementById("ct-ss").onclick=function(){themSoSanh(p.ma);};
     document.getElementById("ct-chia").onclick=function(){

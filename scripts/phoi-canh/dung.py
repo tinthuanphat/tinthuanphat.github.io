@@ -129,7 +129,7 @@ def lobt(x0,x1,y0=.0,y1=CAO,z=0): # lỗ ti bê tông
         for j in range(0,3):
             for u,v in((.12,.12),(1.08,.12),(.12,1.18),(1.08,1.18)):
                 x,y=i*1.2+u,j*1.3+v
-                if x0+.02<x<x1-.02 and y<y1-.03: tru(.011,.011,.002,x,y,z+.0005,tron(0x2d2b29,.9),truc='z',n=24)
+                if x0+.02<x<x1-.02 and y<y1-.03 and not(abs(x)<.6 and y<.7): tru(.011,.011,.002,x,y,z+.0005,tron(0x2d2b29,.9),truc='z',n=24)
 def vuon(side,z0,z1,w0=-.15,sau=False): # vườn thật ngoài cửa: sỏi, cây, tường rào
     n0='trai' if side=='sau' else side
     def T(z,y,w): return hong(side,z,y,w) if side!='sau' else (z,y,w)

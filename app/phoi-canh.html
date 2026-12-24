@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phối cảnh 360° – Tín Thuận Phát</title>
-<meta name="description" content="Xem bồn cầu, lavabo, bồn tiểu Thiên Thanh đặt trong 8 phong cách phòng tắm, xoay 360 độ, xem giá và đặt hàng.">
+<meta name="description" content="Xem bồn cầu, lavabo, bồn tiểu đặt trong 8 phong cách phòng tắm, xoay 360 độ, xem giá và đặt hàng.">
 <meta name="theme-color" content="#0b4f9c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
@@ -40,6 +40,15 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
 .nhan span{padding:0 13px 0 8px;white-space:nowrap}
 .nhan a.trai{left:auto;right:calc(100% - 17px);flex-direction:row-reverse}.nhan a.trai span{padding:0 8px 0 13px}
 .nhan a:hover,.nhan a:focus-visible{background:#1b1b1d}.nhan a:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+.can{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s;background:#d9d2c6;cursor:pointer}
+.can:not(.hien),.can:not(.hien) a{pointer-events:none}
+.can.hien{opacity:1;visibility:visible;transition:opacity .45s ease}
+.can img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.can.hien img{transform:none;transition:none}.can.chay img{animation:lai-gan 6s cubic-bezier(.2,.6,.3,1) both}
+@keyframes lai-gan{from{transform:scale(1)}to{transform:scale(1.07)}}
+.can.hien~.goi-y{opacity:0!important}
+.nhan.cho-can{visibility:hidden}.nhan.cho-can a{visibility:hidden!important}
+#n-can{display:none}.co-can #n-can{display:flex}
 .goi-y{position:absolute;left:12px;bottom:14px;background:rgba(3,20,40,.72);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:16px;pointer-events:none;transition:opacity .5s;max-width:52%}
 .cho{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#e9e3d8;color:var(--xanh-dam);font-weight:700;padding:20px;transition:opacity .35s}
 .cho.mo{opacity:0;pointer-events:none}
@@ -64,7 +73,26 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
 .chot button{border:0;border-radius:11px;background:var(--xanh);color:#fff;font-weight:700;padding:0 16px;min-height:46px;font-size:15px;white-space:nowrap}
 .chot button:disabled{background:#b9c4d0}
 .ghi{font-size:11.5px;color:var(--phu);padding:0 12px 8px;margin:0}
-@media (max-width:859px){.nut-ben{bottom:8px;right:8px;flex-direction:row}.nut-ben button{height:38px;padding:0 12px 0 9px}.goi-y{top:62px;bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:94%}.ds{padding:7px 10px}.o{width:88px;padding:3px}.pc{width:112px}.o img,.khong i{aspect-ratio:3/2}.o b{font-size:12px}.chot{padding:6px 12px}.chot button{min-height:44px}.ghi{font-size:11px;padding-bottom:6px}}
+.cho img{display:block;margin:0 auto 12px;border-radius:20px;animation:hien-logo 1.6s ease-in-out infinite alternate}@keyframes hien-logo{from{opacity:.55;transform:scale(.96)}to{opacity:1;transform:none}}
+#b-gui{border:0;border-radius:18px;padding:14px 16px 12px;width:min(430px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;color:var(--chu);box-shadow:0 18px 60px rgba(3,20,40,.45)}
+#b-gui::backdrop{background:rgba(3,20,40,.55)}
+.g-dau{display:flex;align-items:center;justify-content:space-between;font-size:17px;color:var(--xanh-dam)}.g-dau button{border:0;background:var(--xanh-nhat);border-radius:50%;width:40px;height:40px;color:var(--xanh-dam)}
+.g-link{display:flex;gap:12px;align-items:center;margin:8px 0 10px}.g-link canvas{width:132px;height:132px;flex:none;image-rendering:pixelated;border:1px solid var(--vien);border-radius:10px}.g-link div{min-width:0;flex:1}
+.g-link span{font-weight:700;font-size:14px;display:block}.g-link input{width:100%;border:1px solid var(--vien);border-radius:9px;padding:8px;margin:6px 0;font:inherit;font-size:12.5px;color:var(--phu);text-overflow:ellipsis}.g-link p{margin:0;font-size:12.5px;color:var(--phu)}
+.g-nut{display:block;width:100%;text-align:left;border:1px solid var(--vien);background:#fff;border-radius:12px;padding:8px 13px;min-height:48px;margin-top:7px;color:var(--xanh-dam)}.g-nut b{display:block;font-size:15px}.g-nut small{color:var(--phu);font-size:12.5px}
+.g-nut.chinh{background:#0068ff;border-color:#0068ff;color:#fff;text-align:center}.g-nut:disabled{opacity:.55}
+#g-bao{margin:8px 0 0;min-height:19px;font-size:13px;color:var(--xanh);font-weight:600}
+.chi-khach,.hieu-khach{display:none}.nut-ben .chi-hinh{padding:0 11px}
+.khach .dau,.khach .the-chon,.khach .ghi{display:none}.khach.doi-mau .the-chon{display:flex}
+.khach .than{flex-direction:column}
+.khach .hieu-khach{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;background:rgba(3,20,40,.62);border-radius:22px;padding:3px 14px 3px 3px}.hieu-khach img{width:36px;height:36px;border-radius:50%;background:#fff}.hieu-khach b{display:block;font-size:12.5px;line-height:1.2}.hieu-khach small{font-size:11px;opacity:.9;display:block}
+.khach .bang{width:auto;border:0;border-top:1px solid var(--vien)}
+.khach .ds{display:flex;flex-wrap:nowrap;overflow:auto hidden;flex:none;padding:8px 12px}.khach .o{width:96px}.khach .pc{width:118px}.khach .o img,.khach .khong i{aspect-ratio:16/10}
+.khach .chi-khach{display:grid;place-items:center;border:1px solid var(--vien);background:#fff;color:var(--xanh-dam);border-radius:11px;min-height:44px;padding:0 13px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}.khach #n-hoi{background:#0068ff;border-color:#0068ff;color:#fff}
+@media (min-width:860px){.khach .bang{flex-direction:row;align-items:center}.khach .ds{flex:1 1 0;min-width:0}.khach .o{width:88px}.khach .pc{width:104px}.khach .o b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.khach .chot{border:0;flex:none}.khach .chot div{max-width:210px}.khach.doi-mau .bang{flex-wrap:wrap}.khach.doi-mau .the-chon{flex:1 0 100%}}
+@media (max-width:859px){.khach .goc-nhin{top:calc(58px + env(safe-area-inset-top))}.khach .goi-y{top:calc(110px + env(safe-area-inset-top))}.khach .chot{flex-wrap:wrap;gap:6px}.khach .chot div{flex:1 0 100%;display:flex;align-items:baseline;gap:8px}.khach .chot div span{flex:1}.khach .chot>button,.khach .chot>a{flex:1}.khach .chot>*{font-size:14px}.nut-ben .chi-hinh{padding:0 9px}}
+@media (max-width:400px){.goc-nhin button{padding:0 8px;font-size:12.5px}.the-chon button{padding:0 3px;font-size:13.5px}}
+@media (max-width:859px){.nut-ben{bottom:8px;right:8px;flex-direction:row}.nut-ben button{height:38px;padding:0 11px 0 8px;gap:5px}.goi-y{top:62px;bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:94%}.ds{padding:7px 10px}.o{width:88px;padding:3px}.pc{width:112px}.o img,.khong i{aspect-ratio:3/2}.o b{font-size:12px}.chot{padding:6px 12px}.chot button{min-height:44px}.ghi{font-size:11px;padding-bottom:6px}}
 @media (min-width:860px){
  .than{flex-direction:row}
  .bang{width:370px;border-top:0;border-left:1px solid var(--vien);min-height:0}
@@ -72,7 +100,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
  .o,.pc{width:auto}
 }
 @media (max-height:480px) and (max-width:859px){.than{flex-direction:row}.bang{width:300px;border-left:1px solid var(--vien)}.ds{flex:1;flex-wrap:wrap;overflow-y:auto;align-content:flex-start}.ghi{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -81,27 +109,40 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
 <div class="than">
   <div class="canh" id="canh">
     <div class="nhan" id="nhan"></div>
-    <div class="goc-nhin" role="group" aria-label="Góc nhìn"><button data-g="phong" aria-pressed="true">Cả phòng</button><button data-g="bc" aria-pressed="false">Bồn cầu</button><button data-g="lvb" aria-pressed="false">Lavabo</button><button data-g="ut" aria-pressed="false">Bồn tiểu</button></div>
+    <div class="can" id="can"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="nhan" id="can-nhan"></div></div>
+    <a class="hieu-khach" href="../" aria-label="Tín Thuận Phát, xem catalogue"><img src="icon-192.png" alt=""><span><b>TÍN THUẬN PHÁT</b><small>Chuyên Kinh Doanh TBVS</small></span></a>
+    <div class="goc-nhin" role="group" aria-label="Góc nhìn"><button data-g="phong" aria-pressed="true">Cả phòng</button><button data-g="bc" aria-pressed="false">Bồn cầu</button><button data-g="lvb" aria-pressed="false">Lavabo</button><button data-g="ut" aria-pressed="false">Bồn tiểu</button><button data-g="gach" aria-pressed="false">Gạch</button></div>
     <div class="goi-y" id="goi-y">Kéo để xoay 360°, chụm hai ngón để phóng to</div>
     <div class="nut-ben">
+      <button id="n-to" class="an chi-hinh" aria-label="Xem toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="n-can" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6"/></svg>Cận cảnh</button>
       <button id="n-xoay" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>Tự xoay</button>
-      <button id="n-gui" class="zl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Gửi ảnh Zalo</button>
+      <button id="n-gui" class="zl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/></svg>Gửi, tải 360°</button>
     </div>
     <div class="dang" id="dang"></div>
-    <div class="cho" id="cho" role="status"><div>Đang mở phòng tắm…</div></div>
+    <div class="cho" id="cho" role="status"><div><img src="icon-192.png" alt="" width="84" height="84"><span>Đang mở phòng tắm…</span></div></div>
   </div>
   <div class="bang">
-    <div class="the-chon" role="tablist"><button role="tab" data-t="pc" aria-selected="true">Phong cách</button><button role="tab" data-t="bc" aria-selected="false">Bồn cầu</button><button role="tab" data-t="lvb" aria-selected="false">Lavabo</button><button role="tab" data-t="ut" aria-selected="false">Bồn tiểu</button></div>
+    <div class="the-chon" role="tablist"><button role="tab" data-t="pc" aria-selected="true">Phong cách</button><button role="tab" data-t="bc" aria-selected="false">Bồn cầu</button><button role="tab" data-t="lvb" aria-selected="false">Lavabo</button><button role="tab" data-t="ut" aria-selected="false">Bồn tiểu</button><button role="tab" data-t="gach" aria-selected="false">Gạch</button></div>
     <div class="ds" id="ds"></div>
-    <div class="chot"><div><span id="chot-ten"></span><b id="chot-gia"></b></div><button id="n-gio">+ Thêm vào giỏ</button></div>
+    <div class="chot"><div><span id="chot-ten"></span><b id="chot-gia"></b></div><button id="n-doi" class="chi-khach">Đổi mẫu</button><a id="n-hoi" class="chi-khach" href="https://zalo.me/0788696819" target="_blank" rel="noopener">Hỏi shop</a><button id="n-gio">+ Thêm vào giỏ</button></div>
     <p class="ghi">Hình phối cảnh để tham khảo. Món có nhãn mã là hàng đang bán, món khác chỉ để trang trí.</p>
   </div>
 </div>
+<dialog id="b-gui" aria-labelledby="g-ten"><div class="g-dau"><b id="g-ten">Gửi khách, tải về</b><button id="g-dong" aria-label="Đóng">✕</button></div>
+  <div class="g-link"><canvas id="g-qr" width="10" height="10" role="img" aria-label="Mã QR mở phòng tắm này"></canvas><div><span id="g-mo"></span><input id="g-url" readonly aria-label="Link gửi khách"><p>Khách bấm link hoặc quét mã là xem được ngay, không cần cài app.</p></div></div>
+  <button class="g-nut chinh" id="g-zalo"><b>Gửi link qua Zalo</b></button>
+  <button class="g-nut" id="g-chep"><b>Chép link</b><small>Dán vào Zalo, Facebook, tin nhắn</small></button>
+  <button class="g-nut" id="g-anh"><b>Gửi ảnh đang xem qua Zalo</b><small>Có mã, giá và tên shop dưới ảnh</small></button>
+  <button class="g-nut" id="g-tep"><b>Tải tệp 360° xem không cần mạng</b><small>Mở bằng Chrome trên máy tính hoặc Android. iPhone nên gửi link</small></button>
+  <button class="g-nut" id="g-tron"><b>Tải ảnh toàn cảnh 360°</b><small>Đăng Facebook thành ảnh xoay được</small></button>
+  <p id="g-bao" role="status"></p></dialog>
 <script src="../san-pham.js"></script>
 <script src="cau-hinh.js"></script>
 <script src="../gia-moi.js"></script>
 <script src="../chia-se.js"></script>
 <script src="phoi-canh-khung.js"></script>
 <script src="phoi-canh.js"></script>
+<script src="phoi-canh-gui.js"></script>
 </body>
 </html>
