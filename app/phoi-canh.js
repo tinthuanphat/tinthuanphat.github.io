@@ -118,7 +118,7 @@ function veTruoc() {
 }
 function taiQuanh() { var pc = chon.pc, p = PHONG[pc].ma; return Promise.all(["l", "d", "u", "b"].map(function (k) { return anh(GOC + p + "/" + k + ".webp").then(function (h) { if (pc === chon.pc) { dua(k, h); veLai(); } }).catch(function () {}); })); }
 /* ---------- Cận cảnh: sản phẩm rõ nét trước, rồi lùi dần ra cả phòng ---------- */
-var can_ = $("can"), canNhan = $("can-nhan"), canAnh = null, canTu = 0, ghim = false, loaiCan = goc === "phong" && q.get("lvb") && !q.get("bc") ? "lvb" : goc === "phong" && q.get("ut") && !q.get("bc") ? "ut" : "bc", dc = null, hen = 0, lanCan = 0, sanSang = false;
+var can_ = $("can"), canNhan = $("can-nhan"), canAnh = null, canTu = 0, ghim = false, loaiCan = q.get("can") === "lvb" || (q.get("can") === "ut" && chon.ut !== KHONG) ? q.get("can") : goc === "phong" && q.get("lvb") && !q.get("bc") ? "lvb" : goc === "phong" && q.get("ut") && !q.get("bc") ? "ut" : "bc", dc = null, hen = 0, lanCan = 0, sanSang = false;
 var IT_DONG = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
 function coCan() { return goc === "phong" && ((KHUNG[PHONG[chon.pc].ma] || {}).can || []).indexOf(chon[loaiCan]) >= 0; }
 function huong(ma) { var v = ((KHUNG[PHONG[chon.pc].ma] || { nhan: {} }).nhan || {})[ma]; return v ? { x: Math.atan2(v[0], -v[2]) - (loaiCan === "bc" ? .09 : 0), y: Math.atan2(v[1], Math.hypot(v[0], v[2])) - .06, z: .42 } : nhinDau(); }
@@ -263,10 +263,11 @@ function anhGui() {
   var tep = new Promise(function (r) { c.toBlob(function (b) { r(new File([b], "TTP-" + (trong ? "phoi-canh-" + s.ma : ds[0].ma) + ".jpg", { type: "image/jpeg" })); }, "image/jpeg", .92); });
   return { tep: tep, tieuDe: trong ? "Phối cảnh " + s.ten : ds[0].ma, chu: "Tín Thuận Phát" + (trong ? " – Phối cảnh phòng tắm " + s.ten : "") + "\n" + ds.map(function (p) { return p.ma + " " + p.ten + ": " + giaChu(p); }).join("\n") };
 }
-/* link gửi khách: trang 360/<phòng>-<BỒN CẦU>.html có sẵn ảnh xem trước cho Zalo, Facebook, rồi mở đúng phòng tắm này */
+/* link gửi khách: trang 360/<phòng>-<MÃ>.html có sẵn ảnh xem trước cho Zalo, Facebook, rồi mở đúng phòng tắm này */
 function linkGui() {
-  var them = "?lvb=" + chon.lvb + "&ut=" + chon.ut + (chon.gach ? "&gach=" + chon.gach : "") + (goc === "phong" ? "" : "&xem=" + goc);
-  return new URL("../360/" + PHONG[chon.pc].ma + "-" + encodeURIComponent(chon.bc) + ".html" + them, location.href).href;
+  var chinh = goc === "phong" ? loaiCan : goc === "gach" ? "bc" : goc; if (chon[chinh] === KHONG) chinh = "bc";   // món đang được nhìn rõ nhất thì đứng tên link
+  var them = ["bc", "lvb", "ut"].filter(function (k) { return k !== chinh; }).map(function (k) { return k + "=" + chon[k]; }).join("&") + (chon.gach ? "&gach=" + chon.gach : "") + (goc === "phong" ? "" : "&xem=" + goc);
+  return new URL("../360/" + PHONG[chon.pc].ma + "-" + encodeURIComponent(chon[chinh]) + ".html?" + them, location.href).href;
 }
 /* sáu mặt của phòng đang chọn, theo thứ tự f r b l u d */
 function sauMat() {

@@ -83,14 +83,14 @@ TAT_CA.forEach(function(p){
   if (cu !== html) { fs.writeFileSync(noi, html); soDoi++; }
 });
 
-/* Trang gửi khách 360/<phòng>-<BỒN CẦU>.html: có ảnh xem trước cho Zalo, Facebook rồi mở phòng tắm đó. Không ghi giá ở đây để khỏi phải tạo lại khi giá đổi. */
+/* Trang gửi khách 360/<phòng>-<MÃ>.html: có ảnh xem trước cho Zalo, Facebook rồi mở phòng tắm đó. Không ghi giá ở đây để khỏi phải tạo lại khi giá đổi. */
 var PHONG = {"toi-gian": "Hiện Đại Tối Giản", "sang-trong": "Sang Trọng", "thien-nhien": "Gần Gũi Thiên Nhiên", "bac-au": "Bắc Âu", "dong-duong": "Đông Dương", "japandi": "Japandi", "cong-nghiep": "Công Nghiệp", "resort": "Resort"};
 fs.mkdirSync(path.join(GOC, "360"), {recursive: true});
 var so360 = 0, con360 = {};
-D.MAU_3D.filter(function(m){ return fs.existsSync(path.join(GOC, "img/phoi-canh/japandi/can", m + ".webp")) && !/^(LD|LV|UT|BM|GKS)/.test(m); }).forEach(function(m){ Object.keys(PHONG).forEach(function(k){
+TAT_CA.filter(function(p){ return D.MAU_3D.indexOf(p.ma) >= 0 && p.nhom !== "BONG" && p.nhom !== "GKS"; }).forEach(function(p){ var m = p.ma, loai = p.nhom === "LVB" ? "lvb" : p.nhom === "TIEU" ? "ut" : "bc", goi = {lvb: "Lavabo ", ut: "Bồn tiểu ", bc: "Bồn cầu "}[loai]; Object.keys(PHONG).forEach(function(k){
   var ten = k + "-" + m + ".html", url = WEB + "360/" + encodeURIComponent(ten), anh = "img/360/" + k + "-" + m + ".jpg"; con360[ten] = 1;
   if (!fs.existsSync(path.join(GOC, anh))) anh = "img/phoi-canh/" + k + "/nho.webp";
-  var t = "Bồn cầu " + m + " trong phòng tắm " + PHONG[k] + " – xem 360°", mo = "Chạm để đứng trong phòng tắm, xoay nhìn quanh, xem giá từng món. Tín Thuận Phát, hotline/Zalo " + D.HOTLINE + ".", app = "../app/phoi-canh.html?khach=1&pc=" + k + "&bc=" + encodeURIComponent(m);
+  var t = goi + m + " trong phòng tắm " + PHONG[k] + " – xem 360°", mo = "Chạm để đứng trong phòng tắm, xoay nhìn quanh, xem giá từng món. Tín Thuận Phát, hotline/Zalo " + D.HOTLINE + ".", app = "../app/phoi-canh.html?khach=1&pc=" + k + "&" + loai + "=" + encodeURIComponent(m) + (loai === "bc" ? "" : "&can=" + loai);
   fs.writeFileSync(path.join(GOC, "360", ten), '<!DOCTYPE html>\n<html lang="vi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(t) + ' | Tín Thuận Phát</title>\n<meta name="description" content="' + esc(mo) + '">\n<meta name="robots" content="noindex">\n' +
     '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Tín Thuận Phát">\n<meta property="og:title" content="' + esc(t) + '">\n<meta property="og:description" content="' + esc(mo) + '">\n<meta property="og:image" content="' + WEB + anh + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:url" content="' + url + '">\n<meta property="og:locale" content="vi_VN">\n<meta name="twitter:card" content="summary_large_image">\n' +
     '<link rel="icon" href="../app/favicon.png">\n<style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#e9e3d8;color:#06305f;font:700 16px/1.5 "Segoe UI",Roboto,Arial,sans-serif}img{border-radius:20px}a{color:#0b4f9c}</style>\n</head>\n<body>\n<p><img src="../app/icon-192.png" width="84" height="84" alt=""><br><a href="' + esc(app) + '">Mở phòng tắm 360°</a></p>\n' +

@@ -307,8 +307,8 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       const thieu = await p.evaluate(async () => {
         const P = Object.keys(KHUNG_PHOI_CANH), nen = ['CK30', 'LD01', 'UT15'], gach = m => /^(BM|GKS)/.test(m), t = [], co = async u => { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok) t.push(u); }, viec = [];
         if (P.length !== 8) t.push('có ' + P.length + ' phòng');
-        P.forEach(k => { const K = KHUNG_PHOI_CANH[k]; if (MAU_3D.some(gach) && (!K.khungach || !K.nhangach || !K.tamgach)) t.push(k + ' thiếu khung gạch'); else MAU_3D.filter(m => gach(m) && m !== K.gach).forEach(m => K.khungach.forEach(o => viec.push(co('../img/phoi-canh/' + k + '/' + m + o[0] + '.webp')))); 'f r b l u d nho'.split(' ').concat(MAU_3D.filter(m => !nen.includes(m) && !gach(m)), 'KHONG').forEach(m => viec.push(co('../img/phoi-canh/' + k + '/' + m + '.webp'))); MAU_3D.filter(m => !gach(m)).forEach(m => { if (!KHUNG_PHOI_CANH[k].nhan[m]) t.push(k + ' thiếu nhãn ' + m); }); });
-        MAU_3D.filter(m => !gach(m)).forEach(m => { for (let i = 0; i < 24; i++) viec.push(co('../img/xoay/' + m + '/' + ('0' + i).slice(-2) + '.webp')); }); await Promise.all(viec); return t; });
+        P.forEach(k => { const K = KHUNG_PHOI_CANH[k]; if (MAU_3D.some(gach) && (!K.khungach || !K.nhangach || !K.tamgach)) t.push(k + ' thiếu khung gạch'); else MAU_3D.filter(m => gach(m) && m !== K.gach).forEach(m => K.khungach.forEach(o => viec.push(('../img/phoi-canh/' + k + '/' + m + o[0] + '.webp')))); 'f r b l u d nho'.split(' ').concat(MAU_3D.filter(m => !nen.includes(m) && !gach(m)), 'KHONG').forEach(m => viec.push(('../img/phoi-canh/' + k + '/' + m + '.webp'))); MAU_3D.filter(m => !gach(m)).forEach(m => { if (!KHUNG_PHOI_CANH[k].nhan[m]) t.push(k + ' thiếu nhãn ' + m); }); });
+        MAU_3D.filter(m => !gach(m)).forEach(m => { for (let i = 0; i < 24; i++) viec.push(('../img/xoay/' + m + '/' + ('0' + i).slice(-2) + '.webp')); }); await Promise.all(Array.from({ length: 40 }, async () => { while (viec.length) await co(viec.pop()); })); return t; });
       phai(!thieu.length, 'Thiếu hình phối cảnh: ' + thieu.slice(0, 5).join(', '));
       const ma = await p.evaluate(() => MAU_3D.slice());
       for (const k of ['bc', 'lvb', 'ut'].concat(CO_GACH ? 'gach' : [])) { await p.click('[data-t=' + k + ']'); const ds = (await p.$$eval('#ds .o', e => e.map(x => x.dataset.ma))).filter(m => m !== 'KHONG'); ds.forEach(m => ma.splice(ma.indexOf(m), 1)); }
@@ -330,7 +330,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(await p.getAttribute('#can img', 'src').then(u => /bac-au\/can\/CK79\.webp$/.test(u)) && await p.getAttribute('#can-nhan a', 'href') === '../sp/CK79.html', 'Cận cảnh không đúng mẫu CK79');
       await p.waitForFunction(() => !__pc.can && !__pc.dangLui, null, { timeout: 30000 }); phai(await p.$$eval('#nhan a', e => e.length) >= 3, 'Lùi ra phòng mà không có nhãn mã');
       await p.click('#n-can'); await p.waitForTimeout(3500); phai(await p.evaluate(() => __pc.can), 'Bấm Cận cảnh phải giữ nguyên hình'); await p.click('#n-can'); await p.waitForFunction(() => !__pc.can);
-      const thieu = await p.evaluate(async () => { const t = [], bc = SAN_PHAM.filter(x => MAU_3D.includes(x.ma) && /^(1K|2K|XOM|SALE)$/.test(x.nhom)).map(x => x.ma); await Promise.all(Object.keys(KHUNG_PHOI_CANH).flatMap(k => bc.map(async m => { if (!KHUNG_PHOI_CANH[k].can.includes(m) || !(await fetch('../img/phoi-canh/' + k + '/can/' + m + '.webp', { method: 'HEAD' })).ok) t.push(k + '/' + m); }))); return t; });
+      const thieu = await p.evaluate(async () => { const t = [], bc = MAU_3D.filter(m => !/^(BM|GKS)/.test(m)); await Promise.all(Object.keys(KHUNG_PHOI_CANH).flatMap(k => bc.map(async m => { if (!KHUNG_PHOI_CANH[k].can.includes(m) || !(await fetch('../img/phoi-canh/' + k + '/can/' + m + '.webp', { method: 'HEAD' })).ok) t.push(k + '/' + m); }))); return t; });
       phai(!thieu.length, 'Thiếu ảnh cận cảnh: ' + thieu.slice(0, 6)); await p.goto(cu); await p.waitForFunction(() => window.__pc && __pc.san); await p.evaluate(() => __pc.lui(true));
     });
     if (CO_GACH) await muc(T + 'Phối cảnh 360°: đổi mẫu gạch bông gió, giá theo viên, thêm 1 m²', async () => {
@@ -352,7 +352,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     });
     await muc(T + 'Phối cảnh 360°: link gửi khách mở đúng phòng, có ảnh xem trước, QR, tải được ảnh và tệp 360°', async () => {
       const thieu = await p.evaluate(async base => {
-        const t = [], bc = SAN_PHAM.filter(p => MAU_3D.includes(p.ma) && !['LVB', 'TIEU', 'BONG', 'GKS'].includes(p.nhom)).map(p => p.ma); if (bc.length < 15) t.push('chỉ có ' + bc.length + ' bồn cầu');
+        const t = [], bc = MAU_3D.filter(m => !/^(BM|GKS)/.test(m)); if (bc.length < 28) t.push('chỉ có ' + bc.length + ' mẫu');
         await Promise.all(['toi-gian', 'sang-trong', 'thien-nhien', 'bac-au', 'dong-duong', 'japandi', 'cong-nghiep', 'resort'].flatMap(k => bc.map(async m => {
           const ten = k + '-' + m, r = await fetch(base + '360/' + ten + '.html'), h = r.ok ? await r.text() : '';
           if (!h.includes('img/360/' + ten + '.jpg') || !(await fetch(base + 'img/360/' + ten + '.jpg', { method: 'HEAD' })).ok) t.push(ten); }))); return t; }, BASE);
@@ -367,6 +367,8 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
         const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(nut)]), noi = fs.readFileSync(await d.path(), 'latin1');
         phai(noi.startsWith(dau) && noi.includes(chua) && noi.length > 150000 && !/3\.255\.000/.test(noi), 'Tệp tải về không đúng: ' + d.suggestedFilename()); }
       await p.click('#g-dong');
+      await p.goto(BASE + '360/japandi-LT04-CT.html?bc=CK30&ut=UT15'); await p.waitForFunction(() => window.__pc && __pc.can, null, { timeout: 60000 }); phai(/LT04-CT/.test(await p.textContent('#can-nhan')), 'Link lavabo không mở cận cảnh lavabo');
+      await p.waitForFunction(() => __pc.san, null, { timeout: 60000 }); await p.click('#n-gui'); phai(/\/360\/japandi-LT04-CT\.html\?bc=CK30&ut=UT15$/.test(await p.inputValue('#g-url')), 'Link lavabo sai: ' + await p.inputValue('#g-url')); await p.click('#g-dong');
     });
     await muc(T + 'App: đăng xuất xoá giá đại lý khỏi máy', async () => {
       await tai('app/'); await p.evaluate(() => dangXuat()); await p.waitForTimeout(800);

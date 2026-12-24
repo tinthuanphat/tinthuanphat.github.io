@@ -249,7 +249,10 @@ var TIN_TUC = [
 /* Mã có khối 3D trong Phối cảnh 360° (app/phoi-canh.html). Thêm mã ở đây thì kết xuất ảnh theo scripts/phoi-canh/README.md. */
 var MAU_3D = ["CK30", "CK32", "CK66", "CK67", "CK69", "CK79", "CK99", "CKA300", "CD48", "CD44", "CD70", "CD07G", "CE01", "CT04", "BK990",
   "LD01", "LD02", "LD03", "LD05", "LB01", "LT03", "LT04", "LT04-CD", "LT04-CT", "LV02",
-  "UT14", "UT15", "UT01"];
+  "UT14", "UT15", "UT01",
+  "BM001", "BM002", "BM003", "BM004", "BM005", "BM006", "BM007", "BM008", "BM009", "BM010", "BM011", "BM012", "BM013", "BM014",
+  "BM015", "BM016", "BM017", "BM018", "BM019", "BM020", "BM021", "BM022", "BM024", "BM025", "BM026", "BM027", "BM028", "BM029",
+  "BM030", "BM031", "BM032", "BM033", "BM034", "BM035", "BM036", "BM038", "BM039", "GKS-KC", "GKS-BB", "GKS-SD"];
 
 /* Kiểu / kích thước để lọc (tự tính từ mô tả và kích thước). */
 var KIEU_LOC = [

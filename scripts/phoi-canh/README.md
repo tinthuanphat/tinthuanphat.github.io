@@ -22,6 +22,6 @@ Quy ước của cửa hàng: thiết bị trong phòng đều là hàng app đa
 3. Loại thiết bị mới (vòi, sen, gương…): dựng khối, thêm vào `dung()`, thêm chỗ gắn nhãn vào `NH` trong `ket.py`.
 4. Thử nhanh: `bl/bin/python nhin.py japandi 0 560 20 /tmp/w/thu.png CK30:LD01:UT15` (góc quay tính bằng độ).
 5. Chỉ thêm mẫu cho loại đã có: chép `img/phoi-canh/<phòng>/*.webp` sang `/tmp/w/ra/<phòng>/` dạng PNG, `ket.py` bỏ qua ảnh đã có. Đổi phòng thì kết xuất lại cả phòng: `bash chay.sh` (8 phòng khoảng 3–4 giờ trên máy 4 nhân), rồi `bash chaycan.sh` và `bash chayxoay.sh`.
-6. `python3 xuatweb.py ra ra-xoay <thư mục web>`, `python3 anhgui.py <thư mục web>` (bồn cầu mới cần để có link gửi khách), tăng `BAN` trong `app/sw.js`, chạy `node scripts/tao-trang.js` và `node kiem-tra/kiem-tra.js`. Ảnh đổi nội dung mà giữ tên thì đổi `ANH` trong `app/sw.js` để máy khách tải lại.
+6. `python3 xuatweb.py ra ra-xoay <thư mục web>`, `python3 anhgui.py <thư mục web>` (ảnh xem trước cho link gửi khách), tăng `BAN` trong `app/sw.js`, chạy `node scripts/tao-trang.js` và `node kiem-tra/kiem-tra.js`. Ảnh đổi nội dung mà giữ tên thì đổi `ANH` trong `app/sw.js` để máy khách tải lại.
 
 Nguồn ảnh vật liệu, cây, bầu trời: gói npm `fitout-assets` (Poly Haven) và `@pmndrs/assets`, giấy phép CC0.

@@ -9,8 +9,8 @@ for p,ten in TEN.items():
     c=W+'/img/phoi-canh/'+p+'/can'
     for f in sorted(os.listdir(c)) if os.path.isdir(c) else []:
         m=f[:-5]; ra=W+'/img/360/%s-%s.jpg'%(p,m)
-        if m.startswith(('LD','LV','UT')) or (os.path.exists(ra) and os.path.getmtime(ra)>=os.path.getmtime(c+'/'+f)): continue
+        if (os.path.exists(ra) and os.path.getmtime(ra)>=os.path.getmtime(c+'/'+f)): continue
         a=Image.open(c+'/'+f).convert('RGB').resize((788,630),Image.LANCZOS); o=Image.new('RGB',(1200,630),(6,48,95)); o.paste(a,(412,0)); d=ImageDraw.Draw(o); chu=lambda y,t,co,mau:d.text((40,y),t,font=ImageFont.truetype(F,co),fill=mau)
-        o.paste(logo,(40,44),logo); chu(150,'TÍN THUẬN PHÁT',27,'white'); chu(186,'Chuyên Kinh Doanh TBVS',20,(207,224,245)); chu(276,'Bồn cầu',30,(207,224,245)); chu(312,m,84 if len(m)<6 else 66,'white')
+        o.paste(logo,(40,44),logo); chu(150,'TÍN THUẬN PHÁT',27,'white'); chu(186,'Chuyên Kinh Doanh TBVS',20,(207,224,245)); chu(276,'Lavabo' if m[0]=='L' else 'Bồn tiểu' if m[0]=='U' else 'Bồn cầu',30,(207,224,245)); chu(312,m,84 if len(m)<6 else 66,'white')
         t='Phòng tắm '+ten; chu(420,t,24 if len(t)<24 else 21,(207,224,245)); d.rounded_rectangle((40,508,290,574),33,fill=(255,211,77)); d.text((165,541),'Xem 360°',font=ImageFont.truetype(F,33),fill=(59,42,0),anchor='mm'); o.save(ra,quality=84,progressive=True); n+=1
 print(n,'ảnh xem trước')
