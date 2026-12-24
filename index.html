@@ -49,10 +49,11 @@ a{color:inherit}
 
 /* Thanh lọc */
 .loc{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--vien);box-shadow:0 2px 8px rgba(6,48,95,.06)}
-.loc-trong{max-width:1180px;margin:auto;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.loc-hang{max-width:1180px;margin:auto;padding:10px 18px;display:flex;flex-direction:row-reverse;gap:14px;align-items:flex-start}
+.loc-trong{flex:1;min-width:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .tab{border:1px solid var(--vien);background:#fff;color:var(--xanh-dam);padding:7px 14px;border-radius:30px;font-size:14px;cursor:pointer;font-weight:600}
 .tab.chon{background:var(--xanh);border-color:var(--xanh);color:#fff}
-.tim{margin-left:auto;flex:1;min-width:160px;max-width:260px;padding:8px 12px;border:1px solid var(--vien);border-radius:30px;font-size:14px}
+.tim{flex:none;width:270px;padding:9px 14px;border:1px solid var(--vien);border-radius:30px;font-size:14px}
 
 /* Lưới */
 main{max-width:1180px;margin:auto;padding:18px}
@@ -160,6 +161,9 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 .xem-nhanh{position:absolute;left:50%;bottom:12px;transform:translate(-50%,10px);opacity:0;background:#fff;color:var(--xanh-dam);border:0;border-radius:20px;padding:7px 16px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:all .25s;cursor:pointer;white-space:nowrap}
 .the:hover .xem-nhanh{opacity:1;transform:translate(-50%,0)}
 /* Lọc giá, sắp xếp */
+body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
+.dem-mau:empty{display:none}#kieu{margin-left:0}
+.dem-mau{margin:6px 0 0;color:var(--phu);font-size:14.5px}
 .loc-phu{max-width:1180px;margin:auto;padding:0 18px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .loc-phu .tab{padding:5px 12px;font-size:13px}
 .loc-phu select{margin-left:auto;padding:6px 10px;border:1px solid var(--vien);border-radius:20px;font:inherit;font-size:13px;color:var(--xanh-dam);background:#fff}
@@ -264,18 +268,17 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   .the-noi{padding:9px 10px 11px}
   .ma{font-size:16px}.ma small{font-size:13px;display:block}
   .gia{font-size:16px}
-  .tim{max-width:none;margin-left:0;width:100%}
-  .loc-trong{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px}
+  .loc-hang{display:block;padding:8px 12px}.tim{width:100%;margin-bottom:8px}
+  .loc-trong{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .loc-trong::-webkit-scrollbar{display:none}
   .loc-trong .tab{flex:none}
-  .loc-trong .tim{order:-1;flex:none;width:140px;min-width:140px}
   .loc-phu{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 12px 8px}
   .loc-phu::-webkit-scrollbar{display:none}
   .loc-phu .tab,.loc-phu select{flex:none}
   .loc-phu select{margin-left:0}
   .hd-luoi{grid-template-columns:1fr 1fr}.hd:not(:last-child)::after{display:none}
   .xem-nhanh{display:none}
-  .banner{aspect-ratio:4/3}.bn-chu b{font-size:19px}.bn-chu span{font-size:13px}
+  .banner{aspect-ratio:4/3}.bn-chu{padding-bottom:36px}.slogan{font-size:13px;padding:5px 12px;letter-spacing:0}.bn-chu b{font-size:19px}.bn-chu span{font-size:13px}
   .bg-form{grid-template-columns:1fr}
   .ban-do{grid-template-columns:1fr}
   .noi{display:none}
@@ -300,10 +303,11 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 .mo-360 b{display:block;font-size:clamp(18px,2.4vw,26px)}.mo-360 span{font-size:14.5px;opacity:.93}
 .mo-360 i{position:absolute;right:14px;top:14px;font-style:normal;font-weight:800;background:#ffd34d;color:#3b2a00;border-radius:16px;padding:5px 14px}
 </style>
+<link rel="stylesheet" href="hieu-ung.css">
 </head>
 <body>
 
-<div class="chay" role="marquee" aria-label="Thông báo"><div class="chay-trong"><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819">📞 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819">📞 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span></div></div>
+<div class="chay" role="marquee" aria-label="Thông báo"><div class="chay-trong"><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg> 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span><span class="c-muc"><b class="c-ten">TÍN THUẬN PHÁT</b> Gạch bông gió, Thiết bị vệ sinh cao cấp, gạch kính sáng chất lượng. Gọi ngay <a class="c-so" href="tel:0788696819"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg> 0788696819</a> để được tư vấn và nhận ưu đãi!</span><span class="c-sao" aria-hidden="true">✦</span></div></div>
 <header class="dau">
   <div class="dau-trong">
     <img class="logo" src="app/1796831412069_image.png" alt="Logo TTB">
@@ -313,10 +317,10 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
       <div class="slogan">Uy Tín – Hòa Thuận – Phát Triển</div>
     </div>
     <div class="lien-he-dau">
-      <a class="nut" style="background:#ffd34d;color:#3b2a00" href="app/?cai=1">📲 Tải app</a>
-      <a class="nut nut-trang" href="bang-gia.html">📄 Bảng giá PDF</a>
+      <a class="nut" style="background:#ffd34d;color:#3b2a00" href="app/?cai=1"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#dt"/></svg>Tải app</a>
+      <a class="nut nut-trang" href="bang-gia.html"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#file"/></svg>Bảng giá PDF</a>
       <a class="nut nut-zalo lk-zalo an" target="_blank" rel="noopener">Zalo tư vấn</a>
-      <a class="nut nut-trang lk-goi an">📞 <span class="so-hl"></span></a>
+      <a class="nut nut-trang lk-goi an"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg><span class="so-hl"></span></a>
       <a class="qr-dau" href="app/" title="Quét mã để mở app đặt hàng"><img src="img/qr-app.png" alt="Mã QR mở app đặt hàng" width="104" height="104"><span>Quét mở<br>app đặt hàng</span></a>
     </div>
   </div>
@@ -327,42 +331,49 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 </div></nav>
 
 <nav class="loc">
-  <div class="loc-trong" id="tabs">
-    <input class="tim" id="tim" type="search" placeholder="Tìm mã hoặc tên: CK30, lavabo…">
+  <div class="loc-hang">
+    <input class="tim" id="tim" type="search" aria-label="Tìm sản phẩm" placeholder="Tìm mã hoặc tên: CK30, lavabo…">
+    <div class="loc-trong" id="tabs"></div>
   </div>
   <div class="loc-phu" id="loc-gia"><select id="kieu" aria-label="Kiểu, kích thước"><option value="">Mọi kiểu, kích thước</option></select><select id="xep" aria-label="Sắp xếp"><option value="">Sắp xếp: mặc định</option><option value="tang">Giá thấp → cao</option><option value="giam">Giá cao → thấp</option></select></div>
 </nav>
 
 <main>
+  <div class="chi-home">
   <div class="banner" id="banner"><div class="bn-cham" id="bn-cham"></div></div>
   <div class="cam-ket">
-    <div class="ck"><span class="bieu-tuong">✦</span><div><b>Men Nano kháng khuẩn</b>Chống bám bẩn, dễ vệ sinh</div></div>
-    <div class="ck"><span class="bieu-tuong">✓</span><div><b>Bảo hành chính hãng</b>Phần sứ 10 năm, phụ kiện 2 năm</div></div>
-    <div class="ck"><span class="bieu-tuong">⌂</span><div><b>Ảnh thật + phối cảnh</b>Xem mẫu trong không gian thực tế</div></div>
+    <div class="ck"><span class="bieu-tuong"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#giot"/></svg></span><div><b>Men Nano kháng khuẩn</b>Chống bám bẩn, dễ vệ sinh</div></div>
+    <div class="ck"><span class="bieu-tuong"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#baove"/></svg></span><div><b>Bảo hành chính hãng</b>Phần sứ 10 năm, phụ kiện 2 năm</div></div>
+    <div class="ck"><span class="bieu-tuong"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#anh"/></svg></span><div><b>Ảnh thật + phối cảnh</b>Xem mẫu trong không gian thực tế</div></div>
   </div>
+  <section id="o-nhom"><h2 class="nhom-tieu-de">Nhóm sản phẩm</h2><div class="on-luoi" id="on-luoi"></div>
+    <button class="xem-them on-tat" id="on-tat" type="button"></button></section>
   <section class="khoi gt" id="gioi-thieu"></section>
-  <a class="mo-360" href="app/phoi-canh.html"><img src="img/phoi-canh/bac-au.webp" alt="Phòng tắm 3D có bồn cầu và lavabo"><i>360°</i><div><b>Phối cảnh phòng tắm 360°</b><span>Đặt bồn cầu, lavabo vào 8 phong cách phòng tắm, xoay xem mọi góc</span></div></a>
+  <a class="mo-360" href="app/phoi-canh.html"><img src="img/phoi-canh/resort/nho.webp" alt="Phòng tắm 3D có bồn cầu và lavabo"><i>360°</i><div><b>Phối cảnh phòng tắm 360°</b><span>Đặt bồn cầu, lavabo vào 8 phong cách phòng tắm, xoay xem mọi góc</span></div></a>
   <section id="noi-bat-khoi" class="an">
     <div class="noi-bat-dau" id="nb-tabs"><h2 class="nhom-tieu-de" style="margin:0">Nổi bật</h2></div>
     <div class="luoi nb-luoi" id="nb-luoi"></div>
   </section>
   <section id="combo-khoi" class="an"><h2 class="nhom-tieu-de">Combo giá tốt</h2><div class="cb-luoi" id="cb-luoi"></div></section>
+  </div>
+  <p class="dem-mau an" id="dem-mau" aria-live="polite"></p>
   <div id="danh-sach"></div>
+  <div class="chi-home">
   <section id="cong-trinh" class="an"><h2 class="nhom-tieu-de">Công trình đã làm</h2><div class="luoi"></div></section>
   <section class="khoi cho-hien" id="tin-tuc"><h2>Tin tức &amp; khuyến mãi</h2><div class="tin-luoi" id="tin-luoi"></div></section>
   <section class="khoi cho-hien" id="huong-dan"><h2>Hướng dẫn mua hàng</h2><div class="hd-luoi">
-    <div class="hd"><i>🔎</i><b>Chọn mẫu</b><span>Xem hình, giá trên catalogue hoặc app, lọc theo nhóm và mức giá.</span></div>
-    <div class="hd"><i>🛒</i><b>Thêm vào giỏ</b><span>Mở app đặt hàng, thêm mẫu vào giỏ, gạch nhập số m² để tính sẵn số viên.</span></div>
-    <div class="hd"><i>💬</i><b>Gửi đơn qua Zalo</b><span>Điền tên, số điện thoại, địa chỉ rồi bấm Đặt hàng. Cửa hàng gọi lại xác nhận giá và phí giao.</span></div>
-    <div class="hd"><i>🚚</i><b>Nhận hàng</b><span>Nhận hàng tại nhà hoặc ghé cửa hàng 576 Lê Văn Cử, Cao Lãnh. Kiểm tra hàng rồi thanh toán.</span></div>
+    <div class="hd"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#tim"/></svg></i><b>Chọn mẫu</b><span>Xem hình, giá trên catalogue hoặc app, lọc theo nhóm và mức giá.</span></div>
+    <div class="hd"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#gio"/></svg></i><b>Thêm vào giỏ</b><span>Mở app đặt hàng, thêm mẫu vào giỏ, gạch nhập số m² để tính sẵn số viên.</span></div>
+    <div class="hd"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#chat"/></svg></i><b>Gửi đơn qua Zalo</b><span>Điền tên, số điện thoại, địa chỉ rồi bấm Đặt hàng. Cửa hàng gọi lại xác nhận giá và phí giao.</span></div>
+    <div class="hd"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#xe"/></svg></i><b>Nhận hàng</b><span>Nhận hàng tại nhà hoặc ghé cửa hàng 576 Lê Văn Cử, Cao Lãnh. Kiểm tra hàng rồi thanh toán.</span></div>
   </div><p style="margin:14px 0 0"><a class="nut" style="background:var(--xanh);color:#fff" href="app/">Mở app đặt hàng</a></p></section>
   <section class="khoi bg-khoi cho-hien" id="bao-gia">
     <h2>Nhận báo giá miễn phí</h2>
     <p>Để lại số điện thoại, Tín Thuận Phát gọi lại tư vấn và gửi báo giá trong ngày.</p>
     <form class="bg-form" data-nguon="catalogue">
-      <input name="ten" placeholder="Tên anh/chị" autocomplete="name" maxlength="80">
-      <input name="sdt" type="tel" placeholder="Số điện thoại / Zalo *" autocomplete="tel" required maxlength="20">
-      <textarea name="nd" rows="2" placeholder="Cần tư vấn gì? Ví dụ: bồn cầu 1 khối, 10 m² gạch bông gió…" maxlength="500"></textarea>
+      <input name="ten" aria-label="Tên anh/chị" placeholder="Tên anh/chị" autocomplete="name" maxlength="80">
+      <input name="sdt" aria-label="Số điện thoại hoặc Zalo" type="tel" placeholder="Số điện thoại / Zalo *" autocomplete="tel" required maxlength="20">
+      <textarea name="nd" aria-label="Nội dung cần tư vấn" rows="2" placeholder="Cần tư vấn gì? Ví dụ: bồn cầu 1 khối, 10 m² gạch bông gió…" maxlength="500"></textarea>
       <button class="nut" type="submit">Gửi yêu cầu báo giá</button>
       <div class="bg-tb"></div>
     </form>
@@ -372,34 +383,35 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   <section class="khoi cho-hien" id="cua-hang"><h2>Cửa hàng</h2>
     <div class="ban-do"><div><b class="ch-ten"></b><p class="ch-dc" style="margin:6px 0 12px"></p>
       <p style="margin:0 0 12px">Hotline / Zalo: <b class="so-hl"></b></p>
-      <a class="nut nut-goi" style="background:var(--xanh);color:#fff" id="lk-bando" target="_blank" rel="noopener">📍 Chỉ đường tới cửa hàng</a></div>
+      <a class="nut nut-goi" style="background:var(--xanh);color:#fff" id="lk-bando" target="_blank" rel="noopener"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#vitri"/></svg>Chỉ đường tới cửa hàng</a></div>
       <iframe id="bd-nhung" title="Bản đồ cửa hàng Tín Thuận Phát" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </section>
+  </div>
   <p class="loai" style="margin-top:22px">Giá bán lẻ theo catalogue cập nhật 04/2026. Giá lavabo chưa gồm vòi nước và mặt đá. Giá có thể thay đổi, vui lòng liên hệ để có giá tốt nhất.</p>
 </main>
 
 <footer>
   <div class="chan">
-    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br>MST: 1402164754<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5">📍 Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="gioi-thieu.html" style="color:#cfe0f5">Giới thiệu</a> · <a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
+    <div><b>TÍN THUẬN PHÁT</b><br>Uy Tín – Hòa Thuận – Phát Triển<br><small>Công ty TNHH TM DV Xây Dựng Tín Thuận Phát<br>MST: 1402164754<br><a class="lk-bd" target="_blank" rel="noopener" style="color:#cfe0f5"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#vitri"/></svg> Số 576 Lê Văn Cử, P. Cao Lãnh, Đồng Tháp</a><br><a href="gioi-thieu.html" style="color:#cfe0f5">Giới thiệu</a> · <a href="bang-gia.html" style="color:#cfe0f5">Bảng giá</a> · <a href="chinh-sach-bao-mat.html" style="color:#cfe0f5">Chính sách bảo mật</a></small></div>
     <div class="lk-goi-chan an">Hotline: <b class="so-hl"></b></div>
     <a class="qr-chan" href="app/"><img src="img/qr-app.png" alt="Mã QR mở app đặt hàng" width="96" height="96"><span>Quét để mở<br><b>app đặt hàng</b></span></a>
   </div>
 </footer>
 
 <nav class="thanh-duoi" aria-label="Liên hệ nhanh">
-  <a class="t-goi lk-goi"><i>📞</i>Gọi ngay</a>
-  <a class="t-zalo lk-zalo" target="_blank" rel="noopener"><i>Z</i>Zalo</a>
-  <a class="t-bd lk-bd" target="_blank" rel="noopener"><i>📍</i>Chỉ đường</a>
-  <button class="t-bg" type="button" onclick="__moBG()"><i>₫</i>Báo giá</button>
+  <a class="t-goi lk-goi"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg></i>Gọi ngay</a>
+  <a class="t-zalo lk-zalo" target="_blank" rel="noopener"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#chat"/></svg></i>Zalo</a>
+  <a class="t-bd lk-bd" target="_blank" rel="noopener"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#vitri"/></svg></i>Chỉ đường</a>
+  <button class="t-bg" type="button" onclick="__moBG()"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#phieu"/></svg></i>Báo giá</button>
 </nav>
-<button class="len-dau" id="len-dau" aria-label="Lên đầu trang">↑</button>
+<button class="len-dau" id="len-dau" aria-label="Lên đầu trang"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#len"/></svg></button>
 <div class="moi-bg" id="moi-bg"><div class="moi-hop">
   <button class="dong-x" type="button" onclick="__dongBG()" aria-label="Đóng">×</button>
   <h2>Nhận báo giá miễn phí</h2><p>Để lại số, cửa hàng gọi lại tư vấn trong ngày.</p>
   <form class="bg-form" data-nguon="catalogue-popup">
-    <input name="ten" placeholder="Tên anh/chị" autocomplete="name" maxlength="80">
-    <input name="sdt" type="tel" placeholder="Số điện thoại / Zalo *" autocomplete="tel" required maxlength="20">
-    <textarea name="nd" rows="2" placeholder="Cần tư vấn gì?" maxlength="500"></textarea>
+    <input name="ten" aria-label="Tên anh/chị" placeholder="Tên anh/chị" autocomplete="name" maxlength="80">
+    <input name="sdt" aria-label="Số điện thoại hoặc Zalo" type="tel" placeholder="Số điện thoại / Zalo *" autocomplete="tel" required maxlength="20">
+    <textarea name="nd" aria-label="Nội dung cần tư vấn" rows="2" placeholder="Cần tư vấn gì?" maxlength="500"></textarea>
     <button class="nut" type="submit">Gửi yêu cầu</button><div class="bg-tb"></div>
   </form>
 </div></div>
@@ -428,13 +440,13 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
         <div class="dong" id="ct-kt"></div>
         <div class="dong-nut">
           <a class="nut nut-zalo lk-zalo an" target="_blank" rel="noopener">Hỏi qua Zalo</a>
-          <a class="nut nut-goi lk-goi an">📞 Gọi đặt hàng</a>
+          <a class="nut nut-goi lk-goi an"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg>Gọi đặt hàng</a>
         </div>
         <div class="dong-nut phu2">
           <a class="nut an" id="ct-360" style="background:#ffd34d;color:#3b2a00" href="app/phoi-canh.html">Xem trong phòng tắm 360°</a>
-          <a class="nut" id="ct-app" href="app/">🛒 Đặt trong app</a>
-          <button class="nut nut-zl" type="button" id="ct-chia">Gửi Zalo</button>
-          <button class="nut" type="button" id="ct-ss">⚖ So sánh</button>
+          <a class="nut" id="ct-app" href="app/"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#gio"/></svg>Đặt trong app</a>
+          <button class="nut nut-zl" type="button" id="ct-chia"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#chia"/></svg>Gửi Zalo</button>
+          <button class="nut" type="button" id="ct-ss"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#can"/></svg>So sánh</button>
           <a class="nut" id="ct-trang" href="#">Trang sản phẩm</a>
         </div>
       </div>
@@ -444,6 +456,8 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 
 <script src="san-pham.js"></script>
 <script src="app/cau-hinh.js"></script>
+<script src="gia-moi.js"></script>
+<script src="hieu-ung.js"></script>
 <script src="so-sanh.js"></script>
 <script src="chia-se.js"></script>
 <script defer src="hoi-dap.js"></script>
@@ -469,27 +483,45 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   }
   if(zl){document.querySelectorAll(".lk-zalo").forEach(function(a){a.href="https://zalo.me/"+zl;a.classList.remove("an");});}
 
-  // Tabs
-  var tabs=document.getElementById("tabs"), tim=document.getElementById("tim"), chon="ALL";
-  [{ma:"ALL",ten:"Tất cả"}].concat(NHOM).forEach(function(n){
-    var b=document.createElement("button");b.className="tab"+(n.ma==="ALL"?" chon":"");b.textContent=n.ten;b.dataset.ma=n.ma;
-    b.onclick=function(){chon=n.ma;tabs.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("chon",x===b);});ve();};
-    tabs.insertBefore(b,tim);
-  });
-  tim.oninput=ve;
+  // Trang chủ (chon=""), tất cả mẫu ("ALL") hoặc một nhóm. Địa chỉ #sp, #nhom=1K để nút Quay lại và link gửi khách dùng được.
+  var tabs=document.getElementById("tabs"), tim=document.getElementById("tim"), chon="";
+  function veTabs(){
+    tabs.innerHTML="";
+    [{ma:"ALL",ten:"Tất cả"}].concat(NHOM.filter(function(n){return SAN_PHAM.some(function(p){return p.nhom===n.ma;});})).forEach(function(n){
+      var b=document.createElement("button");b.type="button";b.className="tab"+(n.ma===chon?" chon":"");b.textContent=n.ten;b.dataset.ma=n.ma;
+      b.onclick=function(){diToi(n.ma===chon?"":n.ma);};tabs.appendChild(b);
+    });
+  }
+  function hashCua(ma){return ma===""?"":ma==="ALL"?"#sp":"#nhom="+encodeURIComponent(ma);}
+  function datChon(ma){
+    chon=ma;tabs.querySelectorAll(".tab").forEach(function(x){var c=x.dataset.ma===ma;x.classList.toggle("chon",c);
+      if(c)tabs.scrollTo({left:x.offsetLeft-tabs.offsetLeft-40,behavior:"smooth"});});ve();
+  }
+  function lenDanhSach(){var l=document.querySelector(".loc"),y=l.getBoundingClientRect().top+scrollY;if(getComputedStyle(l).position==="sticky")y=document.querySelector("main").offsetTop-l.offsetHeight;scrollTo(0,y);}
+  function diToi(ma){history.pushState(null,"",location.pathname+hashCua(ma));datChon(ma);lenDanhSach();}
+  tim.oninput=function(){ve();if(tim.value.trim())lenDanhSach();};
+  function veONhom(){
+    document.getElementById("on-luoi").innerHTML=NHOM.map(function(n){
+      var ds=SAN_PHAM.filter(function(p){return p.nhom===n.ma;});if(!ds.length)return "";
+      var a=ds[0].anh[0][0],gia=ds.map(function(p){return p.gia;}).filter(Boolean),tu=gia.length?Math.min.apply(null,gia):0;
+      return '<a class="on" href="'+hashCua(n.ma)+'" data-ma="'+esc2(n.ma)+'"><div class="on-anh"><img loading="lazy" alt="" src="'+nguonNho(a)+'" onerror="__dp(this,\''+esc2(a)+'\')"></div>'+
+        '<div class="on-chu"><b>'+esc2(n.ten)+'</b><span>'+ds.length+' mẫu'+(tu?' · từ '+tien(tu):'')+'</span></div></a>';}).join("");
+    document.querySelectorAll(".on").forEach(function(o){o.onclick=function(e){e.preventDefault();diToi(o.dataset.ma);};});
+    var t=document.getElementById("on-tat");t.innerHTML="Xem tất cả "+SAN_PHAM.length+' mẫu <svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#phai"/></svg>';t.onclick=function(){diToi("ALL");};
+  }
 
   function the(p){
-    var d=document.createElement("article");d.className="the";
+    var d=document.createElement("article");d.className="the";d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label","Xem "+tieuDe(p));
     var a=p.anh[0];
-    d.innerHTML='<div class="the-anh"><img loading="lazy" alt="'+tieuDe(p)+'" src="'+nguonNho(a[0])+'" onerror="__dp(this,\''+a[0]+'\')">'+
-      (p.anh[1]?'<img class="anh-2" loading="lazy" alt="'+tieuDe(p)+' – '+p.anh[1][1]+'" src="'+nguonNho(p.anh[1][0])+'" onerror="__dp(this,\''+p.anh[1][0]+'\')">':'')+
+    d.innerHTML='<div class="the-anh"><img loading="lazy" alt="'+esc2(tieuDe(p))+'" src="'+nguonNho(a[0])+'" onerror="__dp(this,\''+a[0]+'\')">'+
+      (p.anh[1]?'<img class="anh-2" loading="lazy" alt="'+esc2(tieuDe(p))+' – '+p.anh[1][1]+'" src="'+nguonNho(p.anh[1][0])+'" onerror="__dp(this,\''+p.anh[1][0]+'\')">':'')+
       '<button class="xem-nhanh" type="button">Xem nhanh</button>'+
-      '<span class="nhan-anh">'+a[1]+'</span>'+(coMau(p)?'<span class="nhan-mau">Có mẫu tại cửa hàng</span>':'<span class="so-anh">'+p.anh.length+' ảnh</span>')+
+      '<span class="nhan-anh">'+a[1]+'</span>'+(p.tinh==="het"?'<span class="nhan-mau" style="background:#6b7280">Hết hàng</span>':coMau(p)?'<span class="nhan-mau">Có mẫu tại cửa hàng</span>':'<span class="so-anh">'+p.anh.length+' ảnh</span>')+
       (p.nhom==="SALE"?'<span class="nhan-moi sale">SALE</span>':(p.moi?'<span class="nhan-moi">MỚI</span>':(banChay(p)?'<span class="nhan-moi" style="background:#e98a00">BÁN CHẠY</span>':'')))+'</div>'+
-      '<div class="the-noi"><div class="ma">'+p.ma+(p.ten?' <small>'+p.ten+'</small>':'')+'</div>'+
+      '<div class="the-noi"><div class="ma">'+p.ma+(p.ten?' <small>'+esc2(p.ten)+'</small>':'')+'</div>'+
       '<div class="loai">'+tenNhom(p.nhom)+'</div>'+
       (p.gia?'<div class="gia">'+tien(p.gia)+(p.giaGoc&&p.giaGoc>p.gia?' <s class="gia-goc">'+tien(p.giaGoc)+'</s>':'')+'</div>':'<div class="gia lh">Giá: Liên hệ</div>')+
-      (p.giaPhu?'<div class="gia-phu">'+p.giaPhu+'</div>':'')+'<button class="the-ss" type="button" title="Thêm vào so sánh">+ So sánh</button></div>';
+      (p.giaPhu?'<div class="gia-phu">'+esc2(p.giaPhu)+'</div>':'')+'<button class="the-ss" type="button" title="Thêm vào so sánh">+ So sánh</button></div>';
     d.onclick=function(){mo(p);};
     d.querySelector(".the-ss").onclick=function(e){e.stopPropagation();themSoSanh(p.ma);};
     return d;
@@ -508,11 +540,16 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   var moRong={};
   function ve(){
     var q=boDau(tim.value.trim()), ds=document.getElementById("danh-sach");ds.innerHTML="";
+    var loc=chon!==""||!!q||!!kg||!!kieuSel.value,tong=0;
+    document.body.classList.toggle("dang-loc",loc);
+    document.getElementById("dem-mau").classList.toggle("an",!loc);
+    if(!loc){if(window.__quan)window.__quan();return;}
     NHOM.forEach(function(n){
-      if(chon!=="ALL"&&chon!==n.ma)return;
+      if(chon&&chon!=="ALL"&&chon!==n.ma)return;
       var sp=SAN_PHAM.filter(function(p){return p.nhom===n.ma&&hopGia(p)&&hopKieu(p)&&(!q||boDau(p.ma+" "+p.ten+" "+p.mota+" "+tenNhom(p.nhom)).indexOf(q)>=0);});
       if(xep.value)sp=sp.slice().sort(function(a,b){var x=a.gia||(xep.value==="tang"?9e12:-1),y=b.gia||(xep.value==="tang"?9e12:-1);return xep.value==="tang"?x-y:y-x;});
       if(!sp.length)return;
+      tong+=sp.length;
       var h=document.createElement("h2");h.className="nhom-tieu-de";h.textContent=n.ten+" ("+sp.length+")";ds.appendChild(h);
       var g=document.createElement("div");g.className="luoi";ds.appendChild(g);
       var gioi=(chon==="ALL"&&!q&&!kg&&!kieuSel.value&&!moRong[n.ma])?(innerWidth<700?4:8):1e9;
@@ -523,10 +560,8 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
         xt.onclick=function(){moRong[n.ma]=1;var c=g.children.length;sp.slice(c).forEach(function(p){g.appendChild(the(p));});xt.remove();if(window.__quan)window.__quan();};
         ds.appendChild(xt);}
     });
-    if(!ds.children.length)ds.innerHTML='<p class="loai">Không tìm thấy mẫu phù hợp.</p>';
-    var loc=chon!=="ALL"||!!q||!!kg||!!kieuSel.value;
-    document.getElementById("noi-bat-khoi").classList.toggle("an", loc);
-    document.getElementById("combo-khoi").classList.toggle("an", loc||!document.getElementById("cb-luoi").children.length);
+    if(!ds.children.length)ds.innerHTML='<p class="loai">Không tìm thấy mẫu phù hợp. Thử từ khóa khác hoặc nhắn Zalo '+so+' để cửa hàng tìm giúp.</p>';
+    document.getElementById("dem-mau").textContent=tong&&(!chon||chon==="ALL"||q||kg||kieuSel.value)?"Có "+tong+" mẫu":"";
     ds.querySelectorAll(".the").forEach(function(t,i){t.classList.add("cho-hien");t.style.transitionDelay=(i%4)*70+"ms";});
     if(window.__quan)window.__quan();
   }
@@ -534,33 +569,49 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   // Chi tiết
   var lop=document.getElementById("lop"), hien=null, vt=0;
   function dat(i){
-    vt=(i+hien.anh.length)%hien.anh.length;var a=hien.anh[vt],im=document.getElementById("anh-lon");
+    vt=(i+hien.anh.length)%hien.anh.length;var a=hien.anh[vt],im=document.getElementById("anh-lon"),kh=im.parentNode;
+    kh.classList.add("doi");im.onload=function(){kh.classList.remove("doi");};
     im.onerror=function(){duPhong(im,a[0]);};im.src=nguon(a[0]);im.alt=tieuDe(hien)+" – "+a[1];
     document.querySelectorAll("#hang-nho img").forEach(function(t,k){t.classList.toggle("chon",k===vt);});
   }
-  function mo(p){
+  function mo(p,khongDay){
     hien=p;
     document.getElementById("ct-ma").textContent=tieuDe(p);
     document.getElementById("ct-loai").textContent=tenNhom(p.nhom);
     var g=document.getElementById("ct-gia");g.textContent=p.gia?"Giá lẻ: "+tien(p.gia):"Giá: Liên hệ";g.className="gia"+(p.gia?"":" lh");
     document.getElementById("ct-gia-phu").textContent=(p.giaPhu||"")+(p.vienM2?" · Khoảng "+p.vienM2+" viên/m²"+(p.gia?" ≈ "+tien(p.gia*p.vienM2)+"/m²":""):"");
     document.getElementById("ct-mota").textContent=p.mota||"";
-    document.getElementById("ct-kt").innerHTML=(p.kt?"<b>Kích thước:</b> "+p.kt:"")+(coMau(p)?'<div style="margin-top:6px;color:#16a34a;font-weight:700">✓ Có mẫu trưng bày tại cửa hàng</div>':'');
+    document.getElementById("ct-kt").innerHTML=(p.kt?"<b>Kích thước:</b> "+esc2(p.kt):"")+(p.tinh==="het"?'<div style="margin-top:6px;font-weight:700">Tạm hết hàng, liên hệ để hỏi ngày về</div>':"")+(coMau(p)?'<div style="margin-top:6px;color:#16a34a;font-weight:700">✓ Có mẫu trưng bày tại cửa hàng</div>':'');
     var h=document.getElementById("hang-nho");h.innerHTML="";
     p.anh.forEach(function(a,k){var t=document.createElement("img");t.src=nguonNho(a[0]);t.alt=a[1];t.title=a[1];t.loading="lazy";t.onerror=function(){duPhong(t,a[0]);};t.onclick=function(){dat(k);};h.appendChild(t);});
     var mm=p.anh.length>1;document.getElementById("lui").style.display=document.getElementById("toi").style.display=mm?"":"none";
     var trang="sp/"+encodeURIComponent(p.ma)+".html";
-    document.getElementById("ct-trang").href=trang;
+    document.getElementById("ct-trang").href=trang;document.getElementById("ct-trang").classList.toggle("an",!!p.chiSheets);
     document.getElementById("ct-app").href="app/#xem="+encodeURIComponent(p.ma);
     var k360=p.nhom==="LVB"?"lvb":"bc", n360=document.getElementById("ct-360"); n360.classList.toggle("an",(window.MAU_3D||[]).indexOf(p.ma)<0);
     n360.href="app/phoi-canh.html?"+k360+"="+encodeURIComponent(p.ma)+"&xem="+k360;
     document.getElementById("ct-ss").onclick=function(){themSoSanh(p.ma);};
     document.getElementById("ct-chia").onclick=function(){
-      guiZalo({tieuDe:tieuDe(p),chu:"Tín Thuận Phát – "+tieuDe(p)+" – "+(p.gia?tien(p.gia):"Giá liên hệ"),link:new URL(trang,location.href).href});};
-    dat(0);lop.classList.add("mo");document.body.style.overflow="hidden";
-    history.replaceState(null,"","#"+p.ma);
+      guiZalo({tieuDe:tieuDe(p),chu:"Tín Thuận Phát – "+tieuDe(p)+" – "+(p.gia?tien(p.gia):"Giá liên hệ"),link:new URL(p.chiSheets?"app/#xem="+encodeURIComponent(p.ma):trang,location.href).href});};
+    dat(0);
+    if(!khongDay){if(lop.classList.contains("mo"))history.replaceState(history.state,"","#"+p.ma);else history.pushState({ct:1},"","#"+p.ma);}
+    lop.classList.add("mo");document.body.style.overflow="hidden";
   }
-  function dong(){lop.classList.remove("mo");document.body.style.overflow="";history.replaceState(null,"",location.pathname);}
+  function an(){lop.classList.remove("mo");document.body.style.overflow="";}
+  function dong(){an();if(history.state&&history.state.ct)history.back();else history.replaceState(null,"",location.pathname+hashCua(chon));}
+  // Đọc địa chỉ: #CK30 mở mẫu, #nhom=… / #sp mở danh sách, #tin-tuc… cuộn tới mục trên trang chủ
+  function docDiaChi(){
+    var h="";try{h=decodeURIComponent(location.hash.slice(1));}catch(e){}
+    var p=h&&SAN_PHAM.filter(function(x){return x.ma===h;})[0];
+    if(p){mo(p,true);return;}
+    an();
+    var ma=/^(sp|danh-sach)$/.test(h)?"ALL":/^nhom=/.test(h)?h.slice(5):"";
+    if(ma&&ma!=="ALL"&&!NHOM.some(function(n){return n.ma===ma;}))ma="";
+    if(ma!==chon||(!ma&&document.body.classList.contains("dang-loc"))){if(!ma)xoaLoc();datChon(ma);if(ma)lenDanhSach();}
+    var m=!ma&&h&&document.getElementById(h);if(m)m.scrollIntoView();
+  }
+  function xoaLoc(){tim.value="";kieuSel.value="";kg="";lg.querySelectorAll(".tab").forEach(function(x,i){x.classList.toggle("chon",!i);});}
+  window.addEventListener("popstate",docDiaChi);
   document.getElementById("dong").onclick=dong;
   lop.onclick=function(e){if(e.target===lop)dong();};
   document.getElementById("lui").onclick=function(){dat(vt-1);};
@@ -588,9 +639,9 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
     '<div class="gt-so" style="margin:0">'+GT.so.map(function(s){return '<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join("")+'</div>';
   else document.getElementById("gioi-thieu").classList.add("an");
   // Chính sách
-  var bt={"Bảo hành":"✓","Đổi trả":"⟲","Giao hàng":"🚚","Thanh toán":"₫"};
+  var bt={"Bảo hành":"baove","Đổi trả":"doi","Giao hàng":"xe","Thanh toán":"vi"};
   document.getElementById("cs-luoi").innerHTML=(window.CHINH_SACH||[]).map(function(c){
-    return '<div class="cs"><i>'+(bt[c.ten]||"•")+'</i><div><b>'+c.ten+'</b><span>'+c.nd+'</span></div></div>';}).join("");
+    return '<div class="cs"><i><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#'+(bt[c.ten]||"dung")+'"/></svg></i><div><b>'+c.ten+'</b><span>'+c.nd+'</span></div></div>';}).join("");
   // Tư vấn
   document.getElementById("tv-ds").innerHTML=(window.TU_VAN||[]).map(function(t){
     return '<details class="tv"><summary><span>'+t.tieuDe+'<small>'+t.tomTat+'</small></span></summary><div class="tv-noi">'+
@@ -603,7 +654,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
   var bn=document.getElementById("banner"),bc=document.getElementById("bn-cham"),bv=0,bo=[],bt2;
   BN.forEach(function(b){var p=SAN_PHAM.filter(function(x){return x.ma===b[0];})[0];if(!p)return;
     var d=document.createElement("div");d.className="bn-o";var a=p.anh[0][0];
-    d.innerHTML='<img alt="'+tieuDe(p)+'" src="'+nguon(a)+'" onerror="__dp(this,\''+a+'\')"'+(bo.length?' loading="lazy"':'')+'><div class="bn-chu"><b>'+b[1]+'</b><span>'+b[2]+(p.gia?' · Từ '+tien(p.gia):'')+'</span></div>';
+    d.innerHTML='<img alt="'+tieuDe(p)+'" src="'+nguon(a)+'" onerror="__dp(this,\''+a+'\')"'+(bo.length?' loading="lazy"':'')+'><div class="bn-chu"><b>'+b[1]+'</b><span>'+b[2]+'<em class="bn-gia" data-ma="'+p.ma+'" style="font-style:normal">'+(p.gia?' · Từ '+tien(p.gia):'')+'</em></span></div>';
     d.onclick=function(){mo(p);};bn.insertBefore(d,bc);bo.push(d);
     var c=document.createElement("button");c.setAttribute("aria-label","Ảnh "+bo.length);var k=bo.length-1;c.onclick=function(e){e.stopPropagation();bDat(k);bChay();};bc.appendChild(c);});
   function bDat(i){bv=(i+bo.length)%bo.length;bo.forEach(function(o,k){o.classList.toggle("hien",k===bv);});bc.querySelectorAll("button").forEach(function(c,k){c.classList.toggle("chon",k===bv);});}
@@ -640,6 +691,7 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
 
   // Combo giá tốt
   function timMa(m){return SAN_PHAM.filter(function(x){return x.ma===m;})[0];}
+  function veCombo(){
   document.getElementById("cb-luoi").innerHTML=(window.COMBO||[]).map(function(c,i){
     var ds=c.ma.map(timMa).filter(Boolean);if(ds.length!==c.ma.length)return "";
     var le=ds.reduce(function(s,p){return s+(p.gia||0);},0),du=ds.every(function(p){return p.gia;});
@@ -651,16 +703,21 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
       (zl?'<a class="nut nut-zalo" style="justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="https://zalo.me/'+zl+'" data-hoi="'+hoi.replace(/"/g,"")+'">Hỏi giá combo qua Zalo</a>':'')+'</div></article>';}).join("");
   document.querySelectorAll("#cb-luoi .cb-anh div").forEach(function(d){d.onclick=function(){var p=timMa(d.dataset.ma);if(p)mo(p);};});
   document.querySelectorAll("#cb-luoi [data-hoi]").forEach(function(a){a.addEventListener("click",function(){try{navigator.clipboard.writeText(a.dataset.hoi).catch(function(){});}catch(e){}});});
+  document.getElementById("combo-khoi").classList.toggle("an",!document.getElementById("cb-luoi").children.length);
+  }
 
   // Nổi bật: Mới về / Bán chạy / Sale
-  var NB=[["moi","Hàng mới về",function(p){return p.moi;}],["ban","Bán chạy",banChay],["sale","Sale – Thanh lý",function(p){return p.nhom==="SALE"||(p.giaGoc&&p.giaGoc>p.gia);}]]
-    .filter(function(n){return SAN_PHAM.some(n[2]);});
-  var nbT=document.getElementById("nb-tabs"),nbL=document.getElementById("nb-luoi");
-  function nbChon(n,b){nbT.querySelectorAll(".tab").forEach(function(x){x.classList.toggle("chon",x===b);});
+  var NB=[["moi","Hàng mới về",function(p){return p.moi;}],["ban","Bán chạy",banChay],["sale","Sale – Thanh lý",function(p){return p.nhom==="SALE"||(p.giaGoc&&p.giaGoc>p.gia);}]];
+  var nbT=document.getElementById("nb-tabs"),nbL=document.getElementById("nb-luoi"),nbDang="";
+  function veNoiBat(){
+    var co=NB.filter(function(n){return SAN_PHAM.some(n[2]);});
+    document.getElementById("noi-bat-khoi").classList.toggle("an",!co.length);if(!co.length)return;
+    if(!co.some(function(n){return n[0]===nbDang;}))nbDang=co[0][0];
+    nbT.querySelectorAll(".tab").forEach(function(x){x.remove();});
+    co.forEach(function(n){var b=document.createElement("button");b.type="button";b.className="tab"+(n[0]===nbDang?" chon":"");b.textContent=n[1];b.onclick=function(){nbDang=n[0];veNoiBat();};nbT.appendChild(b);});
     nbL.innerHTML="";nbL.classList.remove("nb-luoi");void nbL.offsetWidth;nbL.classList.add("nb-luoi");
-    SAN_PHAM.filter(n[2]).slice(0,8).forEach(function(p){nbL.appendChild(the(p));});}
-  NB.forEach(function(n,i){var b=document.createElement("button");b.className="tab";b.textContent=n[1];b.onclick=function(){nbChon(n,b);};nbT.appendChild(b);if(!i)nbChon(n,b);});
-  if(!NB.length)document.getElementById("noi-bat-khoi").remove();
+    SAN_PHAM.filter(co.filter(function(n){return n[0]===nbDang;})[0][2]).slice(0,innerWidth<700?4:8).forEach(function(p){nbL.appendChild(the(p));});
+  }
 
   // Hiện dần khi cuộn
   var quan=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("da-hien");quan.unobserve(e.target);}});},{rootMargin:"0px 0px -40px 0px"}):null;
@@ -694,17 +751,20 @@ footer{background:var(--xanh-dam);color:#cfe0f5;margin-top:34px}
       .then(function(r){return r.json();}).then(function(j){if(j&&j.ok)xong();else quaZalo();}).catch(quaZalo);
   };});
 
-  ve();
-  window.__quan();
+  function veHet(){veTabs();veONhom();veNoiBat();veCombo();ve();
+    document.querySelectorAll(".bn-gia").forEach(function(e){var p=timMa(e.dataset.ma);e.textContent=p&&p.gia?" · Từ "+tien(p.gia):"";});
+    if(hien&&lop.classList.contains("mo")){var g=document.getElementById("ct-gia");g.textContent=hien.gia?"Giá lẻ: "+tien(hien.gia):"Giá: Liên hệ";g.className="gia"+(hien.gia?"":" lh");}
+    window.__quan();}
+  document.querySelectorAll("#o-nhom,#noi-bat-khoi,#combo-khoi,.cam-ket,#gioi-thieu").forEach(function(e){e.classList.add("cho-hien");});
+  veHet();
   // Công trình đã làm
   var ct=window.CONG_TRINH||[];
   if(ct.length){var k=document.getElementById("cong-trinh");k.classList.remove("an");
     k.querySelector(".luoi").innerHTML=ct.map(function(c){var a=(c.anh||[])[0];
       return '<article class="the">'+(a?'<div class="the-anh"><img loading="lazy" src="img/cong-trinh/'+a+'.jpg" alt="'+c.ten+'"></div>':'')+
         '<div class="the-noi"><div class="ma">'+c.ten+'</div><div class="loai">'+(c.diaChi||"")+(c.mau?' · Mẫu: '+c.mau:'')+'</div></div></article>';}).join("");}
-  var h=decodeURIComponent(location.hash.slice(1));
-  if(/^nhom=/.test(h)){var nb=tabs.querySelector('.tab[data-ma="'+h.slice(5)+'"]');if(nb){nb.click();document.getElementById("danh-sach").scrollIntoView();}}
-  else if(h)SAN_PHAM.forEach(function(p){if(p.ma===h)mo(p);});
+  docDiaChi();
+  layGiaMoi(veHet);
 })();
 </script>
 </body>

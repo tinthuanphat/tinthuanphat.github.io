@@ -26,7 +26,8 @@ function apiGia(route) {
   const dl = /^tk-/.test(d.token || ''), ttp = d.token === 'tk-ttp';
   if (d.a === 'sp') r = { sp: [{ ma: 'CK30', tinh: 'con', ton: dl ? 7 : undefined, giaDl: ttp ? 3255000 : undefined }, { ma: 'CK32', tinh: 'het' }], nhom: [], lienHe: { zaloKhach: '0788696819', hotline: '0788 696 819' } };
   else if (d.a === 'dangNhap') r = (d.u === 'dl' && d.p === 'dung') ? { ten: 'ĐL Thử', token: 'tk-dl', giaSi: false } : (d.u === 'ttp' && d.p === 'dung') ? { ten: 'TTP', token: 'tk-ttp', giaSi: true } : { loi: 'Sai tên đăng nhập hoặc mật khẩu' };
-  else if (d.a === 'don') r = { maDon: 'TT-THU-1', dong: d.dong.map(g => ({ ma: g.ma, sl: g.sl })) };
+  else if (d.a === 'don') r = { maDon: 'TT-THU-1', daBao: /daBao/.test(d.kh.ghi), dong: d.dong.map(g => ({ ma: g.ma, sl: g.sl })) };
+  else if (d.a === 'traDon') r = { don: d.ds.filter(x => /901234567$/.test(x.sdt.replace(/\D/g, ''))).map(x => ({ ma: x.ma, luc: Date.now(), loai: 'Khách lẻ', tt: 'Đang giao', tong: 9300000, dong: [{ ma: 'CK30', sl: 2 }] })) };
   else if (d.a === 'donToi') r = { don: [] };
   else if (d.a === 'tin') r = { tin: [] };
   else if (d.a === 'yeuCau') r = { ok: true };
@@ -46,7 +47,8 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
 (async () => {
   const s = await mayChu(); const BASE = 'http://localhost:' + s.address().port + '/';
   const b = await chromium.launch();
-  for (const may of [{ ten: 'Điện thoại', vp: { width: 390, height: 844 }, mobile: true }, { ten: 'Máy tính', vp: { width: 1366, height: 800 } }]) {
+  const chiMay = process.argv[2];   // node kiem-tra/kiem-tra.js "Máy tính" để chạy riêng một loại máy
+  for (const may of [{ ten: 'Điện thoại', vp: { width: 390, height: 844 }, mobile: true }, { ten: 'Máy tính', vp: { width: 1366, height: 800 } }].filter(m => !chiMay || m.ten === chiMay)) {
     const ctx = await b.newContext({ viewport: may.vp, isMobile: !!may.mobile, hasTouch: !!may.mobile, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
     await ctx.route(/script\.google\.com/, apiGia);
     await ctx.route(/zalo\.me|googleusercontent|google\.com\/maps|fonts\.g/, r => r.fulfill({ status: 204, body: '' }));
@@ -56,7 +58,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) loiTrang.push(m.text()); });
     p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(BASE)) loiTrang.push(r.status() + ' ' + r.url().replace(BASE, '/')); });
     const T = may.ten + ' · ';
-    const tai = async (u) => { await p.goto(BASE + u, { waitUntil: 'networkidle' }); await p.waitForTimeout(300); };
+    const tai = async (u) => { if (u.includes('#')) await p.goto('about:blank'); await p.goto(BASE + u, { waitUntil: 'networkidle' }); await p.waitForTimeout(300); };
     const tran = async () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
     /* ----- Các trang mở được, không tràn ngang, ảnh không hỏng ----- */
@@ -71,21 +73,39 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
 
     /* ----- Catalogue ----- */
     await muc(T + 'Catalogue: tìm "lavabo" không dấu ra đúng mẫu', async () => {
-      await tai(''); await p.fill('#tim', 'lavabo');
+      await tai(''); phai(await p.locator('#on-luoi .on').count() >= 8 && await p.locator('#danh-sach .the').count() === 0, 'Trang chủ không hiện ô nhóm hàng'); await p.fill('#tim', 'lavabo');
       const n = await p.locator('#danh-sach .the').count(); phai(n > 0, 'Không ra mẫu nào');
       const ma = await p.locator('#danh-sach .the').allInnerTexts(); phai(ma.every(t => /lavabo|LT|LD|LB|LV/i.test(t)), 'Có mẫu không phải lavabo');
       await p.fill('#tim', 'xyzkhongco'); phai(await p.locator('#danh-sach .the').count() === 0, 'Tìm bậy vẫn ra mẫu');
-      await p.fill('#tim', '');
+      await p.fill('#tim', ''); phai(await p.locator('#o-nhom').isVisible(), 'Xóa ô tìm không về trang chủ');
+    });
+    await muc(T + 'Catalogue: bấm ô nhóm hàng, nút Quay lại về trang chủ, menu cuộn tới mục', async () => {
+      await tai(''); await p.locator('.on', { hasText: 'Lavabo' }).click(); await p.waitForTimeout(200);
+      phai(/nhom=LVB/.test(p.url()) && await p.locator('#danh-sach .the').count() === 10 && await p.locator('#banner').isHidden(), 'Không mở đúng nhóm Lavabo');
+      await p.locator('#danh-sach .the-anh').first().click(); await p.goBack(); await p.waitForTimeout(300);
+      phai(await p.locator('#lop.mo').count() === 0 && /nhom=LVB/.test(p.url()), 'Quay lại từ mẫu không về nhóm');
+      await p.locator('.menu a', { hasText: 'Tin tức' }).click(); await p.waitForTimeout(900);
+      phai(await p.locator('#tin-tuc').isVisible(), 'Menu Tin tức không mở được khi đang xem nhóm');
+      await p.goBack(); await p.waitForTimeout(300); phai(/nhom=LVB/.test(p.url()) && await p.locator('#danh-sach .the').count() === 10, 'Quay lại không về nhóm');
+    });
+    await muc(T + 'Giá sửa trong Google Sheets hiện trên web, trang sản phẩm, bảng giá', async () => {
+      await p.evaluate(() => localStorage.removeItem('ttp_gia')); await p.route(/script\.google\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sp: [{ ma: 'CK30', gia: 4111000, tinh: 'het' }, { ma: 'CK66', an: true }, { ma: 'MOI1', ten: '<b>Mới</b>', nhom: 'LVB', gia: 5000, anh: ['x'.repeat(30)] }], nhom: [] }) }));
+      try {
+      await tai('#sp'); const t = await p.textContent('#danh-sach'); phai(/4\.111\.000/.test(t) && !/CK66/.test(t), 'Web chưa theo Sheets'); phai(/<b>Mới<\/b>/.test((await p.locator('#tim').fill('MOI1'), await p.textContent('#danh-sach'))), 'Mẫu mới từ Sheets không hiện');
+      await tai('sp/CK30.html'); phai(/4\.111\.000/.test(await p.textContent('#gia')) && /hết hàng/.test(await p.textContent('#tinh')), 'Trang sản phẩm chưa theo Sheets');
+      await tai('bang-gia.html'); phai(/4\.111\.000/.test(await p.textContent('#trang')), 'Bảng giá chưa theo Sheets');
+      } finally { await p.unroute(/script\.google\.com/); await p.evaluate(() => localStorage.removeItem('ttp_gia')); }
+      loiTrang = loiTrang.filter(l => !/x{30}/.test(l));   // ảnh của mẫu thử không có thật
     });
     await muc(T + 'Catalogue: lọc theo khoảng giá', async () => {
-      await tai(''); const tong = await p.locator('#danh-sach .the').count();
+      await tai('#sp'); const tong = await p.locator('#danh-sach .the').count();
       await p.locator('#loc-gia .tab', { hasText: 'Trên 5 triệu' }).click();
       const n = await p.locator('#danh-sach .the').count(); phai(n > 0 && n < tong, 'Lọc "Trên 5 triệu" ra ' + n + '/' + tong + ' mẫu');
       phai(/CK99/.test(await p.textContent('#danh-sach')), 'Thiếu CK99 (5.880.000)');
       await p.locator('#loc-gia .tab', { hasText: 'Mọi mức giá' }).click();
     });
     await muc(T + 'Catalogue: mở xem nhanh, chuyển ảnh, đóng bằng Esc', async () => {
-      await tai(''); await p.locator('#danh-sach .the .the-anh').first().click();
+      await tai('#sp'); await p.locator('#danh-sach .the .the-anh').first().click();
       phai(await p.locator('#lop.mo').count() === 1, 'Không mở được xem nhanh');
       const ma = await p.textContent('#ct-ma'); phai(ma && ma.trim(), 'Thiếu mã sản phẩm');
       await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -165,13 +185,29 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     });
     await muc(T + 'App: đặt hàng gửi lên Sheets, lưu đơn, mở Zalo', async () => {
       await p.fill('#kh-ten', 'Khách Thử'); await p.fill('#kh-sdt', '0901 234 567'); await p.fill('#kh-dc', 'Cao Lãnh');
-      await p.evaluate(() => datHang()); await p.waitForTimeout(1500);
-      const don = daGui.filter(d => d.a === 'don').pop(); phai(don && don.kh.ten === 'Khách Thử' && !don.token, 'Đơn gửi lên sai: ' + JSON.stringify(don));
+      const truoc = daGui.filter(d => d.a === 'don').length; await p.evaluate(() => { datHang(); datHang(); }); await p.waitForTimeout(700);
+      phai(await p.locator('.xong-don').isVisible(), 'Không hiện khung đặt xong'); await p.waitForTimeout(800);
+      phai(daGui.filter(d => d.a === 'don').length === truoc + 1, 'Bấm 2 lần tạo 2 đơn');
+      const don = daGui.filter(d => d.a === 'don').pop(); phai(don.idd && don.dong[0].gia === 4650000, 'Đơn thiếu mã gửi / giá'); phai(don && don.kh.ten === 'Khách Thử' && !don.token, 'Đơn gửi lên sai: ' + JSON.stringify(don));
       phai(!(await p.locator('#tab-don').getAttribute('class')).includes('an'), 'Không chuyển sang tab Đơn hàng');
       phai(/TT-THU-1/.test(await p.textContent('#ds-don')), 'Không thấy đơn vừa đặt');
       phai(await p.textContent('#dem') === '0' || await p.locator('#dem.an').count() === 1, 'Giỏ chưa được làm trống');
       const chep = await p.evaluate(() => navigator.clipboard.readText()).catch(() => '');
       phai(/ĐƠN HÀNG TÍN THUẬN PHÁT/.test(chep) && /9\.300\.000/.test(chep), 'Nội dung chép sang Zalo sai: ' + chep.slice(0, 80));
+    });
+    await muc(T + 'App: đã có email báo đơn thì không tự mở Zalo; mạng lỗi gửi lại vẫn cùng mã gửi', async () => {
+      await tai('app/'); await p.evaluate(() => { themGio('CK30'); moTab('gio'); }); await p.fill('#kh-ghi', 'daBao');
+      let chan = 1; const ma = []; await p.route(/script\.google\.com/, r => { const d = JSON.parse(r.request().postData()); if (d.a === 'don') { ma.push(d.idd); if (chan) { chan = 0; return r.abort(); } } return r.fallback(); });
+      await p.click('#nut-dat'); await p.waitForTimeout(400); phai(/không bị trùng/.test(await p.textContent('#bao')) && await p.isEnabled('#nut-dat'), 'Lỗi mạng mà không báo gửi lại');
+      await p.click('#nut-dat'); await p.waitForTimeout(500); phai(ma.length === 2 && ma[0] === ma[1], 'Mã gửi khác nhau: ' + ma);
+      phai(/Cửa hàng đã nhận đơn/.test(await p.textContent('.xong-don')), 'Không báo cửa hàng đã nhận'); await p.waitForTimeout(1200); phai(/\/app\//.test(p.url()), 'Tự rời trang sang Zalo');
+      await p.unroute(/script\.google\.com/); await p.evaluate(() => dongChiTiet());
+    });
+    await muc(T + 'App: khách lẻ thấy tình trạng đơn, tra đơn bằng mã + số điện thoại', async () => {
+      await tai('app/'); await p.evaluate(() => moTab('don')); await p.waitForTimeout(500);
+      phai(/Đang giao/.test(await p.textContent('#ds-don .tt')) && await p.locator('#ds-don .don').first().locator('.buoc .qua').count() === 3, 'Đơn trên máy chưa cập nhật tình trạng');
+      await p.fill('#tra-ma', 'TT-9'); await p.fill('#tra-sdt', '0901234567'); await p.locator('#khung-tra button').click(); await p.waitForTimeout(400); phai(/TT-9[\s\S]*Đang giao/.test(await p.textContent('#kq-tra')), 'Tra đúng không ra đơn');
+      await p.fill('#tra-sdt', '0900000000'); await p.locator('#khung-tra button').click(); await p.waitForTimeout(400); phai(/Không thấy đơn/.test(await p.textContent('#kq-tra')), 'Sai số vẫn ra đơn');
     });
     await muc(T + 'App: form "Nhận báo giá" gửi lên Sheets', async () => {
       await p.evaluate(() => moTab('home')); await p.fill('#yc-ten', 'Chị Thử'); await p.fill('#yc-sdt', '0907654321');
