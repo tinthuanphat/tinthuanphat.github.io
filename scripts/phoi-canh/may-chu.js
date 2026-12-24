@@ -1,0 +1,3 @@
+const http=require('http'),fs=require('fs'),path=require('path');const G='/home/user/tinthuanphat.github.io';
+const L={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+module.exports=()=>new Promise(k=>{const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';let f=p.startsWith('/__t/')?'/tmp/w/'+p.slice(5):path.join(G,p);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':L[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,()=>k(s))});

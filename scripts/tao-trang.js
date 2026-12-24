@@ -34,6 +34,7 @@ var ngayCu = {}, ngay = {}, soDoi = 0;
 try { fs.readFileSync(path.join(GOC, "sitemap.xml"), "utf8").replace(/<loc>([^<]*)<\/loc><lastmod>([^<]*)</g, function(_, l, n){ ngayCu[l] = n; }); } catch (e) {}
 
 TAT_CA.forEach(function(p){
+  var k360 = p.nhom === "LVB" ? "lvb" : p.nhom === "TIEU" ? "ut" : "bc";   // món nào trong Phối cảnh 360°
   var anDi = D.SAN_PHAM.indexOf(p) < 0;
   var nhom = tenNhom(p.nhom), url = WEB + "sp/" + file(p.ma), anh0 = p.anh[0][0];
   var moTa = tieuDe(p) + " – " + nhom + ". " + (p.gia ? "Giá bán lẻ " + tien(p.gia) + ". " : "") + (p.mota || "") + (p.kt ? " Kích thước " + p.kt + "." : "");
@@ -67,7 +68,7 @@ TAT_CA.forEach(function(p){
     (D.CO_MAU.indexOf(p.ma) >= 0 ? '<p class="mau">✓ Có mẫu trưng bày tại cửa hàng</p>' : '') +
     '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi shop qua Zalo</a>' +
     '<a class="nut goi" href="tel:' + D.ZALO + '">Gọi ' + esc(D.HOTLINE) + '</a>' +
-    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + (p.nhom === "LVB" ? "lvb" : "bc") + '=' + encodeURIComponent(p.ma) + '&amp;xem=' + (p.nhom === "LVB" ? "lvb" : "bc") + '">Xem trong phòng tắm 360°</a>' : '') +
+    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + k360 + '=' + encodeURIComponent(p.ma) + '&amp;xem=' + k360 + '">Xem trong phòng tắm 360°</a>' : '') +
     '<a class="nut xanh" href="../app/#xem=' + encodeURIComponent(p.ma) + '">Đặt hàng trong app</a>' +
     '<button class="nut zalo" type="button" id="chia">Gửi link qua Zalo</button>' +
     '<button class="nut trang" type="button" onclick="themSoSanh(\'' + esc(p.ma) + '\')">+ So sánh</button></div>' +

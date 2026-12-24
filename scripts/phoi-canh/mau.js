@@ -2,7 +2,7 @@
    Mỗi mẫu dựng theo kích thước thật (mm) và dáng nhìn từ ảnh sản phẩm: các mặt cắt ngang xếp chồng từ dưới lên rồi nối mượt.
    Thêm mẫu mới: thêm 1 dòng vào BON_CAU hoặc LAVABO với đúng mã trong san-pham.js. Mẫu chưa có dòng riêng thì dùng dáng mặc định của nhóm.
    Trục toạ độ: x ngang, y cao, z = 0 là mặt tường, z dương ra phía trước. Đơn vị mét. */
-import * as T from "./thu-vien/three-ttp.min.js";
+import * as T from "/__t/xp/three.js";
 
 /* ---------- Dựng khối từ mặt cắt: [y, sau, trước, nửa rộng, mũ trước, mũ sau, nghiêng] ----------
    Mũ 2 = bầu dục, càng lớn càng vuông. */
@@ -30,8 +30,8 @@ function muot(khoa, chia) {
   }
   kq.push(khoa[n - 1]); return kq;
 }
-export function khoi(khoa, { N = 96, chia = 6, nhan = .55, kin = [true, true] } = {}) {
-  const ds = muot(khoa, chia), vt = [], ix = [];
+export function khoi(khoa, { N = 200, chia: chia0 = 6, nhan = .55, kin = [true, true] } = {}) {
+  const chia = chia0 * 2, ds = muot(khoa, chia), vt = [], ix = [];
   ds.forEach(m => vt.push(...vong(m, N, nhan)));
   for (let r = 0; r < ds.length - 1; r++) for (let i = 0; i < N; i++) {
     const a = r * N + i, b = r * N + (i + 1) % N, c = a + N, d = b + N;
@@ -55,9 +55,9 @@ function tam(y0, day, b, f, w, nF, nB, bo = .006, vom = 0) {
   if (vom) ds.push(o(y0 + day + vom * .6, w * .4), o(y0 + day + vom, w * .8));
   return ds;
 }
-function ong(diem, r, v) { return luoi(new T.TubeGeometry(new T.CatmullRomCurve3(diem.map(d => new T.Vector3(...d))), 40, r, 14), v); }
-function tru(r1, r2, h, v, x, y, z) { const m = luoi(new T.CylinderGeometry(r1, r2, h, 40), v); m.position.set(x, y, z); return m; }
-function hop(x, y, z, r, v) { return luoi(new T.RoundedBoxGeometry(x, y, z, 4, r), v); }
+function ong(diem, r, v) { return luoi(new T.TubeGeometry(new T.CatmullRomCurve3(diem.map(d => new T.Vector3(...d))), 80, r, 28), v); }
+function tru(r1, r2, h, v, x, y, z) { const m = luoi(new T.CylinderGeometry(r1, r2, h, 72), v); m.position.set(x, y, z); return m; }
+function hop(x, y, z, r, v) { return luoi(new T.RoundedBoxGeometry(x, y, z, 6, r), v); }
 
 /* ---------- Bồn cầu ----------
    kt: [dài, rộng, cao] mm. hr: cao vành (mm). td: sâu két. than: mặt cắt thân [y/hr, sau/dài, trước/dài, rộng/rộng, mũ trước, mũ sau].
@@ -171,6 +171,7 @@ function voi(cao, tam, v) { // vòi 1 cần: cao = độ cao miệng vòi, tam =
   const can = tru(.0045, .0055, .075, v.kim, 0, cao + .044, -.004); can.rotation.x = .28; g.add(can, tru(r, r, .014, v.kim, 0, cao + .006, 0));
   return g;
 }
+function loVoi(v, x, y, z) { const m = luoi(new T.CylinderGeometry(.0165, .0165, .0012, 48), v.den); m.position.set(x, y + .0002, z); return m; }   // lỗ chờ vòi trên chậu
 function xaDay(v, x, y, z) { const g = new T.Group(); g.add(tru(.028, .028, .004, v.crom, 0, 0, 0), tru(.019, .02, .006, v.crom, 0, .003, 0)); g.position.set(x, y, z); return g; }
 export function dungLavabo(ma, v) {
   const s = LAVABO[ma] || LAVABO.LT04, G = new T.Group(); G.name = ma;
@@ -186,7 +187,7 @@ export function dungLavabo(ma, v) {
       ds = [o(0, q, .01), o(.003, q, .003), o(.012, q + (1 - q) * .15), o(H * .5, q + (1 - q) * .62), o(H - .006, 1), o(H - .001, 1, .002), o(H, 1, .006), o(H, 1, t, 0, le), o(H - .006, 1, t + .004, 0, le + .002),
         o(H * .5, .98, t + .006, 0, le + .008), o(.045, .92, t + .012, 0, le + .012), o(.030, .86, t + .03, 0, le + .02), o(.024, .3, 0, 0, s.voi === "chau" ? .03 : 0), o(.022, .14, 0, 0, 0)]; }
     G.add(luoi(khoi(ds, { nhan: .5, chia: 8 }), v.su), xaDay(v, 0, s.chen ? .040 : .026, s.voi === "chau" ? .02 : 0));
-    if (s.voi === "chau") { const f = voi(.135, .125, v); f.position.set(0, H, -h + .050); G.add(f); }
+    if (s.voi === "chau") { const f = voi(.135, .125, v); f.position.set(0, H, -h + .050); G.add(f, loVoi(v, 0, H, -h + .050)); }
     else { const f = voi(H + .13, .15, v); f.position.set(0, 0, -h - .045); G.add(f); }
     G.userData = Object.assign(u, { mat: 0 }); return G;
   }
@@ -194,7 +195,7 @@ export function dungLavabo(ma, v) {
     const h = D / 2, n = s.n, o = (y, l, le = 0, m = n) => [y, -h + l + le, h - l, w - l, m, m];
     const ds = [o(.001, .004), o(.008, 0), o(.017, .004), o(.021, .014), o(.020, .034, .05), o(.010, .046, .062), o(-.03, .062, .062), o(-.09, .10, .05), o(-.135, .16, .02), o(-.145, .19, 0)];
     G.add(luoi(khoi(ds, { nhan: .55, chia: 8, kin: [false, true] }), v.su), xaDay(v, 0, -.142, .012));
-    const f = voi(.125, .125, v); f.position.set(0, .020, -h + .052); G.add(f);
+    const f = voi(.125, .125, v); f.position.set(0, .020, -h + .052); G.add(f, loVoi(v, 0, .021, -h + .052));
     const r = tru(.011, .011, .003, v.crom, 0, -.018, h * -.62); r.rotation.x = Math.PI / 2 - .5; G.add(r);
     G.userData = Object.assign(u, { mat: 0 }); return G;
   }
@@ -206,7 +207,7 @@ export function dungLavabo(ma, v) {
     : [[-H, .03, D * .50, w * .30, 2.2, 3], [-H + .008, .015, D * .56, w * .38, 2.2, 3.5], [-H * .7, .004, D * .74, w * .64, nF, 5], [-H * .35, .002, D * .92, w * .90, nF, nB], [-.03, .002, D * .99, w * .99, nF, nB], [-.010, .002, D, w, nF, nB], [-.002, .002, D - .003, w - .003, nF, nB], [.001, .004, D - .012, w - .012, nF, nB],
        [-.002, .118, D - .034, w - .040, 2, 2.6], [-.012, .124, D - .044, w - .050, 2, 2.6], [-H * .38, .135, D - .07, w - .085, 2, 2.4], [-H * .68, .165, D - .13, w * .42, 2, 2.2], [-H * .76, .20, D - .19, .04, 2, 2]];
   G.add(luoi(khoi(ds, { nhan: k, chia: 8 }), v.su), xaDay(v, 0, vg ? -H + .018 : -H * .74, vg ? .225 : .218));
-  const f = voi(.125, .125, v); f.position.set(0, 0, .058); G.add(f);
+  const f = voi(.125, .125, v); f.position.set(0, 0, .058); G.add(f, loVoi(v, 0, .001, .058));
   const rn = tru(.011, .011, .004, v.crom, 0, vg ? -.028 : -.032, vg ? .128 : .132); rn.rotation.x = Math.PI / 2 - .12; G.add(rn);
   if (s.chan) {
     const d = s.kc[0] / 1000, cw = s.kc[1] / 2000, ch = s.kc[2] / 1000, y0 = -H + .03;
@@ -216,10 +217,34 @@ export function dungLavabo(ma, v) {
       ? [[y0 - ch, .003, d * .66, cw * .66, 8, 9], [y0 - ch + .006, .002, d * .70, cw * .70, 8, 9], [y0 - ch * .5, .002, d * .86, cw * .86, 8, 9], [y0, .002, d, cw, 8, 9]]
       : [[y0 - ch, .02, d * .30, cw * .16, 2, 3], [y0 - ch + .008, .006, d * .42, cw * .30, 2, 4], [y0 - ch * .75, .002, d * .62, cw * .58, 2.1, 6], [y0 - ch * .35, .002, d * .84, cw * .84, 2.2, 7], [y0, .002, d * 1.05, cw, 2.2, 7]];
     G.add(luoi(khoi(c, { nhan: .4 }), v.su));
-  } else { // không chân: thấy ống xả crôm
-    G.add(tru(.016, .016, .10, v.crom, 0, -H - .045, .20), tru(.030, .030, .09, v.crom, 0, -H - .125, .20));
-    G.add(ong([[0, -H - .11, .19], [0, -H - .105, .12], [0, -H - .105, .003]], .014, v.crom)); const e = tru(.03, .03, .006, v.crom, 0, -H - .105, .004); e.rotation.x = Math.PI / 2; G.add(e);
   }
   G.userData = u; return G;
 }
-export const coMau3D = ma => !!(BON_CAU[ma] || LAVABO[ma]);
+
+/* ---------- Bồn tiểu nam ----------
+   kt: [sâu, rộng, cao] mm. sauTren: phần nhô ở mép trên. nT, nD: độ vuông trên, dưới. tam: chỗ rộng nhất (0 trên, 1 dưới). thon: đầu trên hẹp lại. tai: rộng tai bắt vít.
+   Gốc: mặt tường, y = 0 là đáy sứ. */
+const BON_TIEU = {
+  UT14: { kt: [262, 322, 730], sauTren: .74, nT: 9, nD: 2.0, tam: .70, thon: .04, tai: .17, vien: .026, mep: .030 },
+  UT15: { kt: [267, 335, 580], sauTren: .60, nT: 7, nD: 2.7, tam: .62, thon: .10, tai: .19, vien: .030, mep: .055 },
+  UT01: { kt: [245, 270, 390], sauTren: .52, nT: 2.1, nD: 2.1, tam: .60, thon: .10, tai: .115, vien: .022, mep: .030 }
+};
+export function dungBonTieu(ma, v) {
+  const s = BON_TIEU[ma] || BON_TIEU.UT15, G = new T.Group(); G.name = ma;
+  const D = s.kt[0] / 1000, W = s.kt[1] / 1000, C = s.kt[2] / 1000, tc = .036, H = C - tc, w = W / 2, bo = s.nT < 3;
+  const muot3 = t => t * t * (3 - 2 * t), sau = t => D * (s.sauTren + (1 - s.sauTren) * muot3(Math.min(1, Math.max(0, t))));
+  // mặt cắt song song với tường: đi từ tường ra mép trước rồi lõm vào lòng bồn
+  const o = (d, l, tr = 0) => [d, l + tr, H - l, w - l, s.nD, s.nT], m = s.mep, e = s.vien;
+  const ds = [bo ? o(.0, .050) : o(0, .010), bo ? o(.10, .034) : o(.05, .004), bo ? o(.45, .010) : o(.5, 0), o(.86, 0), o(.955, .001), o(.985, .004), o(1, .011), o(1, e * .75, m * .5), o(.985, e, m * .8), o(.94, e + .005, m), o(.6, e + .014, m + .004), o(.34, e + .028, m + .010), o(.235, e + .052, m + .024), o(.21, w * .75, H * .3)];
+  const g = khoi(ds, { nhan: s.tam, chia: 8, kin: [true, true] }), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), d = p.getY(i), t = p.getZ(i) / H; p.setXYZ(i, x * (1 - s.thon * Math.pow(Math.max(0, 1 - t), 1.5)), H - p.getZ(i), d * sau(t)); }
+  g.computeVertexNormals(); G.add(luoi(g, v.su));
+  // tai bắt vít, lỗ cấp nước, lỗ thoát
+  const tw = s.tai / 2, ta = khoi([[bo ? -.075 : -.02, .002, .030, tw, 5, 9], [tc - .010, .002, .030, tw, 5, 9], [tc - .003, .003, .028, tw - .002, 5, 9], [tc, .006, .024, tw - .007, 5, 9]], { nhan: .5 }); ta.translate(0, H, 0); G.add(luoi(ta, v.su));
+  [-1, 1].forEach(d => { const k = tru(.0055, .0055, .002, v.den, d * (tw - .022), H + tc * .55, .0302); k.rotation.x = Math.PI / 2; G.add(k); });
+  G.add(tru(.016, .016, .0012, v.den, 0, H + (bo ? -.006 : .0008), sau(0) * .45));
+  const yl = H * (bo ? .34 : .27), zl = sau(1 - yl / H) * .212; for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3, r = i ? .015 : 0, k = tru(.0042, .0042, .003, v.den, r * Math.cos(a), yl + r * Math.sin(a), zl + .001); k.rotation.x = Math.PI / 2; G.add(k); }
+  G.add(luoi(khoi([[-.030, .035, .085, .025, 2, 2], [-.028, .034, .086, .026, 2, 2], [.012, .030, .092, .031, 2, 2], [.03, .025, .10, .04, 2, 2]], { nhan: .5 }), v.su));
+  G.userData = { loai: "tieu", cao: C, dai: D, rong: W }; return G;
+}
+export const coMau3D = ma => !!(BON_CAU[ma] || LAVABO[ma] || BON_TIEU[ma]);
