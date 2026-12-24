@@ -143,7 +143,7 @@ function datNhan() {   // chiếu điểm 3D ra màn hình theo hướng đang n
 
 /* ---------- Vẽ ---------- */
 var nhin = nhinDau(), vt = { x: 0, y: 0 }, tuXoay = false, can = false, luc = 0, keo = {}, soNgon = 0, xa = 0;
-function nhinDau() { var doc = canh.clientWidth < canh.clientHeight * .85; return { x: doc ? PHONG[chon.pc].lv * .235 : 0, y: doc ? -.25 : -.13, z: doc ? 1.12 : 1 }; }
+function nhinDau() { var doc = canh.clientWidth < canh.clientHeight * .85; return { x: doc ? PHONG[chon.pc].lv * .235 : 0, y: doc ? -.25 : canh.clientHeight < 420 ? -.22 : -.13, z: doc ? 1.12 : 1 }; }
 function rong() { var a = canh.clientWidth / Math.max(1, canh.clientHeight); return Math.min(1.45, a >= 1 ? 2 * Math.atan(Math.tan(.66) / Math.max(1, a / 1.35)) : 2 * Math.atan(Math.tan(.42) / a)) * nhin.z; }   // góc nhìn dọc
 function veLai() { if (!can) { can = true; requestAnimationFrame(ve); } }
 function ve(t) {
@@ -158,8 +158,12 @@ function ve(t) {
     if (tuXoay && !soNgon) { gocXoay += dt * 4.5; tiep = true; }
     if (!soNgon && Math.abs(vt.x) > .004) { gocXoay += vt.x; vt.x *= .93; tiep = true; }
     var n = ((Math.round(gocXoay) % SO_GOC) + SO_GOC) % SO_GOC, k = null; for (var d = 0; d < SO_GOC && !k; d++) k = khungXoay[(n + d) % SO_GOC] || khungXoay[(n - d + SO_GOC) % SO_GOC];
-    if (k) { var W = cv2.width, H = cv2.height, s = Math.min(W, H) * nhinSp.z, c = Math.max(W, H, s); x2.imageSmoothingQuality = "high"; x2.drawImage(k, 0, 0, 6, k.naturalHeight, 0, (H - s) / 2, (W - s) / 2 + 2, s); x2.drawImage(k, k.naturalWidth - 6, 0, 6, k.naturalHeight, (W + s) / 2 - 2, (H - s) / 2, (W - s) / 2 + 2, s);
-      if (H > s) { x2.drawImage(k, 0, 0, k.naturalWidth, 4, 0, 0, W, (H - s) / 2 + 2); x2.drawImage(k, 0, k.naturalHeight - 4, k.naturalWidth, 4, 0, (H + s) / 2 - 2, W, (H - s) / 2 + 2); } x2.drawImage(k, (W - s) / 2, (H - s) / 2, s, s); }
+    if (k) {   // ảnh vuông nằm giữa, nền phòng chụp kéo dài ra bốn phía cho kín khung (chừa chỗ cho hàng nút trên dưới)
+      var W = cv2.width, H = cv2.height, n0 = 40, m = k.nen, le = (canh.clientWidth < 860 ? 50 : 24) * W / canh.clientWidth, s = Math.min(W, H - 2 * le) * nhinSp.z, X = (W - s) / 2, Y = (H - s) / 2, a = Math.max(0, X), b = Math.max(0, Y);
+      if (!m) { m = k.nen = document.createElement("canvas"); m.width = m.height = n0; var xm = m.getContext("2d"); xm.imageSmoothingQuality = "high"; xm.drawImage(k, 0, 0, n0, n0); }
+      x2.imageSmoothingQuality = "high"; [[0, 1, 0, a + 1], [0, n0, X, s], [n0 - 1, 1, X + s - 1, a + 1]].forEach(function (u) { [[0, 1, 0, b + 1], [0, n0, Y, s], [n0 - 1, 1, Y + s - 1, b + 1]].forEach(function (v) { if (u[3] > 1 && v[3] > 1 && !(u[1] > 1 && v[1] > 1)) x2.drawImage(m, u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]); }); });
+      x2.drawImage(k, X, Y, s, s);
+    }
   }
   if (tiep) veLai();
 }

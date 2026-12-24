@@ -327,7 +327,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       const g = await p.evaluate(async () => { let r; const cu = window.guiZalo; window.guiZalo = o => { r = o; }; document.getElementById('n-gui').click(); window.guiZalo = cu; const t = await r.tep(); return { chu: r.chu, link: r.link, co: t.size, loai: t.type }; });
       phai(g.co > 20000 && g.loai === 'image/jpeg' && /pc=japandi/.test(g.link), 'Ảnh gửi Zalo không đúng: ' + JSON.stringify(g)); phai(!/3\.255\.000/.test(g.chu), 'Lộ giá đại lý');
       const ma = await p.evaluate(() => { localStorage.setItem('ttb_gio', '[]'); return [__pc.chon.bc, __pc.chon.lvb, __pc.chon.ut]; });
-      await p.click('#n-gio'); await p.waitForSelector('#tab-gio:not(.an)'); const t = await p.textContent('#ds-gio'); phai(ma.every(m => t.includes(m)), 'Giỏ thiếu mẫu'); await p.evaluate(() => localStorage.setItem('ttb_gio', '[]'));
+      await p.click('#n-gio'); await p.waitForSelector('#tab-gio:not(.an)'); const t = await p.textContent('#ds-gio'); phai(ma.filter(m => m !== 'CK32').every(m => t.includes(m)), 'Giỏ thiếu mẫu'); phai(!t.includes('CK32'), 'CK32 hết hàng mà vẫn vào giỏ'); await p.evaluate(() => localStorage.setItem('ttb_gio', '[]'));
     });
     await muc(T + 'App: đăng xuất xoá giá đại lý khỏi máy', async () => {
       await tai('app/'); await p.evaluate(() => dangXuat()); await p.waitForTimeout(800);
