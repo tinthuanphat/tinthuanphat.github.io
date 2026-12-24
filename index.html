@@ -443,7 +443,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
           <a class="nut nut-goi lk-goi an"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg>Gọi đặt hàng</a>
         </div>
         <div class="dong-nut phu2">
-          <a class="nut an" id="ct-360" style="background:#ffd34d;color:#3b2a00" href="app/phoi-canh.html">Xem trong phòng tắm 360°</a>
+          <a class="nut an" id="ct-360" style="background:#ffd34d;color:#3b2a00" href="app/phoi-canh.html">Mở 360° toàn màn hình</a>
           <a class="nut" id="ct-app" href="app/"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#gio"/></svg>Đặt trong app</a>
           <button class="nut nut-zl" type="button" id="ct-chia"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#chia"/></svg>Gửi Zalo</button>
           <button class="nut" type="button" id="ct-ss"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#can"/></svg>So sánh</button>
@@ -460,6 +460,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 <script src="hieu-ung.js"></script>
 <script src="so-sanh.js"></script>
 <script src="chia-se.js"></script>
+<script src="xem-360.js"></script>
 <script defer src="hoi-dap.js"></script>
 <script defer src="chat-bot.js"></script>
 <script>
@@ -517,7 +518,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
       (p.anh[1]?'<img class="anh-2" loading="lazy" alt="'+esc2(tieuDe(p))+' – '+p.anh[1][1]+'" src="'+nguonNho(p.anh[1][0])+'" onerror="__dp(this,\''+p.anh[1][0]+'\')">':'')+
       '<button class="xem-nhanh" type="button">Xem nhanh</button>'+
       '<span class="nhan-anh">'+a[1]+'</span>'+(p.tinh==="het"?'<span class="nhan-mau" style="background:#6b7280">Hết hàng</span>':coMau(p)?'<span class="nhan-mau">Có mẫu tại cửa hàng</span>':'<span class="so-anh">'+p.anh.length+' ảnh</span>')+
-      (p.nhom==="SALE"?'<span class="nhan-moi sale">SALE</span>':(p.moi?'<span class="nhan-moi">MỚI</span>':(banChay(p)?'<span class="nhan-moi" style="background:#e98a00">BÁN CHẠY</span>':'')))+'</div>'+
+      (p.nhom==="SALE"?'<span class="nhan-moi sale">SALE</span>':(p.moi?'<span class="nhan-moi">MỚI</span>':(banChay(p)?'<span class="nhan-moi" style="background:#e98a00">BÁN CHẠY</span>':'')))+nhan360(p)+'</div>'+
       '<div class="the-noi"><div class="ma">'+p.ma+(p.ten?' <small>'+esc2(p.ten)+'</small>':'')+'</div>'+
       '<div class="loai">'+tenNhom(p.nhom)+'</div>'+
       (p.gia?'<div class="gia">'+tien(p.gia)+(p.giaGoc&&p.giaGoc>p.gia?' <s class="gia-goc">'+tien(p.giaGoc)+'</s>':'')+'</div>':'<div class="gia lh">Giá: Liên hệ</div>')+
@@ -593,11 +594,11 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
     document.getElementById("ct-ss").onclick=function(){themSoSanh(p.ma);};
     document.getElementById("ct-chia").onclick=function(){
       guiZalo({tieuDe:tieuDe(p),chu:"Tín Thuận Phát – "+tieuDe(p)+" – "+(p.gia?tien(p.gia):"Giá liên hệ"),link:new URL(p.chiSheets?"app/#xem="+encodeURIComponent(p.ma):trang,location.href).href});};
-    dat(0);
+    dat(0);gan360(document.querySelector("#lop .hop-anh"),p,"");
     if(!khongDay){if(lop.classList.contains("mo"))history.replaceState(history.state,"","#"+p.ma);else history.pushState({ct:1},"","#"+p.ma);}
     lop.classList.add("mo");document.body.style.overflow="hidden";
   }
-  function an(){lop.classList.remove("mo");document.body.style.overflow="";}
+  function an(){dong360();lop.classList.remove("mo");document.body.style.overflow="";}
   function dong(){an();if(history.state&&history.state.ct)history.back();else history.replaceState(null,"",location.pathname+hashCua(chon));}
   // Đọc địa chỉ: #CK30 mở mẫu, #nhom=… / #sp mở danh sách, #tin-tuc… cuộn tới mục trên trang chủ
   function docDiaChi(){

@@ -108,7 +108,7 @@ function theSp(p){
   var gHtml = g ? '<div class="gia">'+tien(g)+'</div>'+(xemGiaDl()&&p.giaDl&&p.gia?'<div class="gia-cu">Lẻ '+tien(p.gia)+'</div>':(!laDL()&&p.giaGoc&&p.giaGoc>g?'<div class="gia-cu">'+tien(p.giaGoc)+'</div>':''))
                 : '<div class="gia lh">Liên hệ</div>';
   return '<div class="the"><div class="the-anh" role="button" tabindex="0" aria-label="Xem '+esc(p.ma)+'" onclick="xem(\''+esc(p.ma)+'\')">'+imgTag(p,0)+
-    (tt?'<span class="ton '+(tt.k==="con"?"":tt.k)+'">'+esc(tt.chu)+'</span>':'')+nhanThe(p)+'</div>'+
+    (tt?'<span class="ton '+(tt.k==="con"?"":tt.k)+'">'+esc(tt.chu)+'</span>':'')+nhanThe(p)+nhan360(p)+'</div>'+
     '<div class="the-noi"><div class="ma" onclick="xem(\''+esc(p.ma)+'\')">'+esc(p.ma)+'</div><div class="ten">'+esc(p.ten)+'</div>'+gHtml+
     '<button class="them" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\',this)">'+(tt&&tt.k==="het"?"Hết hàng":"+ Thêm vào giỏ")+'</button></div></div>';
 }
@@ -285,15 +285,15 @@ window.xem = function(ma, giuNguyen){
     (xemGiaDl()?'<div class="dl"><span>Giá đại lý</span><b>'+(p.giaDl?tien(p.giaDl):"Chưa có")+'</b></div>':'')+'</div>';
   var ton = tt ? '<div class="ton-hop '+(tt.k==="con"?"":tt.k)+'">'+(tt.k==="het"?"<b>Hết hàng</b> · liên hệ để hỏi ngày về":(laDL()&&p.ton!=null?"Kho còn <b>"+p.ton+"</b> cái":"<b>"+tt.chu+"</b>"))+'</div>'
              : (laDL()?'':'<div class="ghi">Đại lý đăng nhập để xem giá đại lý và số tồn.</div>');
-  $("chi-tiet").innerHTML='<div class="truot" id="truot">'+anh+'</div>'+(p.anh.length>1?'<div class="cham">Vuốt ngang để xem '+p.anh.length+' ảnh</div>':'')+
-    '<div class="tam-noi"><h3>'+esc(p.ma)+' <small style="color:var(--chu);font-size:16px">'+esc(p.ten)+'</small></h3>'+
+  var cu=giuNguyen&&$("ct-hinh")&&$("ct-hinh").dataset.ma===ma, dau=cu?"":'<div id="ct-hinh" data-ma="'+esc(ma)+'"><div class="truot" id="truot">'+anh+'</div>'+(p.anh.length>1?'<div class="cham">Vuốt ngang để xem '+p.anh.length+' ảnh</div>':'')+'</div>';
+  var noi='<div class="tam-noi"><h3>'+esc(p.ma)+' <small style="color:var(--chu);font-size:16px">'+esc(p.ten)+'</small></h3>'+
     '<div class="ghi" style="margin:2px 0 0">'+esc(nhomTen)+'</div>'+gia+ton+
     (p.vienM2?'<div class="m2"><b>Tính theo m²</b><div class="m2-hang"><input class="o" id="m2-so" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Số m²" oninput="tinhM2(\''+esc(p.ma)+'\')"><span>m²</span></div>'+
       '<div class="ghi" id="m2-kq">Khoảng '+p.vienM2+' viên / m²'+(giaBan(p)?' · ≈ '+tien(giaBan(p)*p.vienM2)+' / m²':'')+'. Nên mua dư 3–5% để bù hao hụt.</div>'+
       '<button class="nut nut-trang nut-rong an" id="m2-them" onclick="themM2(\''+esc(p.ma)+'\')"></button></div>':'')+
     (coMau(p)?'<div class="ton-hop">✓ Có mẫu trưng bày tại cửa hàng</div>':'')+
     (p.mota?'<p style="margin:8px 0;font-size:14px">'+esc(p.mota)+'</p>':'')+(p.kt?'<div style="font-size:14px"><b>Kích thước:</b> '+esc(p.kt)+'</div>':'')+
-    (linkPhoiCanh(p)?'<a class="nut nut-360" href="'+esc(linkPhoiCanh(p))+'">Xem trong phòng tắm 360°</a>':'')+
+    (linkPhoiCanh(p)?'<a class="nut nut-360" href="'+esc(linkPhoiCanh(p))+'">Mở phòng tắm 360° toàn màn hình</a>':'')+
     '<div class="tam-nut">'+
       '<button class="nut nut-xanh" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\',this)">+ Thêm vào giỏ</button>'+
       '<button class="nut nut-zalo" onclick="hoiZalo(\''+esc(p.ma)+'\')">Hỏi Zalo</button>'+
@@ -302,6 +302,8 @@ window.xem = function(ma, giuNguyen){
       '<button class="nut nut-trang" onclick="themSoSanh(\''+esc(p.ma)+'\')">'+bieuTuong("can")+' So sánh</button>'+
       '<button class="nut nut-trang nut-zl" onclick="chiaSeSp(\''+esc(p.ma)+'\')">'+bieuTuong("chia")+' Gửi link Zalo</button>'+
     '</div></div>';
+  if(cu) $("chi-tiet").querySelector(".tam-noi").outerHTML=noi;   // chỉ cập nhật giá, tồn: không mở lại hình 360° đang xem
+  else { $("chi-tiet").innerHTML=dau+noi; gan360($("ct-hinh"),p,"../"); }
   $("lop").classList.add("mo");
   if(!giuNguyen){ $("truot").scrollLeft=0; if(location.hash!=="#xem="+ma) history.pushState(null,"","#xem="+ma); }
   veTrangChu();
@@ -315,8 +317,8 @@ window.baoGiaZalo = function(ma){
   var p=timSp(ma);
   guiZalo({tieuDe:"Báo giá "+p.ma, chu:"Tín Thuận Phát – Chuyên Kinh Doanh TBVS\n"+dongBaoGia(p), link:linkSp(ma)});
 };
-window.dongChiTiet = function(){ $("lop").classList.remove("mo"); dangXem=null; if(location.hash.indexOf("#xem=")===0) history.back(); };
-window.addEventListener("popstate",function(){ if(location.hash.indexOf("#xem=")!==0){ $("lop").classList.remove("mo"); dangXem=null; } });
+window.dongChiTiet = function(){ dong360(); $("lop").classList.remove("mo"); dangXem=null; if(location.hash.indexOf("#xem=")===0) history.back(); };
+window.addEventListener("popstate",function(){ if(location.hash.indexOf("#xem=")!==0){ dong360(); $("lop").classList.remove("mo"); dangXem=null; } });
 
 function dongBaoGia(p){ // báo giá cho khách lẻ: luôn dùng giá lẻ
   return p.ma+" "+p.ten+"\nGiá bán lẻ: "+(p.gia?tien(p.gia):"Liên hệ")+(p.giaPhu?"\n"+p.giaPhu:"")+(p.kt?"\nKích thước: "+p.kt:"");

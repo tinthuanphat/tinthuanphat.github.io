@@ -294,6 +294,14 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       await tai('sp/LT04.html'); phai(await p.$('a[href="../app/phoi-canh.html?lvb=LT04"]'), 'Trang LT04 thiếu nút 360°');
       if (CO_GACH) await tai('sp/BM001.html'); phai(!CO_GACH || await p.$('a[href="../app/phoi-canh.html?gach=BM001"]'), 'Trang gạch BM001 thiếu nút 360°');
     });
+    await muc(T + 'Phối cảnh 360°: bấm hình từng mã là hiện 360° ngay ở app, catalogue, trang sản phẩm', async () => {
+      const khung = async (ma, k) => { const f = await (await p.waitForSelector('.k360 iframe')).contentFrame(); await f.waitForFunction(() => window.__pc && __pc.san, null, { timeout: 60000 }); phai(await f.evaluate(k => __pc.chon[k], k) === ma, 'Khung 360° không đúng mã ' + ma); phai(await f.$$eval('#ds .pc', e => e.length) === 8, 'Khung 360° thiếu 8 phong cách'); phai(await f.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'Khung 360° tràn ngang'); };
+      await tai('app/'); await p.evaluate(() => { moTab('sp'); }); await p.locator('.the-anh:visible:has(.nhan-360)').first().click(); const ma = await p.$eval('#ct-hinh', e => e.dataset.ma), k = await p.evaluate(m => { const n = SAN_PHAM.find(p => p.ma === m).nhom; return n === 'LVB' ? 'lvb' : n === 'TIEU' ? 'ut' : n === 'BONG' || n === 'GKS' ? 'gach' : 'bc'; }, ma);
+      await khung(ma, k); await p.$eval('.k360 iframe', f => { f.cu = 1; }); await p.evaluate(m => xem(m, true), ma); phai(await p.$eval('.k360 iframe', f => f.cu) === 1, 'Cập nhật giá làm mở lại hình 360°');
+      await p.click('.k360 [data-k=anh]'); phai(await p.isVisible('#truot') && !await p.$('.k360 iframe'), 'Không đổi sang ảnh chụp được'); await p.click('.k360 [data-k=phong]'); await p.click('.tam .dong-x'); await p.waitForTimeout(300); phai(!await p.$('.k360') && !/xem=/.test(p.url()), 'Đóng khung mà hình 360° còn chạy');
+      await tai('#LD02'); await khung('LD02', 'lvb'); phai(await tran() <= 1, 'Catalogue tràn ngang'); await p.click('#dong'); phai(!await p.$('.k360'), 'Đóng catalogue mà hình 360° còn chạy');
+      await tai('sp/CK32.html'); await khung('CK32', 'bc'); phai(await tran() <= 1, 'Trang sản phẩm tràn ngang');
+    });
     await muc(T + 'Phối cảnh 360°: đủ 8 phong cách, mọi mẫu dựng được, xoay và đổi góc nhìn', async () => {
       await tai('app/'); await p.evaluate(() => { localStorage.removeItem('ttb_phoi'); xem('CK32'); });
       phai(await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?bc=CK32', 'Chi tiết CK32 thiếu nút 360°');

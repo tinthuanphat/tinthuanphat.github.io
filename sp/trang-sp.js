@@ -13,6 +13,7 @@ function dp(img,id){ if(/\.webp/.test(img.src)){ img.src="../img/"+id+".jpg"; re
     g.innerHTML=p.gia?"Giá lẻ: "+tien(p.gia)+(p.giaGoc&&p.giaGoc>p.gia?" <s>"+tien(p.giaGoc)+"</s>":""):"Giá: Liên hệ";
     if(tt) tt.textContent={con:"Còn hàng",it:"Sắp hết hàng",het:"Tạm hết hàng, liên hệ để hỏi ngày về"}[p.tinh]||"";
   }
+  var sp=(window.SAN_PHAM||[]).filter(function(x){return x.ma===ma;})[0]; if(sp&&window.gan360) gan360(document.querySelector(".sp .anh"),sp,"../");
   veGia(); if(window.layGiaMoi) layGiaMoi(veGia);
   var c=document.getElementById("chia");
   if(c) c.onclick=function(){
