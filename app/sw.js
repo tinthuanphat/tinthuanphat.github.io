@@ -1,6 +1,6 @@
 /* Bộ nhớ đệm để app mở nhanh và xem được khi mạng yếu. Đổi BAN khi sửa file. */
-var BAN = "ttp-app-v14";
-var VO = ["./", "index.html", "bao-gia.html", "bao-gia-si.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon.png", "../san-pham.js", "../so-sanh.js", "../chia-se.js"];
+var BAN = "ttp-app-v15";
+var VO = ["./", "index.html", "bao-gia.html", "bao-gia-si.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon.png", "../san-pham.js", "../so-sanh.js", "../chia-se.js", "../chat-bot.js", "../img/be-ttp.webp", "../img/be-ttp-mat.webp", "../img/be-ttp-chao.webp"];
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(BAN).then(function(c){ return c.addAll(VO); })); self.skipWaiting(); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){return k!==BAN;}).map(function(k){return caches.delete(k);})); })); self.clients.claim(); });
 self.addEventListener("fetch", function(e){

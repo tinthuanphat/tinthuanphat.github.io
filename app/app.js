@@ -590,5 +590,8 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 
 (window.KIEU_LOC||[]).forEach(function(k){ var o=document.createElement("option"); o.value=k.ma; o.textContent=k.ten; $("kieu-loc").appendChild(o); });
 khoiTaoTrangChu(); veTin(); taiTin(); taiDuLieu(); veLai(); veDon();
+/* Dữ liệu cho bé chatbot (chat-bot.js): chỉ giá lẻ và tình trạng hàng, không kèm giá đại lý */
+window.TTP_DU_LIEU=function(){ return sp.map(function(p){ var t=tinhTrang(p); return {ma:p.ma,ten:p.ten,nhom:p.nhom,gia:p.gia,giaPhu:p.giaPhu,mota:p.mota,kt:p.kt,anh:p.anh[0]?p.anh[0].id:"",vienM2:p.vienM2,moi:p.moi,tinh:t?t.k:null}; }); };
+var mt=location.hash.match(/^#tab=(sp|gio|don|tk)$/); if(mt) moTab(mt[1]);
 var m=location.hash.match(/^#xem=(.+)$/); if(m) xem(decodeURIComponent(m[1]));
 })();
