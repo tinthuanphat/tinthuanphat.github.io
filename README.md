@@ -3,7 +3,13 @@
 - Catalogue: https://tinthuanphat.github.io/
 - App đặt hàng: https://tinthuanphat.github.io/app/
 
-Dữ liệu sản phẩm dùng chung: `san-pham.js`. Ảnh: `img/`. App: `app/` (cấu hình Apps Script trong `app/cau-hinh.js`, mã máy chủ trong `app/apps-script/`).
+Dữ liệu sản phẩm dùng chung: `san-pham.js`. Giá, tên, tồn kho mới nhất lấy từ Google Sheets qua `gia-moi.js` (web, trang sản phẩm, bảng giá) và `app/app.js` (app). Ảnh: `img/`. App: `app/` (cấu hình Apps Script trong `app/cau-hinh.js`, mã máy chủ trong `app/apps-script/`).
+
+## Giá tự cập nhật
+Sửa giá trong Google Sheets thì web và app đổi theo ngay khi khách mở lại. Trang `sp/` (Google đọc) và `bang-gia-ttp.pdf` được GitHub tạo lại lúc 1 giờ 17 sáng mỗi ngày nếu giá có đổi (`.github/workflows/cap-nhat-gia.yml`, chạy ngay ở tab Actions).
+
+## Hiệu ứng, biểu tượng, chữ
+`hieu-ung.css` + `hieu-ung.js` dùng chung cho mọi trang. Biểu tượng ở `bieu-tuong.svg` (Lucide, ISC). Chữ Be Vietnam Pro ở `phong-chu/` (OFL). Khách bật "giảm chuyển động" thì hiệu ứng tự tắt.
 
 ## Khi sửa `san-pham.js` (giá, mẫu mới)
 1. `node scripts/tao-trang.js` – tạo lại trang riêng từng sản phẩm `sp/<MÃ>.html`, `sitemap.xml`, `robots.txt`.

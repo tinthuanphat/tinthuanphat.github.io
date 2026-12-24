@@ -1,10 +1,13 @@
 /* Tạo trang riêng cho từng sản phẩm (sp/<MÃ>.html) và sitemap.xml từ san-pham.js.
-   Chạy lại mỗi khi sửa san-pham.js:   node scripts/tao-trang.js */
+   Chạy lại mỗi khi sửa san-pham.js:   node scripts/tao-trang.js
+   Giá, tên, tình trạng hàng lấy thêm từ Google Sheets; không có mạng thì dùng san-pham.js.
+   GitHub tự chạy mỗi ngày với --sheets (.github/workflows/cap-nhat-gia.yml): không đọc được Sheets thì dừng, không sửa gì. */
 var fs = require("fs"), path = require("path"), vm = require("vm");
 var GOC = path.join(__dirname, ".."), WEB = "https://tinthuanphat.github.io/";
 var ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(GOC, "san-pham.js"), "utf8") +
-  "\n;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU};", ctx);
+  fs.readFileSync(path.join(GOC, "app/cau-hinh.js"), "utf8") + ";window=this;" + fs.readFileSync(path.join(GOC, "gia-moi.js"), "utf8") +
+  "\n;this.API=CAU_HINH.API_URL;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU};", ctx);
 var D = ctx.D;
 function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function tien(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ"; }
@@ -12,19 +15,34 @@ function tenNhom(m){ return (D.NHOM.filter(function(n){ return n.ma === m; })[0]
 function tieuDe(p){ return p.ma + (p.ten ? " " + p.ten : ""); }
 function file(ma){ return encodeURIComponent(ma) + ".html"; }
 var css = fs.readFileSync(path.join(__dirname, "trang-sp.css"), "utf8");
+var TAT_CA = D.SAN_PHAM.slice();   // giữ cả mẫu bị ẩn trong Sheets để link cũ gửi khách không hỏng
 var homNay = new Date().toISOString().slice(0, 10);
-fs.mkdirSync(path.join(GOC, "sp"), {recursive: true});
-fs.readdirSync(path.join(GOC, "sp")).forEach(function(f){ if (/\.html$/.test(f)) fs.unlinkSync(path.join(GOC, "sp", f)); });
+fetch(ctx.API, {method: "POST", body: JSON.stringify({a: "sp"}), signal: AbortSignal.timeout(60000)}).then(function(r){ return r.json(); }).then(function(j){
+  if (!j.sp || !j.sp.length) throw new Error(j.loi || "Sheets không trả về mẫu nào");
+  ctx.apGiaMoi(j); console.log("Đã lấy " + j.sp.length + " mẫu từ Google Sheets.");
+}).catch(function(e){
+  console.log("Không đọc được Google Sheets (" + e.message + ").");
+  if (process.argv.indexOf("--sheets") >= 0) process.exit(1);
+}).then(tao);
 
-D.SAN_PHAM.forEach(function(p){
+function tao(){
+fs.mkdirSync(path.join(GOC, "sp"), {recursive: true});
+var conTrang = {}; TAT_CA.forEach(function(p){ conTrang[p.ma + ".html"] = 1; });
+fs.readdirSync(path.join(GOC, "sp")).forEach(function(f){ if (/\.html$/.test(f) && !conTrang[f]) fs.unlinkSync(path.join(GOC, "sp", f)); });
+// Trang không đổi thì giữ ngày cũ trong sitemap
+var ngayCu = {}, ngay = {}, soDoi = 0;
+try { fs.readFileSync(path.join(GOC, "sitemap.xml"), "utf8").replace(/<loc>([^<]*)<\/loc><lastmod>([^<]*)</g, function(_, l, n){ ngayCu[l] = n; }); } catch (e) {}
+
+TAT_CA.forEach(function(p){
+  var anDi = D.SAN_PHAM.indexOf(p) < 0;
   var nhom = tenNhom(p.nhom), url = WEB + "sp/" + file(p.ma), anh0 = p.anh[0][0];
   var moTa = tieuDe(p) + " – " + nhom + ". " + (p.gia ? "Giá bán lẻ " + tien(p.gia) + ". " : "") + (p.mota || "") + (p.kt ? " Kích thước " + p.kt + "." : "");
   var ld = {"@context":"https://schema.org","@type":"Product","name":tieuDe(p),"sku":p.ma,"category":nhom,
     "description":p.mota || nhom,"image":p.anh.map(function(a){ return WEB + "img/" + a[0] + ".jpg"; }),
     "brand":{"@type":"Brand","name":"Tín Thuận Phát"},"url":url};
-  if (p.gia) ld.offers = {"@type":"Offer","price":p.gia,"priceCurrency":"VND","availability":"https://schema.org/InStock","url":url,
+  if (p.gia) ld.offers = {"@type":"Offer","price":p.gia,"priceCurrency":"VND","availability":"https://schema.org/" + (anDi || p.tinh === "het" ? "OutOfStock" : "InStock"),"url":url,
     "seller":{"@type":"Organization","name":"Tín Thuận Phát"}};
-  var cung = D.SAN_PHAM.filter(function(x){ return x.nhom === p.nhom && x.ma !== p.ma; }).slice(0, 4);
+  var cung = D.SAN_PHAM.filter(function(x){ return x.nhom === p.nhom && x.ma !== p.ma && !x.chiSheets; }).slice(0, 4);
   var html = '<!DOCTYPE html>\n<html lang="vi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<title>' + esc(tieuDe(p)) + ' – ' + esc(nhom) + (p.gia ? ' giá ' + esc(tien(p.gia)) : '') + ' | Tín Thuận Phát</title>\n' +
     '<meta name="description" content="' + esc(moTa) + '">\n<link rel="canonical" href="' + url + '">\n' +
@@ -35,13 +53,14 @@ D.SAN_PHAM.forEach(function(p){
     '<meta property="og:image" content="' + WEB + 'img/' + anh0 + '.jpg">\n<meta property="og:url" content="' + url + '">\n<meta property="og:locale" content="vi_VN">\n' +
     (p.gia ? '<meta property="product:price:amount" content="' + p.gia + '">\n<meta property="product:price:currency" content="VND">\n' : '') +
     '<meta name="twitter:card" content="summary_large_image">\n' +
-    '<script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+    '<script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n<style>' + css + '</style>\n<link rel="stylesheet" href="../hieu-ung.css">\n</head>\n<body>\n' +
     '<header class="dau"><a class="ve" href="../">← Catalogue</a><a class="hieu" href="../"><img src="../app/1796831412069_image.png" alt="Logo"><span><b>TÍN THUẬN PHÁT</b><small>Chuyên Kinh Doanh TBVS</small></span></a></header>\n' +
     '<main class="khung">\n<nav class="duong"><a href="../">Trang chủ</a> › <a href="../#nhom=' + esc(p.nhom) + '">' + esc(nhom) + '</a> › ' + esc(p.ma) + '</nav>\n' +
     '<div class="sp">\n<div class="anh"><div class="anh-lon"><img id="lon" src="../img/webp/' + anh0 + '.webp" onerror="dp(this,\'' + anh0 + '\')" alt="' + esc(tieuDe(p) + " – " + p.anh[0][1]) + '"></div>' +
     (p.anh.length > 1 ? '<div class="nho">' + p.anh.map(function(a, i){ return '<img loading="lazy" src="../img/nho/' + a[0] + '.webp" onerror="dp(this,\'' + a[0] + '\')" data-id="' + a[0] + '" alt="' + esc(a[1]) + '" title="' + esc(a[1]) + '"' + (i ? '' : ' class="chon"') + '>'; }).join("") + '</div>' : '') + '</div>\n' +
     '<div class="tt"><div class="nhom">' + esc(nhom) + '</div><h1>' + esc(p.ma) + (p.ten ? ' <small>' + esc(p.ten) + '</small>' : '') + '</h1>' +
     '<div class="gia" id="gia" data-ma="' + esc(p.ma) + '">' + (p.gia ? 'Giá lẻ: ' + tien(p.gia) + (p.giaGoc && p.giaGoc > p.gia ? ' <s>' + tien(p.giaGoc) + '</s>' : '') : 'Giá: Liên hệ') + '</div>' +
+    '<div class="phu" id="tinh"></div>' +
     (p.giaPhu ? '<div class="phu">' + esc(p.giaPhu) + '</div>' : '') +
     (p.vienM2 ? '<div class="phu">Khoảng ' + p.vienM2 + ' viên/m²' + (p.gia ? ' ≈ ' + tien(p.gia * p.vienM2) + '/m²' : '') + '</div>' : '') +
     (p.mota ? '<p>' + esc(p.mota) + '</p>' : '') + (p.kt ? '<p><b>Kích thước:</b> ' + esc(p.kt) + '</p>' : '') +
@@ -56,14 +75,17 @@ D.SAN_PHAM.forEach(function(p){
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
     '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b> · MST: ' + esc(D.CUA_HANG.mst) + '<br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
     '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../gioi-thieu.html">Giới thiệu</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
-    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../hoi-dap.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
-  fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);
+    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../gia-moi.js"></script>\n<script src="../hieu-ung.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../hoi-dap.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
+  var noi = path.join(GOC, "sp", p.ma + ".html"), cu = fs.existsSync(noi) ? fs.readFileSync(noi, "utf8") : "";
+  ngay[url] = cu === html && ngayCu[url] ? ngayCu[url] : homNay;
+  if (cu !== html) { fs.writeFileSync(noi, html); soDoi++; }
 });
 
 var them = ["", "app/", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + "\n" +
-  D.SAN_PHAM.map(function(p){ return '  <url><loc>' + WEB + 'sp/' + file(p.ma) + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';
+  them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + (soDoi ? homNay : ngayCu[WEB + u] || homNay) + '</lastmod></url>'; }).join("\n") + "\n" +
+  D.SAN_PHAM.filter(function(p){ return !p.chiSheets; }).map(function(p){ var u = WEB + 'sp/' + file(p.ma); return '  <url><loc>' + u + '</loc><lastmod>' + ngay[u] + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';
 fs.writeFileSync(path.join(GOC, "sitemap.xml"), xml);
 fs.writeFileSync(path.join(GOC, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: " + WEB + "sitemap.xml\n");
-console.log("Đã tạo " + D.SAN_PHAM.length + " trang sản phẩm + sitemap.xml");
+console.log("Đã tạo " + TAT_CA.length + " trang sản phẩm + sitemap.xml, " + soDoi + " trang thay đổi.");
+}

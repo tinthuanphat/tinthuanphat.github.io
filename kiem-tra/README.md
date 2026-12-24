@@ -40,3 +40,8 @@ Mức: S1 chặn luồng chính hoặc mất dữ liệu · S2 tính năng sai, 
 
 - Báo giá PDF và ảnh báo giá gửi Zalo: tài khoản **ttp** in **giá sỉ** (cột Giá đại lý), mọi tài khoản khác in giá lẻ (chị chốt ngày 12/12/2026).
 - Bộ kiểm tra dùng Apps Script giả. Phần chạy thật với Google Sheets (đơn vào sheet DonHang, email báo đơn) vẫn cần thử tay một lần trên điện thoại.
+
+## Kiểm tra mã máy chủ
+`node kiem-tra/kiem-tra-may-chu.js` chạy `app/apps-script/Code.gs` với Google Sheets giả lập: giá, đăng nhập, khóa khi sai mật khẩu, trùng đơn, tra đơn, tồn kho, tổng hợp. Chạy sau mỗi lần sửa `Code.gs`.
+
+Chạy riêng một loại máy: `node kiem-tra/kiem-tra.js "Điện thoại"` hoặc `"Máy tính"`.

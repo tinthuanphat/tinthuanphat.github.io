@@ -61,3 +61,20 @@ Ngày · Loại (Khuyến mãi / Tin tức) · Tiêu đề · Tóm tắt · Nộ
 - Mã SP: ghi mã sản phẩm (ví dụ BK990) để bài có nút "Xem sản phẩm".
 - Ẩn bài: ghi x vào cột Ẩn.
 - Khi trang TinTuc chưa có bài nào, web hiện các bài mặc định có sẵn.
+
+## Bản nâng cấp 24/12/2026 (làm 1 lần)
+
+1. Trong Google Sheets: bấm **Tệp → Tạo bản sao** để có bản dự phòng.
+2. **Tiện ích mở rộng → Apps Script**: dán lại toàn bộ `Code.gs` mới, bấm **Lưu**.
+3. Ô chọn hàm phía trên: chọn **nangCap**, bấm **Chạy**. Xem dòng nhật ký bên dưới, có chữ "CẦN LÀM" thì làm theo.
+4. **Triển khai → Quản lý các bản triển khai → bút chì → Phiên bản mới → Triển khai** (giữ nguyên URL).
+
+`nangCap` tự thêm 41 mẫu còn thiếu (gạch bông gió, gạch kính sáng, BK990), mã hóa mật khẩu, tạo trang NhapKho và TongHop. Chạy lại nhiều lần không bị trùng.
+
+### Dùng hằng ngày
+- **Nhập kho:** trang **NhapKho**, ghi Mã và Số lượng, cột Đã cộng tự hiện `x` và Tồn kho tự tăng. Ghi nhầm thì thêm dòng mới với số âm. Lần đầu nhập số tồn hiện có cũng làm ở đây.
+- **Giao hàng:** trang **DonHang**, chọn Trạng thái **Đã giao** thì Tồn kho tự trừ. Đổi lại trạng thái khác thì tự trả lại. Mẫu chưa có số tồn thì không trừ.
+- **Tổng hợp:** trang **TongHop** tự tính lại khi mở file hoặc khi đổi Trạng thái. Menu **TTP** có nút tính lại ngay.
+- **Đổi mật khẩu:** trang **TaiKhoan**, gõ mật khẩu mới đè lên ô cũ. Lần đăng nhập đầu tiên máy tự mã hóa. Nhìn ô đã mã hóa không đọc lại được mật khẩu, quên thì gõ mật khẩu mới.
+- Nhập sai mật khẩu 5 lần thì khóa 15 phút. Gõ lại mật khẩu trong Sheets là mở khóa ngay.
+- Đơn có chữ **"Kiểm tra giá (Sheets chưa có)"**: mẫu đó chưa có giá trong trang SanPham, giá đang ghi theo web.
