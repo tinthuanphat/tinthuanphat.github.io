@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phối cảnh 360° – Tín Thuận Phát</title>
-<meta name="description" content="Xem bồn cầu, lavabo đặt trong phòng tắm 3D, xoay 360 độ, 8 phong cách.">
+<meta name="description" content="Xem bồn cầu, lavabo Thiên Thanh đặt trong 8 phong cách phòng tắm, xoay 360 độ, xem giá và đặt hàng.">
 <meta name="theme-color" content="#0b4f9c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
 .canh{position:relative;flex:1;min-height:0;background:#d9d2c6;overflow:hidden}
 .canh canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}.canh canvas:active{cursor:grabbing}
 .goc-nhin{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;background:rgba(255,255,255,.92);border-radius:22px;padding:3px;box-shadow:0 3px 12px rgba(3,20,40,.22)}
-.goc-nhin button{border:0;background:none;border-radius:19px;min-height:38px;padding:0 13px;font-size:13.5px;font-weight:700;color:var(--xanh-dam);white-space:nowrap}
+.goc-nhin button{border:0;background:none;border-radius:19px;min-height:38px;padding:0 12px;font-size:13px;font-weight:700;color:var(--xanh-dam);white-space:nowrap}
 .goc-nhin button[aria-pressed=true]{background:var(--xanh);color:#fff}
 .nut-ben{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .nut-ben button{border:0;border-radius:21px;height:42px;padding:0 14px 0 11px;background:rgba(255,255,255,.92);color:var(--xanh-dam);font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 12px rgba(3,20,40,.22)}
@@ -34,6 +34,8 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
 .goi-y{position:absolute;left:12px;bottom:14px;background:rgba(3,20,40,.72);color:#fff;font-size:12.5px;padding:7px 12px;border-radius:16px;pointer-events:none;transition:opacity .5s;max-width:52%}
 .cho{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#e9e3d8;color:var(--xanh-dam);font-weight:700;padding:20px;transition:opacity .35s}
 .cho.mo{opacity:0;pointer-events:none}
+.canh.sp-xoay{background:#b9b1a5}
+.dang{position:absolute;left:0;top:0;height:3px;background:#ffd34d;width:0;transition:width .2s}
 .cho p{margin:6px 0 0;font-weight:500;font-size:14px;color:var(--phu)}
 .cho a{color:var(--xanh)}
 .bang{flex:none;background:#fff;border-top:1px solid var(--vien);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
@@ -67,25 +69,26 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffd
   <div><h1>Phối cảnh 360°</h1><span id="ten-pc">Tín Thuận Phát</span></div></header>
 <div class="than">
   <div class="canh" id="canh">
-    <div class="goc-nhin" role="group" aria-label="Góc nhìn"><button data-g="phong" aria-pressed="true">Cả phòng</button><button data-g="bc" aria-pressed="false">Bồn cầu</button><button data-g="lvb" aria-pressed="false">Lavabo</button></div>
+    <div class="goc-nhin" role="group" aria-label="Góc nhìn"><button data-g="phong" aria-pressed="true">Cả phòng</button><button data-g="bc" aria-pressed="false">Xoay bồn cầu</button><button data-g="lvb" aria-pressed="false">Xoay lavabo</button></div>
     <div class="goi-y" id="goi-y">Kéo để xoay 360°, chụm hai ngón để phóng to</div>
     <div class="nut-ben">
       <button id="n-xoay" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>Tự xoay</button>
-      <button id="n-nap" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13h13a6 6 0 0 1-6 6h-2a5 5 0 0 1-5-5zM6 12L9 3"/></svg><span>Mở nắp</span></button>
       <button id="n-gui" class="zl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Gửi ảnh Zalo</button>
     </div>
-    <div class="cho" id="cho" role="status"><div>Đang dựng phòng tắm…<p>Lần đầu mở mất vài giây.</p></div></div>
+    <div class="dang" id="dang"></div>
+    <div class="cho" id="cho" role="status"><div>Đang mở phòng tắm…</div></div>
   </div>
   <div class="bang">
     <div class="the-chon" role="tablist"><button role="tab" data-t="pc" aria-selected="true">Phong cách</button><button role="tab" data-t="bc" aria-selected="false">Bồn cầu</button><button role="tab" data-t="lvb" aria-selected="false">Lavabo</button></div>
     <div class="ds" id="ds"></div>
     <div class="chot"><div><span id="chot-ten"></span><b id="chot-gia"></b></div><button id="n-gio">+ Thêm vào giỏ</button></div>
-    <p class="ghi">Khối 3D dựng theo kích thước và hình sản phẩm, để tham khảo cách phối. Tủ, gương, vòi, cây trong cảnh không kèm theo sản phẩm.</p>
+    <p class="ghi">Hình phối cảnh 3D dựng theo kích thước và hình sản phẩm, để tham khảo cách phối. Tủ, gương, vòi, cây trong hình không kèm theo sản phẩm.</p>
   </div>
 </div>
 <script src="../san-pham.js"></script>
 <script src="cau-hinh.js"></script>
 <script src="../chia-se.js"></script>
-<script type="module" src="phoi-canh.js"></script>
+<script src="phoi-canh-khung.js"></script>
+<script src="phoi-canh.js"></script>
 </body>
 </html>

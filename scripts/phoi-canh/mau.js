@@ -117,7 +117,7 @@ export function dungBonCau(ma, v) {
     // bệ đỡ két nối ra sau
     G.add(luoi(khoi([[hr * .55, .13 * L, td + .055, w * .34, 3, 4], [hr * .8, .07 * L, td + .06, w * .46, 3, 4], [hr - .012, .035, td + .065, w * .62, 3, 5], [hr + .004, .032, td + .06, w * .64, 3, 5], [hr + .014, .04, td + .05, w * .6, 3, 5]], { nhan: .4 }), v.su));
     if (s.than === CHAN) [-1, 1].forEach(d => { // đường ống xả lộ hai bên chân
-      G.add(ong([[d * w * .30, hr * .62, L * .60], [d * w * .43, hr * .42, L * .44], [d * w * .40, hr * .58, L * .28], [d * w * .30, hr * .40, L * .17], [d * w * .26, .03, L * .16]], w * .24, v.su)); });
+      G.add(ong([[d * w * .30, hr * .62, L * .60], [d * w * .43, hr * .42, L * .44], [d * w * .40, hr * .58, L * .28], [d * w * .30, hr * .40, L * .17], [d * w * .26, .001, L * .16]], w * .24, v.su)); });
   } else ket = [[hr - .05, .03, td + .02, tw * .86, vu, vu], [hr - .012, .014, td + .045, dw * .99, vu, vu], [hr + .035, .012, td + .018, dw, vu, vu], [hr + .09, .012, td + .002, dw + (tw - dw) * .3, vu, vu], [tren - .02, .012, td, tw, vu, vu], [tren, .012, td, tw, vu, vu]];
   G.add(luoi(khoi(ket, { nhan: .5 }), v.su));
   G.add(luoi(khoi(tam(tren + .0015, dayNap, .006, td + .008, tw + .007, vu, vu, .006, k.vom || 0), { nhan: .5 }), v.su));
