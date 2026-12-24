@@ -289,14 +289,15 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     });
     await muc(T + 'Web: có đường vào Phối cảnh 360° ở trang chủ, khung xem nhanh, trang sản phẩm', async () => {
       await tai(''); phai(await p.$('main .mo-360, .mo-360'), 'Trang chủ thiếu ô 360°'); phai(await tran() <= 1, 'Trang chủ tràn ngang');
-      await tai('sp/LT04.html'); phai(await p.$('a[href="../app/phoi-canh.html?lvb=LT04&xem=lvb"]'), 'Trang LT04 thiếu nút 360°');
+      await tai('sp/LT04.html'); phai(await p.$('a[href="../app/phoi-canh.html?lvb=LT04"]'), 'Trang LT04 thiếu nút 360°');
       await tai('sp/BM001.html'); phai(!await p.$('a[href*="phoi-canh"]'), 'Trang gạch không được có nút 360°');
     });
     await muc(T + 'Phối cảnh 360°: đủ 8 phong cách, mọi mẫu dựng được, xoay và đổi góc nhìn', async () => {
       await tai('app/'); await p.evaluate(() => { localStorage.removeItem('ttb_phoi'); xem('CK32'); });
-      phai(await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?bc=CK32&xem=bc', 'Chi tiết CK32 thiếu nút 360°');
+      phai(await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?bc=CK32', 'Chi tiết CK32 thiếu nút 360°');
       await p.evaluate(() => xem('BM001')); phai(!await p.$('#chi-tiet .nut-360'), 'Gạch không được có nút 360°');
       const xongPC = () => p.waitForSelector('#cho.mo', { state: 'attached', timeout: 60000 });
+      await p.goto(BASE + 'app/phoi-canh.html?bc=CK32'); await xongPC(); phai(await p.getAttribute('[data-t=pc]', 'aria-selected') === 'true' && await p.evaluate(() => __pc.chon.bc) === 'CK32', 'Bấm từ mã không mở danh sách phong cách');
       await p.goto(BASE + 'app/phoi-canh.html?bc=CK32&xem=bc'); await xongPC();
       phai(await p.evaluate(() => __pc.chon.bc) === 'CK32' && await p.getAttribute('[data-g=bc]', 'aria-pressed') === 'true', 'Không mở đúng mẫu CK32');
       phai(await tran() <= 1, 'Trang bị tràn ngang');

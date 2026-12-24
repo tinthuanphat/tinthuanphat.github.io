@@ -25,18 +25,20 @@ def mat(ten,yaw,pit,cd,n):
     D.canh((cd,cd),n,phoi=PH); D.may(*D.MAT,yaw,pit,90)
     if abs(pit)>1: c=sc().camera; c.rotation_euler=(math.pi if pit>0 else 0,0,0)
     D.chup(f[:-4]+'.tmp.png'); tay(f)
-if not all(os.path.exists(O+k+'.png') for k in 'frbλud'.replace('λ','l')):
+if not os.environ.get('CHINHAN') and not all(os.path.exists(O+k+'.png') for k in 'frbλud'.replace('λ','l')):
     D.dung(ma,'CK30','LD01'); mat('f',0,0,F,N); mat('r',math.pi/2,0,SR,24); mat('l',-math.pi/2,0,S,NS); mat('b',math.pi,0,S,NS); mat('d',0,-math.pi/2,S,NS); mat('u',0,math.pi/2,S,12)
 J={}
+chi=os.environ.get('CHINHAN')  # chỉ tính lại nhãn, không kết xuất
 # chỗ gắn nhãn mã, toạ độ tính từ mắt người xem
 NH={}; g=lambda x,y,z:[round(x,3),round(y-Y,3),round(z-Z,3)]; lv=D.S[ma]['lv']; lui=.10 if 'giua' in D.S[ma] else 0
-for m in BC: NH[m]=g(.08,1.62,.19) if m=='CT04' else g(.13,.60,.20)
-for m in LV: NH[m]=g(lv*1.17,.80,-lui+.30) if m[:2] in('LT','LV') else g(lv*1.17,.84,-lui+.45)
-for m,h in TREN.items(): NH[m]=g(po,h-.10,-lui+.18) if kieu=='sau' else g(1.75-.18,h-.10,po)
+# nhãn nằm sát mép sản phẩm, phần chữ tràn ra tường hoặc tủ để không che món hàng
+for m in BC: NH[m]=g(.215,1.62,.16) if m=='CT04' else g(.20,.62,.17)
+for m in LV: NH[m]=g(lv*1.17+(.20 if m[3:]!='CD' else .15),.70 if m!='LV02' else .69,-lui+.16) if m[:2] in('LT','LV') else g(lv*1.17-.10,.70,-lui+.53)
+for m,h in TREN.items(): NH[m]=g(po+.17,h-.12,-lui+.12) if kieu=='sau' else g(1.75-.10,h-.12,po+.17)
 w,a,y0,n,kk,mg=D.S[ma]['lam']; NH[mg]=g(a+n*.1,y0+kk*.1,-lui) if w=='sau' else g(1.75,y0+kk*.1,a+n*.1)
 for k,ds in(('lvb',LV[1:]),('bc',BC[1:]),('ut',UT)):
     for m in ds:
         x0,y0,x1,y1=J[m]=khung(k,m); f=O+m+'.png'; canhphai=k=='ut' and kieu=='phai'; R=SR if canhphai else F
-        if os.path.exists(f): continue
+        if chi or os.path.exists(f): continue
         D.dung(ma,m if k=='bc' else 'CK30',m if k=='lvb' else 'LD01','UT15' if k!='ut' else None if m=='KHONG' else m); D.canh((R,R),24 if canhphai else N,phoi=PH); D.may(*D.MAT,math.pi/2 if canhphai else 0,0,90); r=sc().render; r.use_border=True; r.use_crop_to_border=True; r.border_min_x=x0/R; r.border_max_x=x1/R; r.border_min_y=1-y1/R; r.border_max_y=1-y0/R; D.chup(f[:-4]+'.tmp.png'); tay(f)
 json.dump(dict(khung=J,nhan=NH,gach=mg,matut='f' if kieu=='sau' else 'r'),open(O+'khung.json','w')); t('XONG')

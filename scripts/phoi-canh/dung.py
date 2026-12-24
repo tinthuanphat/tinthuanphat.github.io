@@ -299,13 +299,13 @@ def dung(ma,bc,lvb,ut='UT15'):
         for k2 in(-1,1):
             lx=x+k2*.445; ly=gy+.05; dn=tron(0x17100c,.4); hop(.035,.16,.012,lx,ly+.04,zb+.006,dn,bo=.002); ong([(lx,ly+.10,zb+.01),(lx,ly+.15,zb+.05),(lx,ly+.145,zb+.09)],.005,dn); tru(.010,.050,.035,lx,ly+.112,zb+.09,dn,n=6); tru(.044,.036,.018,lx,ly-.085,zb+.09,dn,n=6)
             for i in range(6): a=i*1.0472+.5236; hop(.005,.18,.005,lx+math.cos(a)*.041,ly+.005,zb+.09+math.sin(a)*.041,dn)
-            tru(.034,.034,.155,lx,ly+.005,zb+.09,phat(0xffc27c,11),n=24); l=bpy.data.lights.new('l','POINT'); l.energy=5; l.color=nhiet(2500); l.shadow_soft_size=.05; o=bpy.data.objects.new('l',l); SC().objects.link(o); o.location=V(lx,ly,zb+.19); o.visible_camera=False; o.visible_glossy=False
+            tru(.034,.034,.155,lx,ly+.005,zb+.09,phat(0xffc27c,11),n=24); l=bpy.data.lights.new('l','POINT'); l.energy=5; l.color=nhiet(2500); l.shadow_soft_size=.05; o=bpy.data.objects.new('l',l); SC().objects.link(o); o.location=V(lx,ly,zb+.19); o.visible_camera=False; o.visible_glossy=False; o.visible_transmission=False
     if s.get('den')=='bong':
         for dx,ly in((-.30,2.02),(.26,2.16)):
             lx=x+dx; z=zb+.24; dn=tron(0x111111,.4); ong([(lx,ly+.09,z),(lx,CAO,z)],.003,dn); tru(.018,.020,.06,lx,ly+.075,z,kimloai('vang'),bo=.003)
             bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=32,v_segments=20,radius=.047); [setattr(v,'co',Vector((v.co.x*(1-max(0,v.co.z)*7),v.co.y*(1-max(0,v.co.z)*7),v.co.z*1.25))) for v in bm.verts]; bmesh.ops.translate(bm,verts=bm.verts,vec=V(lx,ly,z)); me=bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); me.shade_smooth(); gl=M('bongden').set(mau=(1,.86,.62),nham=0,tr=1,ior=1.05).m; them(me,gl)
             for i in range(6): a=i*1.0472; ong([(lx+math.cos(a)*.008,ly+.045,z+math.sin(a)*.008),(lx+math.cos(a)*.019,ly-.03,z+math.sin(a)*.019)],.0011,phat(0xff9a3c,160))
-            l=bpy.data.lights.new('l','POINT'); l.energy=7; l.color=nhiet(2300); l.shadow_soft_size=.03; o=bpy.data.objects.new('l',l); SC().objects.link(o); o.location=V(lx,ly-.07,z); o.visible_camera=False; o.visible_glossy=False
+            l=bpy.data.lights.new('l','POINT'); l.energy=7; l.color=nhiet(2300); l.shadow_soft_size=.03; o=bpy.data.objects.new('l',l); SC().objects.link(o); o.location=V(lx,ly-.07,z); o.visible_camera=False; o.visible_glossy=False; o.visible_transmission=False
     # cây trong phòng
     px=-lv
     for k in s['cay']:

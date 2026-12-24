@@ -137,13 +137,13 @@ function datNhan() {   // chiếu điểm 3D ra màn hình theo hướng đang n
   nhan.forEach(function (n) {
     var x = n.v[0] * cx + n.v[2] * sx, z = -n.v[0] * sx + n.v[2] * cx, y = n.v[1] * cy + z * sy, s = -(z * cy - n.v[1] * sy), px = (x / s / (h * W / H) + 1) * W / 2, py = (1 - y / s / h) * H / 2;
     var hien = s > .2 && px > -10 && px < W + 10 && py > 0 && py < H; n.a.style.visibility = hien ? "visible" : "hidden"; if (!hien) return;
-    n.a.classList.toggle("trai", px > W - 130); n.a.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+    n.a.classList.toggle("trai", px > W - 96); n.a.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
   });
 }
 
 /* ---------- Vẽ ---------- */
 var nhin = nhinDau(), vt = { x: 0, y: 0 }, tuXoay = false, can = false, luc = 0, keo = {}, soNgon = 0, xa = 0;
-function nhinDau() { return { x: canh.clientWidth < canh.clientHeight * .85 ? PHONG[chon.pc].lv * .23 : 0, y: canh.clientWidth < canh.clientHeight * .85 ? -.16 : -.13, z: 1 }; }
+function nhinDau() { var doc = canh.clientWidth < canh.clientHeight * .85; return { x: doc ? PHONG[chon.pc].lv * .235 : 0, y: doc ? -.25 : -.13, z: doc ? 1.12 : 1 }; }
 function rong() { var a = canh.clientWidth / Math.max(1, canh.clientHeight); return Math.min(1.45, a >= 1 ? 2 * Math.atan(Math.tan(.66) / Math.max(1, a / 1.35)) : 2 * Math.atan(Math.tan(.42) / a)) * nhin.z; }   // góc nhìn dọc
 function veLai() { if (!can) { can = true; requestAnimationFrame(ve); } }
 function ve(t) {

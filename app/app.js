@@ -115,7 +115,7 @@ function theSp(p){
 function coMau(p){ return (window.CO_MAU||[]).indexOf(p.ma)>=0; }
 function linkPhoiCanh(p){   // trang Phối cảnh 360°, mở sẵn mẫu đang xem
   if((window.MAU_3D||[]).indexOf(p.ma)<0) return "";
-  var k=p.nhom==="LVB"?"lvb":p.nhom==="TIEU"?"ut":"bc"; return "phoi-canh.html?"+k+"="+encodeURIComponent(p.ma)+"&xem="+k;
+  var k=p.nhom==="LVB"?"lvb":p.nhom==="TIEU"?"ut":"bc"; return "phoi-canh.html?"+k+"="+encodeURIComponent(p.ma);
 }
 function banChay(p){ return (window.BAN_CHAY||[]).indexOf(p.ma)>=0; }
 function nhanThe(p){
