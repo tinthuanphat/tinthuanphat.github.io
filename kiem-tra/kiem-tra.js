@@ -111,6 +111,42 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(ld.length && ld.every(x => x === 'ok'), 'JSON-LD hỏng hoặc thiếu');
     });
 
+    /* ----- Bé chatbot trên web ----- */
+    const hoiBe = async (cau) => { await p.fill('.cb-go input', cau); await p.keyboard.press('Enter'); await p.waitForTimeout(650); return p.locator('.cb-t.be').last().innerText(); };
+    await muc(T + 'Bé TTP (web): mở khung, có đủ 5 nút, đóng bằng Esc', async () => {
+      await tai(''); await p.evaluate(() => sessionStorage.clear()); await tai('');
+      phai(await p.locator('.cb-mo').isVisible(), 'Không thấy bé'); await p.click('.cb-mo');
+      phai(await p.locator('.cb-ds > .cb-viec button').count() === 5, 'Không đủ 5 nút');
+      phai(await tran() <= 2, 'Khung chat làm trang tràn ngang');
+      await p.focus('.cb-go input'); await p.keyboard.press('Escape'); phai(await p.locator('.cb-hop').isHidden(), 'Esc không đóng'); await p.click('.cb-mo');
+    });
+    await muc(T + 'Bé TTP (web): tìm theo giá, tra mã, tính m², tồn kho', async () => {
+      let t = await hoiBe('bon cau duoi 3 trieu'); phai(/4 mẫu/.test(t) && /CE01/.test(t) && !/CK30/.test(t), 'Tìm dưới 3 triệu sai: ' + t);
+      t = await hoiBe('ck 30'); phai(/4\.650\.000/.test(t) && /690/.test(t), 'Tra CK30 sai: ' + t);
+      t = await hoiBe('còn hàng không'); phai(/CK30.*còn hàng/s.test(t), 'Hỏi tiếp tồn CK30 sai: ' + t);
+      t = await hoiBe('CK32 còn không'); phai(/hết hàng/.test(t) && !/Đặt mua/.test(t), 'CK32 hết hàng sai: ' + t);
+      t = await hoiBe('CK66 còn hàng không'); phai(/chưa có số tồn/.test(t), 'Mẫu chưa có số tồn mà vẫn trả lời: ' + t);
+      t = await hoiBe('4 m2 BM002'); phai(/105 viên/.test(t) && /3\.139\.500/.test(t), 'Tính m² sai: ' + t);
+      t = await hoiBe('thời tiết hôm nay'); phai(/chưa trả lời được/.test(t) && /Nhắn Zalo/.test(t), 'Câu lạ không chuyển sang Zalo');
+      t = await hoiBe('<img src=x onerror=alert(1)>'); phai(await p.locator('.cb-t.khach img').count() === 0, 'Câu khách gõ bị chạy thành HTML');
+    });
+    await muc(T + 'Bé TTP (web): 50 câu hỏi thường gặp, hiểu đúng câu có dấu và không dấu', async () => {
+      const r = await p.evaluate(() => { const bd = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+        return { so: BE_TTP.so, sai: HOI_DAP_BE.filter(h => BE_TTP.tim(h.hoi) !== h.hoi || BE_TTP.tim(bd(h.hoi)) !== h.hoi || !h.dap.length || !h.khoa.test(bd(h.hoi).toLowerCase().replace('²', '2'))).map(h => h.hoi) }; });
+      phai(r.so >= 50, 'Chỉ có ' + r.so + ' câu'); phai(!r.sai.length, 'Hiểu sai: ' + r.sai.join(' | '));
+      for (const [cau, dung] of [['phi ship bao nhieu', /tùy quãng đường/], ['tâm xả là gì', /30 cm/], ['bông gió giá bao nhiêu 1m2', /747\.500/], ['mua gạch bông gió', /37 mẫu/], ['lavabo chữ nhật', /LD01/]]) { const t = await hoiBe(cau); phai(dung.test(t), cau + ' → ' + t.slice(0, 90)); }
+      await p.click('[data-h="chude:"]'); await p.waitForTimeout(600); await p.locator('[data-h="chude:Bồn cầu"]').last().click(); await p.waitForTimeout(600);
+      phai(await p.locator('.cb-t.be').last().locator('[data-h^="hd:"]').count() === 12, 'Danh sách câu hỏi nhóm Bồn cầu sai');
+    });
+    await muc(T + 'Bé TTP (web): để lại số gửi lên Sheets, qua trang khác vẫn còn chat', async () => {
+      await hoiBe('0901234567'); const f = p.locator('.cb-form').last(); await f.locator('[name=ten]').fill('Khách Chat'); await f.locator('button').click(); await p.waitForTimeout(500);
+      const yc = daGui.filter(d => d.a === 'yeuCau').pop(); phai(yc && yc.sdt === '0901234567' && yc.nguon === 'chatbot', 'Không gửi yêu cầu từ bé');
+      phai(/đã gửi cho shop/.test(await p.locator('.cb-t.be').last().innerText()), 'Không báo đã gửi');
+      await tai('sp/BM002.html'); await p.click('.cb-mo'); phai(/0901234567/.test(await p.textContent('.cb-ds')), 'Qua trang khác mất cuộc trò chuyện');
+      const t = await hoiBe('10 m2'); phai(/BM002/.test(t) && /263 viên/.test(t), 'Trang sản phẩm: bé không hiểu mẫu đang xem: ' + t);
+      await p.evaluate(() => sessionStorage.clear());
+    });
+
     /* ----- App: khách lẻ ----- */
     await muc(T + 'App: khách lẻ thêm vào giỏ, đổi số lượng, tổng tiền đúng', async () => {
       await tai('app/'); await p.evaluate(() => localStorage.clear()); await tai('app/');
@@ -196,6 +232,13 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       await p.evaluate(() => xem('CK30')); const t = await p.textContent('#chi-tiet'); await p.evaluate(() => dongChiTiet());
       phai(/3\.255\.000/.test(t) && /Kho còn\s*7/.test(t), 'ttp không thấy giá ĐL 3.255.000 / tồn 7');
       phai(await p.locator('#nut-bgsi.an').count() === 0, 'ttp không thấy nút Báo giá sỉ');
+    });
+    await muc(T + 'Bé TTP (app): đặt mua vào giỏ, KHÔNG lộ giá đại lý khi đăng nhập ttp', async () => {
+      await p.click('.cb-mo'); const t = await hoiBe('CK30'); phai(/4\.650\.000/.test(t) && !/3\.255\.000/.test(t), 'Bé báo sai giá: ' + t);
+      await p.locator('.cb-the [data-h="mua:CK30"]').last().click(); phai(await p.textContent('#dem') === '1', 'Bé không thêm được vào giỏ');
+      await p.locator('[data-h="gio:"]').last().click(); phai(await p.locator('.cb-hop').isHidden() && await p.locator('#tab-gio').isVisible(), 'Không mở giỏ hàng');
+      phai(!/3255000|3\.255\.000/.test(await p.evaluate(() => JSON.stringify(sessionStorage) + JSON.stringify(TTP_DU_LIEU()))), 'Dữ liệu của bé có giá đại lý');
+      await p.evaluate(() => { doiSl('CK30', 0, -1); sessionStorage.clear(); }); await tai('app/');
     });
     await muc(T + 'App: báo giá PDF của tài khoản ttp in giá sỉ', async () => {
       await p.evaluate(() => { themGio('CK30'); moBaoGia(); });

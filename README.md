@@ -11,3 +11,6 @@ Dữ liệu sản phẩm dùng chung: `san-pham.js`. Ảnh: `img/`. App: `app/` 
 3. Ảnh mới: thêm `img/<id>.jpg`, rồi tạo `img/webp/<id>.webp` (chất lượng 72) và `img/nho/<id>.webp` (rộng 480px). Thiếu bản WebP thì web tự dùng ảnh jpg.
 
 Trang khác: `bang-gia.html` (bảng giá, in/lưu PDF), `chinh-sach-bao-mat.html`, `so-sanh.js` (so sánh 2–3 mẫu, dùng chung).
+
+## Bé TTP (chatbot)
+`chat-bot.js` chạy trên catalogue, giới thiệu, bảng giá, trang sản phẩm và app. Bé trả lời theo `san-pham.js`, không dùng AI trả phí, luôn báo giá lẻ. 50 câu hỏi thường gặp nằm ở `hoi-dap.js`: sửa câu trả lời thì sửa phần `dap`, thêm câu mới thì thêm 1 mục. Hình bé: `img/be-ttp*.webp`. Tình trạng hàng lấy từ cột Tồn kho trong Google Sheets.
