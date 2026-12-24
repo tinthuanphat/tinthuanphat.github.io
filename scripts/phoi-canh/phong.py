@@ -70,9 +70,9 @@ def kimloai(k):
     m.set(mau={'crom':(.86,.87,.88),'vang':(.83,.60,.31)}[k],kl=1); m.vao(m.math('MULTIPLY_ADD',n.outputs[0],.08,.05 if k=='crom' else .20),'Roughness'); return m.m
 @nho
 def su():
-    m=M('su').set(mau=(.83,.83,.82),nham=.045,ior=1.52,coat=.35,coatr=.02); u=m.n('ShaderNodeTexCoord'); n=m.noise(u.outputs['Object'],14,2); m.bump(n.outputs[0],.05,.002); return m.m
+    m=M('su').set(mau=(.74,.74,.735),nham=.03,ior=1.55,coat=1.,coatr=.008); u=m.n('ShaderNodeTexCoord'); n=m.noise(u.outputs['Object'],14,2); m.bump(n.outputs[0],.04,.0015); return m.m
 @nho
-def nhua(): return M('nhua').set(mau=(.84,.84,.83),nham=.13,ior=1.49).m
+def nhua(): return M('nhua').set(mau=(.76,.76,.755),nham=.05,ior=1.5,coat=.8,coatr=.015).m
 @nho
 def kinh():
     m=M('kinh'); m.set(mau=(.93,.97,.96),nham=0,ior=1.45,tr=1); lp=m.n('ShaderNodeLightPath'); tr=m.n('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.93,.96,.95,1); mx=m.n('ShaderNodeMixShader')
@@ -215,6 +215,10 @@ def nhiet(k):
 def rac(x,z,tx,ty,tz,wat,goc=62,k=3200,y=CAO-.03):
     l=bpy.data.lights.new('spot','SPOT'); l.energy=wat; l.spot_size=math.radians(goc); l.spot_blend=.85; l.shadow_soft_size=.028; l.color=nhiet(k); o=bpy.data.objects.new('spot',l); SC.objects.link(o); o.location=V(x,y,z); o.rotation_euler=(V(tx,ty,tz)-V(x,y,z)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; return o
 # ---------- sản phẩm ----------
+def denhang(ten,ds):  # đèn chụp chỉ chiếu lên sản phẩm (không đổi màu tường, sàn): men sáng, có vệt phản chiếu của hộp đèn
+    c=bpy.data.collections.new('nhan_den'); [c.objects.link(o) for o in bpy.data.objects if o.name.startswith('SP_'+ten)]
+    for x,y,z,tx,ty,tz,w,h,e,k in ds:
+        o=den_o(w,h,x,y,z,(tx-x,ty-y,tz-z),e,k); o.visible_glossy=True; o.visible_diffuse=False; o.light_linking.receiver_collection=c
 VOI=1  # 1: hiện vòi minh hoạ trên lavabo
 def sanpham(ma,x,y,z,kim,phai=0): # phai=1: treo trên tường phải, x là vị trí mặt tường
     d=json.load(open('/tmp/w/xp/%s.json'%ma)); vl={'su':su(),'nhua':nhua(),'crom':kimloai('crom'),'den':tron(0x141414,.4),'nuoc':nuoc(),'kim':kimloai(kim)}
@@ -230,25 +234,73 @@ def sanpham(ma,x,y,z,kim,phai=0): # phai=1: treo trên tường phải, x là v�
 def nuoc(): return M('nuoc').set(mau=(.75,.86,.88),nham=.0,ior=1.33,tr=.9).m
 
 # ---------- gạch bông gió, gạch kính ----------
-def hoavan(ma):  # hình đặc bên trong khung vuông 144 mm, trả về các lỗ (shapely)
-    from shapely.geometry import Point,LineString,box
+def hoavan(ma):  # các lỗ (shapely) của phần hoa văn trong lòng viên gạch; toạ độ -1..1 ứng với ô vuông 128 mm
+    from shapely.geometry import Point,LineString,Polygon,box
     from shapely.ops import unary_union as gop
-    a=.0640; vg=lambda x,y,R,w:Point(x,y).buffer(R+w/2,64).difference(Point(x,y).buffer(R-w/2,64)); th=lambda p,w:LineString(p).buffer(w/2,cap_style='flat'); K=[(i,j) for i in(-1,1) for j in(-1,1)]
-    if ma=='BM009': R=.0575; q=gop([vg(0,0,R,.0145)]+[vg(i*R,j*R,R,.0145).intersection(Point(0,0).buffer(R)) for i,j in K])
-    if ma=='BM004': q=gop([vg(i,j,a*1.03,.0135) for i,j in((a,0),(-a,0),(0,a),(0,-a))])
-    if ma=='BM025': q=gop([vg(i*a*1.02,j*a*1.02,.0555,.0155) for i,j in K]+[vg(0,0,.0275,.0165)])
-    if ma=='BM031': q=gop([th([(-a,0),(a,0)],.022),th([(0,-a),(0,a)],.022)])
-    if ma=='BM008': b,c=.034,.018; q=gop([th([(-b,a),(-b,-b)],c),th([(-b,b),(a,b)],c),th([(b,b),(b,-a)],c),th([(-a,-b),(b,-b)],c)])
-    o=box(-a,-a,a,a).difference(q); return [g for g in getattr(o,'geoms',[o]) if g.area>4e-6]
+    from shapely.affinity import scale,rotate
+    a=.0640; K=[(i,j) for i in(-1,1) for j in(-1,1)]; O=box(-1,-1,1,1); C=lambda x,y,r:Point(x,y).buffer(r,64); vg=lambda x,y,r,R:C(x,y,R).difference(C(x,y,r)); P=lambda *p:Polygon(p); B=lambda *q:box(*q)
+    lat=lambda h,x=1,y=1:scale(h,x,y,origin=(0,0)); bon=lambda h:gop([lat(h,i,j) for i,j in K]); quay=lambda h:gop([rotate(h,90*k,origin=(0,0)) for k in range(4)]); net=lambda p,w:LineString(p).buffer(w/2,cap_style='flat'); d=None; h=None  # d: phần đặc, h: phần lỗ
+    n=int(ma[2:])
+    if n==1: h=gop([B(-1,.58,1,1),B(-1,-1,.22,.22),B(.60,-1,1,.22)])
+    if n==2: c=1.93/2**.5; h=gop([C(c,c,2.35).intersection(C(-c,-c,2.35)),O.difference(C(c,c,2.69)),O.difference(C(-c,-c,2.69))])
+    if n==3: h=gop([O.difference(gop([C(i,j,.93) for i,j in K]))]+[C(i,j,.57) for i,j in K])
+    if n==4: d=gop([vg(i,j,.925,1.135) for i,j in((1,0),(-1,0),(0,1),(0,-1))])
+    if n==5: h=gop([bon(B(.23,.23,1,1).difference(B(-.6,-.6,.6,.6))),B(-.24,-.24,.24,.24)])
+    if n==6: h=gop([C(-.39,.32,.56),C(.68,.65,.22),C(.73,.13,.17),C(-.67,-.70,.25),C(.55,-.64,.34)])
+    if n==7: h=B(-.74,-.74,.74,.74)
+    if n==8: b,c=.034/a,.018/a; d=gop([net([(-b,1),(-b,-b)],c),net([(-b,b),(1,b)],c),net([(b,b),(b,-1)],c),net([(-1,-b),(b,-b)],c)])
+    if n==9: R=.90; d=gop([vg(0,0,R-.113,R+.113)]+[vg(i*R,j*R,R-.113,R+.113).intersection(C(0,0,R)) for i,j in K])
+    if n==10: h=gop([P((.76,0),(0,.76),(-.76,0),(0,-.76)),bon(P((1,1),(.22,1),(1,.22)))])
+    if n==11: h=gop([O.intersection(C(0,1,.95)),O.difference(gop([C(0,1,1.25),C(0,-.58,.62),B(-.3,-1,.3,-.6)])),C(0,-.58,.31)])
+    if n==12: h=gop([bon(B(.67,.67,1,1)),quay(P((-.30,1),(.30,1),(.30,.62),(0,.28),(-.30,.62)))])
+    if n==13: h=gop([C(0,0,.30),quay(P((-.60,1),(.60,1),(.26,.40),(-.26,.40))).difference(C(0,0,.62))])
+    if n==14: v=C(-1,-1,.95); h=gop([P((-1,1),(.12,1),(.12,.45),(-.75,-.42),(-1,-.42)).difference(v),B(.47,.52,1,1),P((1,.13),(.35,.13),(-.6,-.82),(-.6,-1),(1,-1)).difference(v),C(-1,-1,.60)])
+    if n==15: h=C(0,0,.90)
+    if n==18: h=gop([P((-.52,1),(1,1),(1,-.52)),P((.52,-1),(-1,-1),(-1,.52))])
+    if n==19: v=C(1,1,1.36); h=gop([C(1,1,.98),B(-1,.43,.4,1).difference(v),B(-1,-1,.08,.03),B(.50,-1,1,.4).difference(v)])
+    if n==20: h=gop([B(-1,.20,-.20,1),B(.20,.20,1,1),B(.20,-1,1,-.20)])
+    if n==21: h=gop([C(0,0,.40),bon(gop([C(.76,.78,.21),C(.40,.77,.21),C(.77,.40,.21),P((.76,.78),(.36,.62),(.30,.30),(.62,.36))]).intersection(B(.17,.17,1,1)).difference(C(0,0,.63)))]).buffer(-.03).buffer(.055).buffer(-.025)
+    if n==24: h=gop([B(-1,-.12,-.52,.12),B(-.30,-.12,.30,.12),B(.52,-.12,1,.12),bon(gop([B(.40,.34,1,1).difference(C(0,0,.88)),B(0,.34,.18,1),C(0,0,.64).intersection(B(0,.34,1,1))]))])
+    if n==25: d=gop([vg(i*1.02,j*1.02,.746,.988) for i,j in K]+[vg(0,0,.30,.56)])
+    if n==26: h=P((-1,1),(-1,-1),(1,-1))
+    if n==27: v=P((.22,1),(1,1),(1,.22)); h=gop([P((-.66,.71),(-.10,.71),(.70,-.14),(.70,-.71),(.12,-.71),(-.66,.14)),v,lat(v,-1,-1)])
+    if n==28: q=lambda t:((1-t)**2*.10+2*t*(1-t)*-.12+t*t*-.42,(1-t)**2*.47+2*t*(1-t)*.70+t*t*.52,.21*(1-t)**.8+.035); L=[C(*q(i/24)) for i in range(25)]; h=gop([O.difference(C(0,0,1.025)),quay(gop([L[i].union(L[i+1]).convex_hull for i in range(24)]))])
+    if n==29: h=C(0,0,.98).intersection(gop([B(.09,.09,1,1),B(-1,-1,-.09,-.09),C(-1,1,.91),C(1,-1,.91)]))
+    if n==30: v=C(-.229,0,.70).difference(C(.136,0,.866)); h=gop([bon(B(.36,.45,1,1).difference(C(0,0,1.09))),v,lat(v,-1),C(.123,0,.593).intersection(C(-.123,0,.593))])
+    if n==31: d=gop([net([(-1,0),(1,0)],.34),net([(0,-1),(0,1)],.34)])
+    if n==34: v=P((0,.97),(.14,.68),(0,.33),(-.14,.68)); g=quay(v).buffer(.15,join_style='mitre'); h=gop([B(-.15,-.15,.15,.15),quay(v),bon(gop([C(1,1,.36),B(0,0,1,1).difference(gop([C(1,1,.57),g,B(-1,-1,.36,.36)]))])).intersection(O)])
+    if n==35: v=gop([C(-.40,0,.50),C(.40,0,.50),B(-.64,-1,.64,1).difference(gop([C(i*.72,j*1.1,.58) for i,j in K]))]); h=gop([v,bon(B(.42,.55,1,1)).difference(v.buffer(.22))])
+    if n==38:
+        t=[(math.sin(k*math.pi/5)*(.84 if k%2==0 else .37),.05+math.cos(k*math.pi/5)*(.84 if k%2==0 else .37)) for k in range(10)]; v=Polygon(t); h=gop([v,O.difference(v.buffer(.17,join_style='mitre',mitre_limit=9))])
+    if n==39: d=gop([C(1.19*i,1.19*j,1.30).difference(C(1.69*i,1.69*j,1.466)) for i,j in((1,0),(-1,0),(0,1),(0,-1))]+[C(0,0,.46)]).difference(C(0,0,.24))
+    o=(O.difference(d) if h is None else h).intersection(O); o=scale(o,a,a,origin=(0,0)).simplify(.00005)
+    return [g for g in getattr(o,'geoms',[o]) if g.geom_type=='Polygon' and g.area>6e-6]
+XOAYBON={'BM002','BM014','BM018','BM019','BM020','BM026','BM027'}  # ghép 4 viên xoay chiều cho thành hoa văn lớn như ảnh sản phẩm
 def luoibong(ma):  # 1 viên 190 x 190 x 65, vành ngoài vát dày hơn phần hoa văn
+    from shapely.geometry import Point,LineString,Polygon,box
+    from shapely.ops import unary_union as gop
     m=M('ximang').set(mau=hexl(0xdedbd3),nham=.88); u=m.n('ShaderNodeTexCoord'); n=m.noise(u.outputs['Object'],240,3,.7); n2=m.noise(u.outputs['Object'],18,5,.6); m.vao(m.mix(.28,hexl(0xdedbd3),n2.outputs[0],'SOFT_LIGHT'),'Base Color'); m.bump(n.outputs[0],.35,.0009)
-    def dun(vong,day,bo):
-        c=bpy.data.curves.new('h','CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=day/2-bo; c.bevel_depth=bo; c.bevel_resolution=2; c.offset=-bo
+    def dun(vong,day,bo,z=0):
+        c=bpy.data.curves.new('h','CURVE'); c.dimensions='2D'; c.fill_mode='BOTH'; c.extrude=day/2-bo; c.bevel_depth=bo; c.bevel_resolution=2 if bo<.003 else 0; c.offset=-bo
         for pts in vong:
             s=c.splines.new('POLY'); s.points.add(len(pts)-1); s.use_cyclic_u=True
             for p,d in zip(s.points,pts): p.co=(d[0],d[1],0,1)
-        o=bpy.data.objects.new('t',c); SC.objects.link(o); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); me.materials.clear(); me.materials.append(m.m); return me
-    v=lambda r:[(-r,-r),(r,-r),(r,r),(-r,r)]; return [dun([v(.095),v(.0795)],.065,.0065), dun([v(.086)]+[list(r.coords)[:-1] for g in hoavan(ma) for r in [g.exterior,*g.interiors]],.049,.0012)]
+        o=bpy.data.objects.new('t',c); SC.objects.link(o); bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); me.transform(Matrix.Translation((0,0,z))); me.materials.clear(); me.materials.append(m.m); return me
+    v=lambda r:[(-r,-r),(r,-r),(r,r),(-r,r)]; vc=lambda r:list(Point(0,0).buffer(r,32).exterior.coords)[:-1]; vt=lambda r:[(r,0),(0,r),(-r,0),(0,-r)]; vong=lambda g:[list(r.coords)[:-1] for r in [g.exterior,*g.interiors]]; manh=lambda g:list(getattr(g,'geoms',[g])); D=.065
+    def ranh(lo,duong,rong):  # mặt phẳng không vành, có rãnh chìm
+        q=box(-.095,-.095,.095,.095).difference(lo); r=gop([LineString(p).buffer(rong/2,cap_style='flat') for p in duong]); nen=box(-.0935,-.0935,.0935,.0935).difference(lo.buffer(.0015,join_style='mitre')); return [dun([k for g in manh(nen) for k in vong(g)],D-.010,.0004)]+[dun(vong(g),D,.0022) for g in manh(q.difference(r)) if g.area>4e-6]
+    def vien():  # vành vuông, mép trong vát phẳng 8 mm như gạch đúc thật
+        F=D/2; pf=[(.095,F-.0012),(.0938,F),(.0838,F),(.0768,F-.0088)]; pf=pf+[(x,-z) for x,z in pf[::-1]]; vs=[(x*i,x*j,z) for x,z in pf for i,j in((-1,-1),(1,-1),(1,1),(-1,1))]; n=len(pf); me=bpy.data.meshes.new('vien'); me.from_pydata(vs,[],[(4*k+i,4*((k+1)%n)+i,4*((k+1)%n)+(i+1)%4,4*k+(i+1)%4) for k in range(n) for i in range(4)]); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); bm.to_mesh(me); bm.free(); me.materials.append(m.m); return me
+    if ma=='BM016': r=.0655; k=r*math.tan(math.pi/8); e=.142; return ranh(Polygon([(r,-k),(r,k),(k,r),(-k,r),(-r,k),(-r,-k),(-k,-r),(k,-r)]),[[(i*(e+.02),-j*.02),(-i*.02,j*(e+.02))] for i in(-1,1) for j in(-1,1)],.007)
+    if ma=='BM017': t=lambda x,y,r:Polygon([(x+r,y),(x,y+r),(x-r,y),(x,y-r)]); e=.052; L=.12; return ranh(gop([t(0,0,.0195)]+[Polygon([(x*i,y*j) for x,y in((.062,.062),(.040,.062),(.0325,.0505),(.0505,.0325),(.062,.040))]) for i in(-1,1) for j in(-1,1)]),[[(-L,i*e-L),(L,i*e+L)] for i in(-1,1)]+[[(-L,i*e+L),(L,i*e-L)] for i in(-1,1)],.006)
+    if ma=='BM032': return [vien(),dun([v(.088),v(.054)],D-.016,.005),dun([v(.060),v(.030)],D-.032,.0012)]
+    if ma=='BM033': return [dun([v(.095),vc(.079)],D,.0055),dun([vc(.0855),vc(.056)],D-.016,.005),dun([vc(.062),vc(.029)],D-.032,.0012)]
+    if ma=='BM036': return [dun([v(.095),v(.067)],D-.018,.0012),dun([vt(.0948),vt(.056)],D,.006)]
+    if ma=='BM022':
+        F,G=D/2,.004; bm=bmesh.new(); T=lambda x,y,z:bm.verts.new((x,y,z)); a=[T(-.0775,.0775,F-.001),T(.0775,.0775,F-.001),T(.0775,-.0775,F-.001),T(-.0775,-.0775,F-.001)]; b=[T(-.044,-.029,G),T(.044,-.029,G)]; c=[T(-.034,-.044,G-.004),T(.034,-.044,G-.004),T(.061,-.0755,F-.004),T(-.061,-.0755,F-.004)]
+        for f in((a[0],b[0],b[1],a[1]),(a[0],a[3],b[0]),(a[1],b[1],a[2]),(b[0],a[3],c[3],c[0]),(b[1],c[1],c[2],a[2]),(b[0],c[0],c[1],b[1]),(a[3],a[2],c[2],c[3])): bm.faces.new(f)
+        bmesh.ops.triangulate(bm,faces=bm.faces[:]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); bm.normal_update(); s=-1 if sum(f.normal.z for f in bm.faces)<0 else 1; [f.normal_flip() for f in bm.faces if s<0]; me=bpy.data.meshes.new('mai'); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('t',me); SC.objects.link(o); q=o.modifiers.new('d','SOLIDIFY'); q.thickness=.011; q.offset=-1; bpy.context.view_layer.update(); k=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); k.materials.clear(); k.materials.append(m.m); return [dun([v(.095),v(.0765)],D,.0015),k]
+    return [vien(), dun([v(.086)]+[k for g in hoavan(ma) for k in vong(g)],.049,.0012)]
 def luoikinh(ma):
     m=M('gachkinh'); m.set(mau=(.90,.965,.945),nham=.015,ior=1.45,tr=1); c=m.n('ShaderNodeTexCoord'); sp=m.n('ShaderNodeSeparateXYZ'); m.l(c,'Object',sp,0); X,Y=sp.outputs[0],sp.outputs[1]; F=m.math
     tam=lambda q,b:F('DIVIDE',F('PINGPONG',F('ADD',q,b*20),b),b)
@@ -264,6 +316,6 @@ def manggach(ma,goc,n,k):  # mảng gạch n cột x k hàng, bước 200 mm. go
     ds=luoikinh(ma) if ma[:3]=='GKS' else luoibong(ma); a,b,c=[Vector(V(*goc(*q)))-Vector(V(*goc(0,0,0))) for q in((1,0,0),(0,1,0),(0,0,1))]; R=Matrix((a,b,c)).transposed().to_4x4(); vua=tron(0xd3cec4 if ma[:3]!='GKS' else 0xe9e6df,.9)
     for i in range(n):
         for j in range(k):
-            for me in ds: o=bpy.data.objects.new('gach',me); SC.objects.link(o); o.matrix_world=Matrix.Translation(V(*goc((i+.5)*.2,(j+.5)*.2,0)))@R
+            for me in ds: o=bpy.data.objects.new('gach',me); SC.objects.link(o); o.matrix_world=Matrix.Translation(V(*goc((i+.5)*.2,(j+.5)*.2,0)))@R@Matrix.Rotation(math.pi/2*([[0,3],[1,2]][i%2][j%2] if ma in XOAYBON else 0),4,'Z')
     def thanh(u0,u1,v0,v1,d=.022): p,q=goc(u0,v0,-d),goc(u1,v1,d); hop(abs(p[0]-q[0]),abs(p[1]-q[1]),abs(p[2]-q[2]),(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,vua)
     [thanh(i*.2-.0052,i*.2+.0052,-.0052,k*.2+.0052,.0212) for i in range(n+1)]; [thanh(0,n*.2,j*.2-.0052,j*.2+.0052) for j in range(k+1)]
