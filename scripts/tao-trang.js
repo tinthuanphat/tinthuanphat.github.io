@@ -68,7 +68,7 @@ TAT_CA.forEach(function(p){
     (D.CO_MAU.indexOf(p.ma) >= 0 ? '<p class="mau">✓ Có mẫu trưng bày tại cửa hàng</p>' : '') +
     '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi shop qua Zalo</a>' +
     '<a class="nut goi" href="tel:' + D.ZALO + '">Gọi ' + esc(D.HOTLINE) + '</a>' +
-    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + k360 + '=' + encodeURIComponent(p.ma) + '">Xem trong phòng tắm 360°</a>' : '') +
+    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + k360 + '=' + encodeURIComponent(p.ma) + '">Mở 360° toàn màn hình</a>' : '') +
     '<a class="nut xanh" href="../app/#xem=' + encodeURIComponent(p.ma) + '">Đặt hàng trong app</a>' +
     '<button class="nut zalo" type="button" id="chia">Gửi link qua Zalo</button>' +
     '<button class="nut trang" type="button" onclick="themSoSanh(\'' + esc(p.ma) + '\')">+ So sánh</button></div>' +
@@ -77,7 +77,7 @@ TAT_CA.forEach(function(p){
       return '<a class="the" href="' + file(x.ma) + '"><img loading="lazy" src="../img/nho/' + a + '.webp" onerror="dp(this,\'' + a + '\')" alt="' + esc(tieuDe(x)) + '"><b>' + esc(tieuDe(x)) + '</b><span>' + (x.gia ? tien(x.gia) : 'Liên hệ') + '</span></a>'; }).join("") + '</div>' : '') +
     '\n</main>\n<footer class="chan"><b>' + esc(D.CUA_HANG.tenDayDu) + '</b> · MST: ' + esc(D.CUA_HANG.mst) + '<br>' + esc(D.CUA_HANG.diaChi) + '<br>Hotline / Zalo: ' + esc(D.HOTLINE) +
     '<br><a href="../">Xem toàn bộ catalogue</a> · <a href="../gioi-thieu.html">Giới thiệu</a> · <a href="../bang-gia.html">Bảng giá</a> · <a href="../chinh-sach-bao-mat.html">Chính sách bảo mật</a></footer>\n' +
-    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../gia-moi.js"></script>\n<script src="../hieu-ung.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../hoi-dap.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
+    '<script src="../san-pham.js"></script>\n<script src="../so-sanh.js"></script>\n<script src="../chia-se.js"></script>\n<script src="../xem-360.js"></script>\n<script src="../app/cau-hinh.js"></script>\n<script src="../gia-moi.js"></script>\n<script src="../hieu-ung.js"></script>\n<script src="trang-sp.js"></script>\n<script src="../hoi-dap.js"></script>\n<script src="../chat-bot.js"></script>\n</body>\n</html>\n';
   var noi = path.join(GOC, "sp", p.ma + ".html"), cu = fs.existsSync(noi) ? fs.readFileSync(noi, "utf8") : "";
   ngay[url] = cu === html && ngayCu[url] ? ngayCu[url] : homNay;
   if (cu !== html) { fs.writeFileSync(noi, html); soDoi++; }
