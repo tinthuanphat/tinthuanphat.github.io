@@ -25,6 +25,15 @@ def xoay(ma,out,n=24,res=720,spp=32,chi=None):
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; b=w.node_tree.nodes.get('Background') or w.node_tree.nodes.new('ShaderNodeBackground'); b.inputs[0].default_value=(1,.98,.95,1); b.inputs[1].default_value=.22
     if not w.node_tree.links: w.node_tree.links.new(b.outputs[0],(w.node_tree.nodes.get('World Output') or w.node_tree.nodes.new('ShaderNodeOutputWorld')).inputs[0])
     D.canh((res,res),spp,phoi=0.66); sc.view_settings.use_white_balance=False; sc.cycles.max_bounces=5; sc.cycles.diffuse_bounces=2; R=S*(2.3 if loai in('treo','tieu') or ma=='CT04' else 2.1); cc=bpy.data.cameras.new('c'); cc.angle=math.radians(28); o=bpy.data.objects.new('c',cc); sc.collection.objects.link(o); e=math.radians(24 if loai in('dat','am') else 15); o.location=tam+Vector((0,-R*math.cos(e),R*math.sin(e))); o.rotation_euler=(tam-o.location).to_track_quat('-Z','Y').to_euler(); sc.camera=o
+    if loai not in('dat','am','treo','tieu'):   # bồn cầu: lùi máy vừa đủ để xoay góc nào cũng không bị cắt mép
+        import numpy as np; dg=bpy.context.evaluated_depsgraph_get(); V=[]   # dùng đúng từng đỉnh khối, vì hộp bao rộng hơn sản phẩm nhiều
+        for v in os:
+            if v.type!='MESH': continue
+            me_=v.evaluated_get(dg).to_mesh(); a=np.empty(len(me_.vertices)*3,np.float32); me_.vertices.foreach_get('co',a); V.append((np.c_[a.reshape(-1,3),np.ones(len(a)//3)]@np.array(v.matrix_world).T)[:,:3]-np.array(tam))
+        V=np.concatenate(V); t=math.tan(math.radians(14))*.985; R=0
+        for i in range(n):
+            q=math.radians(30)+i/n*2*math.pi; x=V[:,0]*math.cos(q)-V[:,1]*math.sin(q); y=V[:,0]*math.sin(q)+V[:,1]*math.cos(q); z=V[:,2]; R=max(R,float((-y*math.cos(e)+z*math.sin(e)+np.maximum(abs(x),abs(y*math.sin(e)+z*math.cos(e)))/t).max()))
+        o.location=tam+Vector((0,-R*math.cos(e),R*math.sin(e))); print('xa',round(R/S,2))
     sc.render.image_settings.file_format='JPEG'; sc.render.image_settings.quality=95
     for i in range(n):
         if chi is not None and i not in chi: continue
