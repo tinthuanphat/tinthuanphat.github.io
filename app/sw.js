@@ -1,5 +1,5 @@
 /* Bộ nhớ đệm để app mở nhanh và xem được khi mạng yếu. Đổi BAN khi sửa file. */
-var BAN = "ttp-app-v15";
+var BAN = "ttp-app-v16";
 var VO = ["./", "index.html", "bao-gia.html", "bao-gia-si.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon.png", "../san-pham.js", "../so-sanh.js", "../chia-se.js", "../hoi-dap.js", "../chat-bot.js", "../img/be-ttp.webp", "../img/be-ttp-mat.webp", "../img/be-ttp-chao.webp"];
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(BAN).then(function(c){ return c.addAll(VO); })); self.skipWaiting(); });
 self.addEventListener("activate", function(e){ e.waitUntil(caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){return k!==BAN;}).map(function(k){return caches.delete(k);})); })); self.clients.claim(); });
@@ -11,5 +11,5 @@ self.addEventListener("fetch", function(e){
     return;
   }
   // trang và mã: lấy mạng trước, mất mạng thì dùng bản lưu
-  e.respondWith(fetch(e.request).then(function(n){ var k=n.clone(); caches.open(BAN).then(function(c){ c.put(e.request, k); }); return n; }).catch(function(){ return caches.match(e.request); }));
+  e.respondWith(fetch(e.request).then(function(n){ var k=n.clone(); caches.open(BAN).then(function(c){ c.put(e.request, k); }); return n; }).catch(function(){ return caches.match(e.request).then(function(r){ return r || caches.match(e.request, {ignoreSearch:true}); }); }));
 });

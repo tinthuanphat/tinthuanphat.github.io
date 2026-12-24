@@ -251,6 +251,35 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       const gui = await p.evaluate(() => window.__gui);
       phai(!gui.some(t => /3\.255\.000/.test(t)), 'Nội dung gửi khách có giá đại lý: ' + gui.find(t => /3\.255\.000/.test(t)));
     });
+    await muc(T + 'Web: có đường vào Phối cảnh 360° ở trang chủ, khung xem nhanh, trang sản phẩm', async () => {
+      await tai(''); phai(await p.$('main .mo-360, .mo-360'), 'Trang chủ thiếu ô 360°'); phai(await tran() <= 1, 'Trang chủ tràn ngang');
+      await tai('sp/LT04.html'); phai(await p.$('a[href="../app/phoi-canh.html?lvb=LT04&xem=lvb"]'), 'Trang LT04 thiếu nút 360°');
+      await tai('sp/BM001.html'); phai(!await p.$('a[href*="phoi-canh"]'), 'Trang gạch không được có nút 360°');
+    });
+    await muc(T + 'Phối cảnh 360°: đủ 8 phong cách, mọi mẫu dựng được, xoay và đổi góc nhìn', async () => {
+      await tai('app/'); await p.evaluate(() => { localStorage.removeItem('ttb_phoi'); xem('CK32'); });
+      phai(await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?bc=CK32&xem=bc', 'Chi tiết CK32 thiếu nút 360°');
+      await p.evaluate(() => xem('BM001')); phai(!await p.$('#chi-tiet .nut-360'), 'Gạch không được có nút 360°');
+      const xongPC = () => p.waitForSelector('#cho.mo', { state: 'attached', timeout: 60000 });
+      await p.goto(BASE + 'app/phoi-canh.html?bc=CK32&xem=bc'); await xongPC();
+      phai(await p.evaluate(() => __pc.chon.bc) === 'CK32' && await p.getAttribute('[data-g=bc]', 'aria-pressed') === 'true', 'Không mở đúng mẫu CK32');
+      phai(await tran() <= 1, 'Trang bị tràn ngang');
+      const ma = await p.evaluate(() => MAU_3D.slice()); 
+      for (const k of ['bc', 'lvb']) { await p.click('[data-t=' + k + ']'); const ds = await p.$$eval('#ds .o', e => e.map(x => x.dataset.ma)); ds.forEach(m => ma.splice(ma.indexOf(m), 1));
+        for (const m of ds) { if (await p.getAttribute('[data-ma="' + m + '"]', 'aria-pressed') !== 'true') await p.click('[data-ma="' + m + '"]'); phai(await p.evaluate(m => !!__pc.S.getObjectByName(m), m), 'Không dựng được ' + m); } }
+      phai(!ma.length, 'Mẫu trong MAU_3D không hiện: ' + ma);
+      await p.click('[data-t=pc]'); phai(await p.$$eval('#ds .o', e => e.length) === 8, 'Không đủ 8 phong cách');
+      await p.click('[data-i="5"]'); await xongPC(); await p.waitForTimeout(300); phai(/Japandi/.test(await p.textContent('#ten-pc')), 'Không đổi được phong cách');
+      await p.click('[data-g=phong]'); const x0 = await p.evaluate(() => __pc.nhin.x), o = await p.locator('#canh canvas').boundingBox();
+      await p.mouse.move(o.x + o.width * .5, o.y + o.height * .5); await p.mouse.down(); await p.mouse.move(o.x + o.width * .2, o.y + o.height * .5, { steps: 4 }); await p.mouse.up();
+      phai(Math.abs(await p.evaluate(() => __pc.nhin.x) - x0) > .1, 'Kéo không xoay');
+    });
+    await muc(T + 'Phối cảnh 360°: gửi Zalo có ảnh và giá lẻ, thêm vào giỏ', async () => {
+      const g = await p.evaluate(async () => { let r; const cu = window.guiZalo; window.guiZalo = o => { r = o; }; document.getElementById('n-gui').click(); window.guiZalo = cu; const t = await r.tep(); return { chu: r.chu, link: r.link, co: t.size, loai: t.type }; });
+      phai(g.co > 20000 && g.loai === 'image/jpeg' && /pc=japandi/.test(g.link), 'Ảnh gửi Zalo không đúng: ' + JSON.stringify(g)); phai(!/3\.255\.000/.test(g.chu), 'Lộ giá đại lý');
+      const ma = await p.evaluate(() => { localStorage.setItem('ttb_gio', '[]'); return [__pc.chon.bc, __pc.chon.lvb]; });
+      await p.click('#n-gio'); await p.waitForSelector('#tab-gio:not(.an)'); const t = await p.textContent('#ds-gio'); phai(ma.every(m => t.includes(m)), 'Giỏ thiếu mẫu'); await p.evaluate(() => localStorage.setItem('ttb_gio', '[]'));
+    });
     await muc(T + 'App: đăng xuất xoá giá đại lý khỏi máy', async () => {
       await tai('app/'); await p.evaluate(() => dangXuat()); await p.waitForTimeout(800);
       phai(/Khách lẻ/.test(await p.textContent('#vai')), 'Chưa về Khách lẻ');

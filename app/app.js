@@ -111,6 +111,10 @@ function theSp(p){
     '<button class="them" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\')">'+(tt&&tt.k==="het"?"Hết hàng":"+ Thêm vào giỏ")+'</button></div></div>';
 }
 function coMau(p){ return (window.CO_MAU||[]).indexOf(p.ma)>=0; }
+function linkPhoiCanh(p){   // trang Phối cảnh 360°, mở sẵn mẫu đang xem
+  if((window.MAU_3D||[]).indexOf(p.ma)<0) return "";
+  var k=p.nhom==="LVB"?"lvb":"bc"; return "phoi-canh.html?"+k+"="+encodeURIComponent(p.ma)+"&xem="+k;
+}
 function banChay(p){ return (window.BAN_CHAY||[]).indexOf(p.ma)>=0; }
 function nhanThe(p){
   var m = coMau(p) ? '<span class="nhan-mau">Có mẫu tại cửa hàng</span>' : '';
@@ -287,6 +291,7 @@ window.xem = function(ma, giuNguyen){
       '<button class="nut nut-trang nut-rong an" id="m2-them" onclick="themM2(\''+esc(p.ma)+'\')"></button></div>':'')+
     (coMau(p)?'<div class="ton-hop">✓ Có mẫu trưng bày tại cửa hàng</div>':'')+
     (p.mota?'<p style="margin:8px 0;font-size:14px">'+esc(p.mota)+'</p>':'')+(p.kt?'<div style="font-size:14px"><b>Kích thước:</b> '+esc(p.kt)+'</div>':'')+
+    (linkPhoiCanh(p)?'<a class="nut nut-360" href="'+esc(linkPhoiCanh(p))+'">Xem trong phòng tắm 360°</a>':'')+
     '<div class="tam-nut">'+
       '<button class="nut nut-xanh" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\')">+ Thêm vào giỏ</button>'+
       '<button class="nut nut-zalo" onclick="hoiZalo(\''+esc(p.ma)+'\')">Hỏi Zalo</button>'+
@@ -388,6 +393,7 @@ window.moPhoi=function(){
   var dong=dongPhoi(), tong=dong.reduce(function(s,d){return s+(giaBan(d.p)||0)*d.sl;},0), thieuGia=dong.some(function(d){return !giaBan(d.p);});
   var h='<div class="tam-noi"><h3>Phối bộ phòng tắm</h3><p class="ghi" style="margin-top:4px">Chọn mỗi loại một mẫu, app ghép lại và cộng tổng tiền. Bấm lại mẫu đã chọn để bỏ.</p>'+
     '<div class="phoi-xem">'+(dong.length?dong.map(function(d){return '<div>'+imgTag(d.p,0)+'<span>'+esc(d.p.ma)+'</span></div>';}).join(""):'<p class="ghi">Chưa chọn mẫu nào.</p>')+'</div>';
+  h+='<a class="nut nut-360" href="phoi-canh.html">Xem bộ này trong phòng tắm 360°</a>';
   O_PHOI.forEach(function(o){
     var ds=sp.filter(function(p){return o.nhom.indexOf(p.nhom)>=0;});
     h+='<div class="phoi-o"><b>'+esc(o.ten)+'</b>'+(o.m2?' <span class="ghi">· <input class="o-nho" style="width:70px" type="number" min="0" step="0.5" value="'+(phoi.m2||"")+'" placeholder="m²" onchange="phoiM2(this.value)"> m²</span>':'')+

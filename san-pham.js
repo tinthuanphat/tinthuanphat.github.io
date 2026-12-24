@@ -246,6 +246,10 @@ var TIN_TUC = [
              "Khoảng 25 viên cho 1 m². Trên app có ô nhập số m² để tính sẵn số viên và thành tiền."]}
 ];
 
+/* Mã có khối 3D trong Phối cảnh 360° (app/phoi-canh.html). Thêm mã ở đây thì thêm luôn dáng khối trong app/phoi-canh-mau.js. */
+var MAU_3D = ["CK30", "CK32", "CK66", "CK67", "CK69", "CK79", "CK99", "CKA300", "CD48", "CD44", "CD70", "CD07G", "CE01", "CT04", "BK990",
+  "LD01", "LD02", "LD03", "LD05", "LB01", "LT03", "LT04", "LT04-CD", "LT04-CT", "LV02"];
+
 /* Kiểu / kích thước để lọc (tự tính từ mô tả và kích thước). */
 var KIEU_LOC = [
   {ma: "lvb-dat", ten: "Lavabo đặt bàn", hop: function (p) { return p.nhom === "LVB" && /đặt (dương )?bàn/i.test(p.mota || ""); }},

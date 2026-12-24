@@ -4,7 +4,7 @@ var fs = require("fs"), path = require("path"), vm = require("vm");
 var GOC = path.join(__dirname, ".."), WEB = "https://tinthuanphat.github.io/";
 var ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(GOC, "san-pham.js"), "utf8") +
-  "\n;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU};", ctx);
+  "\n;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU,MAU_3D:MAU_3D};", ctx);
 var D = ctx.D;
 function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function tien(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ"; }
@@ -48,6 +48,7 @@ D.SAN_PHAM.forEach(function(p){
     (D.CO_MAU.indexOf(p.ma) >= 0 ? '<p class="mau">✓ Có mẫu trưng bày tại cửa hàng</p>' : '') +
     '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi shop qua Zalo</a>' +
     '<a class="nut goi" href="tel:' + D.ZALO + '">Gọi ' + esc(D.HOTLINE) + '</a>' +
+    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + (p.nhom === "LVB" ? "lvb" : "bc") + '=' + encodeURIComponent(p.ma) + '&amp;xem=' + (p.nhom === "LVB" ? "lvb" : "bc") + '">Xem trong phòng tắm 360°</a>' : '') +
     '<a class="nut xanh" href="../app/#xem=' + encodeURIComponent(p.ma) + '">Đặt hàng trong app</a>' +
     '<button class="nut zalo" type="button" id="chia">Gửi link qua Zalo</button>' +
     '<button class="nut trang" type="button" onclick="themSoSanh(\'' + esc(p.ma) + '\')">+ So sánh</button></div>' +
@@ -60,7 +61,7 @@ D.SAN_PHAM.forEach(function(p){
   fs.writeFileSync(path.join(GOC, "sp", p.ma + ".html"), html);
 });
 
-var them = ["", "app/", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
+var them = ["", "app/", "app/phoi-canh.html", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + "\n" +
   D.SAN_PHAM.map(function(p){ return '  <url><loc>' + WEB + 'sp/' + file(p.ma) + '</loc><lastmod>' + homNay + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';

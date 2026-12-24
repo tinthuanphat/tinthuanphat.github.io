@@ -10,6 +10,11 @@ Dữ liệu sản phẩm dùng chung: `san-pham.js`. Ảnh: `img/`. App: `app/` 
 2. Chạy web tại máy (`python3 -m http.server 8766`) rồi `node scripts/tao-pdf.js` – tạo lại `bang-gia-ttp.pdf`.
 3. Ảnh mới: thêm `img/<id>.jpg`, rồi tạo `img/webp/<id>.webp` (chất lượng 72) và `img/nho/<id>.webp` (rộng 480px). Thiếu bản WebP thì web tự dùng ảnh jpg.
 
+## Phối cảnh 360° (`app/phoi-canh.html`)
+- `app/phoi-canh-mau.js`: khối 3D từng bồn cầu, lavabo, dựng theo kích thước thật. Thêm mẫu: thêm 1 dòng vào `BON_CAU` hoặc `LAVABO`, rồi thêm mã vào `MAU_3D` trong `san-pham.js`.
+- `app/phoi-canh-phong.js`: 8 phong cách phòng tắm (`PHONG_CACH`). Sửa phòng xong thì chụp lại ảnh nhỏ trong `img/phoi-canh/<mã>.webp`: `node scripts/chup-phoi-canh.js`.
+- `app/thu-vien/three-ttp.min.js`: thư viện three.js đã gói gọn, cách tạo lại ghi trong `scripts/three-ttp.js`.
+
 Trang khác: `bang-gia.html` (bảng giá, in/lưu PDF), `chinh-sach-bao-mat.html`, `so-sanh.js` (so sánh 2–3 mẫu, dùng chung).
 
 ## Bé TTP (chatbot)
