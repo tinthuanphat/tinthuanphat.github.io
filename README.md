@@ -16,6 +16,11 @@ Sửa giá trong Google Sheets thì web và app đổi theo ngay khi khách mở
 2. Chạy web tại máy (`python3 -m http.server 8766`) rồi `node scripts/tao-pdf.js` – tạo lại `bang-gia-ttp.pdf`.
 3. Ảnh mới: thêm `img/<id>.jpg`, rồi tạo `img/webp/<id>.webp` (chất lượng 72) và `img/nho/<id>.webp` (rộng 480px). Thiếu bản WebP thì web tự dùng ảnh jpg.
 
+## Phối cảnh 360° (`app/phoi-canh.html`)
+- `app/phoi-canh.js`: trang xem, chỉ hiện ảnh đã kết xuất sẵn trong `img/phoi-canh/<phòng>/` và `img/xoay/<MÃ>/`.
+- `app/phoi-canh-khung.js`: chỗ ghép từng mẫu và chỗ gắn nhãn mã, máy tự ghi, đừng sửa tay.
+- Thêm mẫu mới hoặc đổi phòng: làm theo `scripts/phoi-canh/README.md`.
+
 Trang khác: `bang-gia.html` (bảng giá, in/lưu PDF), `chinh-sach-bao-mat.html`, `so-sanh.js` (so sánh 2–3 mẫu, dùng chung).
 
 ## Bé TTP (chatbot)

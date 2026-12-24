@@ -7,7 +7,7 @@ var GOC = path.join(__dirname, ".."), WEB = "https://tinthuanphat.github.io/";
 var ctx = {}; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(GOC, "san-pham.js"), "utf8") +
   fs.readFileSync(path.join(GOC, "app/cau-hinh.js"), "utf8") + ";window=this;" + fs.readFileSync(path.join(GOC, "gia-moi.js"), "utf8") +
-  "\n;this.API=CAU_HINH.API_URL;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU};", ctx);
+  "\n;this.API=CAU_HINH.API_URL;this.D={NHOM:NHOM,SAN_PHAM:SAN_PHAM,HOTLINE:HOTLINE,ZALO:ZALO,CUA_HANG:CUA_HANG,CO_MAU:CO_MAU,MAU_3D:MAU_3D};", ctx);
 var D = ctx.D;
 function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function tien(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ"; }
@@ -34,6 +34,7 @@ var ngayCu = {}, ngay = {}, soDoi = 0;
 try { fs.readFileSync(path.join(GOC, "sitemap.xml"), "utf8").replace(/<loc>([^<]*)<\/loc><lastmod>([^<]*)</g, function(_, l, n){ ngayCu[l] = n; }); } catch (e) {}
 
 TAT_CA.forEach(function(p){
+  var k360 = p.nhom === "LVB" ? "lvb" : p.nhom === "TIEU" ? "ut" : "bc";   // món nào trong Phối cảnh 360°
   var anDi = D.SAN_PHAM.indexOf(p) < 0;
   var nhom = tenNhom(p.nhom), url = WEB + "sp/" + file(p.ma), anh0 = p.anh[0][0];
   var moTa = tieuDe(p) + " – " + nhom + ". " + (p.gia ? "Giá bán lẻ " + tien(p.gia) + ". " : "") + (p.mota || "") + (p.kt ? " Kích thước " + p.kt + "." : "");
@@ -67,6 +68,7 @@ TAT_CA.forEach(function(p){
     (D.CO_MAU.indexOf(p.ma) >= 0 ? '<p class="mau">✓ Có mẫu trưng bày tại cửa hàng</p>' : '') +
     '<div class="nut-hang"><a class="nut zalo" href="https://zalo.me/' + D.ZALO + '" target="_blank" rel="noopener">Hỏi shop qua Zalo</a>' +
     '<a class="nut goi" href="tel:' + D.ZALO + '">Gọi ' + esc(D.HOTLINE) + '</a>' +
+    (D.MAU_3D.indexOf(p.ma) >= 0 ? '<a class="nut" style="background:#ffd34d;color:#3b2a00" href="../app/phoi-canh.html?' + k360 + '=' + encodeURIComponent(p.ma) + '">Xem trong phòng tắm 360°</a>' : '') +
     '<a class="nut xanh" href="../app/#xem=' + encodeURIComponent(p.ma) + '">Đặt hàng trong app</a>' +
     '<button class="nut zalo" type="button" id="chia">Gửi link qua Zalo</button>' +
     '<button class="nut trang" type="button" onclick="themSoSanh(\'' + esc(p.ma) + '\')">+ So sánh</button></div>' +
@@ -81,7 +83,7 @@ TAT_CA.forEach(function(p){
   if (cu !== html) { fs.writeFileSync(noi, html); soDoi++; }
 });
 
-var them = ["", "app/", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
+var them = ["", "app/", "app/phoi-canh.html", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + (soDoi ? homNay : ngayCu[WEB + u] || homNay) + '</lastmod></url>'; }).join("\n") + "\n" +
   D.SAN_PHAM.filter(function(p){ return !p.chiSheets; }).map(function(p){ var u = WEB + 'sp/' + file(p.ma); return '  <url><loc>' + u + '</loc><lastmod>' + ngay[u] + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';

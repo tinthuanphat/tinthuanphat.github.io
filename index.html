@@ -297,6 +297,11 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
   .the{break-inside:avoid}
   body{background:#fff}
 }
+.mo-360{position:relative;display:block;overflow:hidden;margin:18px 0;border-radius:16px;text-decoration:none;color:#fff;aspect-ratio:3/1;max-height:380px;min-height:190px;width:100%;background:#0d1b2a}
+.mo-360 img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;position:absolute;inset:0}
+.mo-360 div{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(transparent,rgba(3,20,40,.88))}
+.mo-360 b{display:block;font-size:clamp(18px,2.4vw,26px)}.mo-360 span{font-size:14.5px;opacity:.93}
+.mo-360 i{position:absolute;right:14px;top:14px;font-style:normal;font-weight:800;background:#ffd34d;color:#3b2a00;border-radius:16px;padding:5px 14px}
 </style>
 <link rel="stylesheet" href="hieu-ung.css">
 </head>
@@ -321,7 +326,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
   </div>
 </header>
 <nav class="menu" aria-label="Menu chính"><div class="menu-trong">
-  <a href="./" class="chon">Trang chủ</a><a href="gioi-thieu.html" class="mn-gt">Giới thiệu</a><a href="#danh-sach">Sản phẩm</a><a href="bang-gia.html">Bảng giá</a>
+  <a href="./" class="chon">Trang chủ</a><a href="gioi-thieu.html" class="mn-gt">Giới thiệu</a><a href="#danh-sach">Sản phẩm</a><a href="app/phoi-canh.html">Phối cảnh 360°</a><a href="bang-gia.html">Bảng giá</a>
   <a href="#tin-tuc">Tin tức</a><a href="#huong-dan">Hướng dẫn mua</a><a href="#cua-hang">Liên hệ</a><a href="app/">App đặt hàng</a>
 </div></nav>
 
@@ -344,6 +349,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
   <section id="o-nhom"><h2 class="nhom-tieu-de">Nhóm sản phẩm</h2><div class="on-luoi" id="on-luoi"></div>
     <button class="xem-them on-tat" id="on-tat" type="button"></button></section>
   <section class="khoi gt" id="gioi-thieu"></section>
+  <a class="mo-360" href="app/phoi-canh.html"><img src="img/phoi-canh/resort/nho.webp" alt="Phòng tắm 3D có bồn cầu và lavabo"><i>360°</i><div><b>Phối cảnh phòng tắm 360°</b><span>Đặt bồn cầu, lavabo, bồn tiểu vào 8 phong cách phòng tắm, xoay xem mọi góc</span></div></a>
   <section id="noi-bat-khoi" class="an">
     <div class="noi-bat-dau" id="nb-tabs"><h2 class="nhom-tieu-de" style="margin:0">Nổi bật</h2></div>
     <div class="luoi nb-luoi" id="nb-luoi"></div>
@@ -437,6 +443,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
           <a class="nut nut-goi lk-goi an"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#goi"/></svg>Gọi đặt hàng</a>
         </div>
         <div class="dong-nut phu2">
+          <a class="nut an" id="ct-360" style="background:#ffd34d;color:#3b2a00" href="app/phoi-canh.html">Xem trong phòng tắm 360°</a>
           <a class="nut" id="ct-app" href="app/"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#gio"/></svg>Đặt trong app</a>
           <button class="nut nut-zl" type="button" id="ct-chia"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#chia"/></svg>Gửi Zalo</button>
           <button class="nut" type="button" id="ct-ss"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#can"/></svg>So sánh</button>
@@ -581,6 +588,8 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
     var trang="sp/"+encodeURIComponent(p.ma)+".html";
     document.getElementById("ct-trang").href=trang;document.getElementById("ct-trang").classList.toggle("an",!!p.chiSheets);
     document.getElementById("ct-app").href="app/#xem="+encodeURIComponent(p.ma);
+    var k360=p.nhom==="LVB"?"lvb":p.nhom==="TIEU"?"ut":"bc", n360=document.getElementById("ct-360"); n360.classList.toggle("an",(window.MAU_3D||[]).indexOf(p.ma)<0);
+    n360.href="app/phoi-canh.html?"+k360+"="+encodeURIComponent(p.ma);
     document.getElementById("ct-ss").onclick=function(){themSoSanh(p.ma);};
     document.getElementById("ct-chia").onclick=function(){
       guiZalo({tieuDe:tieuDe(p),chu:"Tín Thuận Phát – "+tieuDe(p)+" – "+(p.gia?tien(p.gia):"Giá liên hệ"),link:new URL(p.chiSheets?"app/#xem="+encodeURIComponent(p.ma):trang,location.href).href});};

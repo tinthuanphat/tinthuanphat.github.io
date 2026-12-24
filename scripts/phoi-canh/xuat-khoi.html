@@ -1,0 +1,6 @@
+<script type="module">
+import * as T from "/__t/xp/three.js";import {dungBonCau,dungLavabo,dungBonTieu} from "/__t/xp/mau2.js";
+const v={};for(const k of['su','nhua','crom','den','nuoc','kim']){v[k]=new T.MeshStandardMaterial();v[k].name=k}
+window.xuat=(k,m,mo)=>{const g=k=='b'?dungBonCau(m,v):k=='t'?dungBonTieu(m,v):dungLavabo(m,v);if(mo&&g.userData.nap)g.userData.nap.rotation.x=-1.62;g.updateMatrixWorld(true);const u=g.userData,r={ma:m,cao:u.cao,dai:u.dai,rong:u.rong,loai:u.loai||null,mesh:[]};
+g.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.clone().applyMatrix4(o.matrixWorld),p=q.attributes.position;const ix=q.index?[...q.index.array]:[...Array(p.count).keys()];r.mesh.push({m:o.material.name,p:[...p.array].map(x=>+x.toFixed(6)),i:ix})});return JSON.stringify(r)};window.ok=1
+</script>
