@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhập hàng – Tín Thuận Phát</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--xanh:#0b4f9c;--xanh-dam:#06305f;--nhat:#e8f1fb;--vien:#d6e2f0;--phu:#5b6b7c;--gia:#d6262e;--cam:#e98a00}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1b2a3a;background:#eef3f9}
+.thanh{position:sticky;top:0;z-index:5;background:var(--xanh-dam);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.thanh a{color:#cfe0f5;text-decoration:none;font-size:14px}.thanh b{font-size:16px}
+.khung{background:#fff;border:1px solid var(--vien);border-radius:14px;padding:14px;margin-bottom:12px}
+.khung h2{margin:0 0 10px;font-size:16px;color:var(--xanh-dam)}
+.o{width:100%;border:1px solid var(--vien);border-radius:9px;padding:9px 10px;font:inherit;font-size:15px;background:#fff}
+.o:focus{outline:2px solid #9cc3f0;border-color:var(--xanh)}
+.nut{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14.5px;cursor:pointer;background:var(--xanh);color:#fff;font-family:inherit}
+.nut.trang{background:#fff;color:var(--xanh);border:1px solid var(--vien)}.nut.zl{background:#0068ff}.nut.cam{background:var(--cam)}
+.hang-nut{display:flex;flex-wrap:wrap;gap:8px}
+.ghi{font-size:12.5px;color:var(--phu)}
+.khoa{max-width:520px;margin:60px auto;text-align:center;background:#fff;border-radius:14px;padding:30px;border:1px solid var(--vien)}
+.soan{max-width:900px;margin:12px auto 90px;padding:0 12px}
+ol{margin:0 0 12px;padding-left:20px;line-height:1.6;font-size:14.5px}
+textarea.o{margin-top:10px;font-size:13px;white-space:pre;overflow:auto}
+.nut:disabled{opacity:.5;cursor:default}
+.bao{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px;background:#fff3cd;color:#7a5a00}
+.bao.tot{background:#e3f6ea;color:#14603a}.bao.loi{background:#fde8e8;color:#a11a20}
+.dong{border:1px solid var(--vien);border-radius:12px;padding:10px;margin-top:8px;display:grid;grid-template-columns:28px 1fr;gap:8px;background:#fbfdff}
+.dong.mo{background:#f3f5f8;color:var(--phu)}
+.dong>input{width:22px;height:22px;margin:2px 0 0}
+.dong b{font-size:15px}.dong .phu{font-size:13px;color:var(--phu);margin-top:2px}
+.dong .sua{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px}
+.dong label{font-size:12.5px;color:var(--phu)}.dong .o{padding:8px;font-size:15px}
+.dong .nhac{font-size:13px;color:#a35b00;margin-top:6px}
+.chan{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--vien);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="thanh"><a href="./#tk">← App</a><b>Nhập hàng</b><span style="margin-left:auto;font-size:13px;color:#cfe0f5" id="ai"></span></div>
+<div id="khoa" class="khoa" hidden><h2>Chỉ tài khoản TTP</h2><p class="ghi">Trang nhập hàng có giá nhập nên chỉ dành cho tài khoản cửa hàng. Vào app, mục Tài khoản, đăng nhập tài khoản TTP rồi mở lại.</p><a class="nut" href="./" style="text-decoration:none;display:inline-block">Mở app</a></div>
+<div class="soan" id="soan" hidden>
+  <div class="khung"><h2>Lấy từ sổ bán hàng</h2>
+    <ol><li>Mở sổ bán hàng, tab <b>Nhập hàng</b>, bấm <b>Chép bảng sang Excel</b>.</li><li>Quay lại đây, bấm <b>Dán bảng vừa chép</b>.</li></ol>
+    <div class="hang-nut"><button class="nut" type="button" id="n-dan">Dán bảng vừa chép</button><a class="nut trang" id="n-so" target="_blank" rel="noopener" style="text-decoration:none" hidden>Mở sổ bán hàng</a></div>
+    <textarea class="o" id="o-dan" rows="3" aria-label="Bảng chép từ sổ bán hàng" placeholder="Hoặc bấm giữ vào ô này rồi chọn Dán"></textarea>
+  </div>
+  <div id="bao" class="bao" role="status" hidden></div>
+  <div class="khung" id="k-ds" hidden><h2 id="t-ds"></h2><div id="ds"></div></div>
+</div>
+<div class="chan" id="chan" hidden><span id="tom"></span><button class="nut cam" type="button" id="n-luu">Cộng vào tồn kho</button></div>
+
+<script src="cau-hinh.js"></script>
+<script>
+(function(){
+  var CH=window.CAU_HINH||{};
+  function $(i){return document.getElementById(i);}
+  function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function tien(n){return Math.round(Number(n)||0).toLocaleString("vi-VN");}
+  function api(d){return fetch(CH.API_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(j){if(j.loi){var e=new Error(j.loi);e.hetPhien=j.hetPhien;throw e;}return j;});}
+  function bao(chu,loai){$("bao").textContent=chu;$("bao").className="bao "+(loai||"");$("bao").hidden=!chu;}
+  function khoa(chu){$("soan").hidden=$("chan").hidden=true;$("khoa").hidden=false;if(chu)$("khoa").querySelector("p").textContent=chu;}
+  var phien=null; try{phien=JSON.parse(localStorage.getItem("ttb_phien"));}catch(e){}
+  if(!phien||!phien.giaSi||(phien.het&&phien.het<Date.now())){ khoa(); return; }
+  $("ai").textContent=phien.ten||""; $("soan").hidden=false;
+
+  var SO=null, DS=[];   // SO: dữ liệu từ Sheets; DS: các dòng vừa dán
+  function loi(e){
+    if(e.hetPhien||/không có quyền/.test(e.message)) return khoa(e.message);
+    bao(/Yêu cầu không hợp lệ|Thiếu trang tính/.test(e.message)?"Google Sheets chưa cài bản mới. Dán lại Code.gs, chạy nangCap rồi triển khai Phiên bản mới, sau đó mở lại trang này.":"Chưa kết nối được Google Sheets: "+e.message,"loi");
+  }
+  function napSo(){return api({a:"soNhap",token:phien.token}).then(function(j){SO=j;if(/^https:\/\//.test(j.link)){$("n-so").href=j.link;$("n-so").hidden=false;}});}
+
+  /* ---------- Đọc bảng chép từ sổ ---------- */
+  function soVN(s){s=String(s||"").replace(/\s/g,"").replace("−","-");return Number(s.replace(/\./g,"").replace(",","."))||0;}
+  function docDong(o){   // Ngày | Nhà cung cấp · HĐ số | Tên · Mã | Số lượng ĐVT | Giá nhập | Thành tiền
+    var c=o.split("\t").map(function(x){return x.trim();}), n=/^(\d{2})\/(\d{2})\/(\d{4})(.*)$/.exec(c[0]);
+    if(!n||c.length<6) return null;
+    var hd=/^(.*?) · HĐ (.*)$/.exec(c[1]), i=c[2].lastIndexOf(" · "), q=/^([−-]?[\d.,]+) (\S+)(?: (\d+) viên)?$/.exec(c[3]);
+    if(!q) return null;
+    var dvt=q[2].toLowerCase(), r={ngay:n[3]+"-"+n[2]+"-"+n[1], thu:/chạy thử/.test(n[4]), ncc:hd?hd[1]:c[1], hd:hd?hd[2]:"",
+      ten:i<0?c[2]:c[2].slice(0,i), maSo:i<0?c[2]:c[2].slice(i+3), sl:soVN(q[1]), dvt:q[3]?dvt+" + "+q[3]+" viên":dvt, gia:soVN(c[4]), tien:soVN(c[5])};
+    r.slTon=/^(cái|bộ|viên|chiếc)$/.test(r.dvt)&&r.sl>0&&r.sl%1===0?r.sl:"";
+    return r;
+  }
+  function khoaNhap(r){return [r.ngay,r.maSo,r.ncc,r.hd,r.sl,r.gia].map(function(x){return String(x==null?"":x).replace(/\|/g,"/").trim();}).join("|");}   // giống khoaNhap trong Code.gs
+
+  /* ---------- Đoán mã app: lần trước đã chọn, hoặc tên hàng có chứa mã ---------- */
+  function hoa(x){return String(x||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/Đ/g,"D");}
+  function timMa(r){
+    var ds=SO.sp.map(function(p){return p.ma;}), cu=SO.ghep[r.maSo];
+    if(cu&&ds.indexOf(cu)>=0) return [cu,""];
+    var chuoi=hoa(r.maSo+" "+r.ten), hop=ds.slice().sort(function(a,b){return b.length-a.length;}).filter(function(m){
+      var mau=hoa(m).replace(/[^A-Z0-9]+/g,"-").split("-").map(function(k){return k.replace(/([A-Z])(\d)/g,"$1[ -]?$2");}).join("[ -]?");
+      return new RegExp("(^|[^A-Z0-9])"+mau+"(?![A-Z0-9])").test(chuoi);});
+    hop=hop.filter(function(m){return !hop.some(function(k){return k!==m&&k.indexOf(m)===0;});});   // có LT04-CD thì bỏ LT04
+    return hop.length===1?[hop[0],"App tự ghép theo tên hàng, xem lại trước khi nhập."]:["",hop.length?"Tên hàng có nhiều mã: "+hop.join(", ")+"."  :""];
+  }
+
+  function nhanBang(chu){
+    if(!SO) return bao("Đang tải dữ liệu từ Google Sheets, chờ vài giây rồi dán lại.");
+    var dong=String(chu||"").split(/\r?\n/).filter(function(x){return x.trim();}), hong=0, dem={};
+    if(!dong.length) return bao("Chưa có gì để dán. Vào sổ bấm Chép bảng sang Excel trước.");
+    if(/^Mã hàng\t/.test(dong[0])||/\tKhách hàng\t/.test(dong[0])) return bao("Đây là bảng của tab khác. Mở tab Nhập hàng trong sổ rồi bấm Chép bảng sang Excel.","loi");
+    DS=[];
+    dong.forEach(function(o){
+      if(/^Ngày\t/.test(o)) return;
+      var r=docDong(o); if(!r){hong++;return;}
+      var k=khoaNhap(r), dau=k.split("|").slice(0,4).join("|")+"|"; r.lan=dem[k]=(dem[k]||0)+1; r.da=(SO.da[k]||0)>=r.lan;
+      r.khac=!r.da&&Object.keys(SO.da).some(function(x){return x!==k&&x.indexOf(dau)===0;});
+      var m=timMa(r); r.ma=m[0]; r.nhacMa=m[1]; r.chon=!r.da&&!r.khac&&!r.thu&&!!r.ma&&r.slTon!=="";
+      DS.push(r);
+    });
+    if(!DS.length) return bao("Không đọc được dòng nào. Hãy chép bằng nút Chép bảng sang Excel ở tab Nhập hàng của sổ.","loi");
+    bao(hong?hong+" dòng không đọc được nên app bỏ qua.":""); ve();
+  }
+
+  /* ---------- Danh sách để xem lại ---------- */
+  function ve(){
+    var cu=DS.filter(function(r){return r.da;}).length;
+    $("t-ds").textContent=(DS.length-cu)+" dòng mới"+(cu?", "+cu+" dòng đã nhập trước đó":"");
+    $("k-ds").hidden=false;
+    $("ds").innerHTML=DS.map(function(r,i){
+      var dau='<div class="phu">'+esc(r.ngay.split("-").reverse().join("/"))+" · "+esc(r.ncc)+(r.hd?" · HĐ "+esc(r.hd):"")+" · "+esc(r.sl.toLocaleString("vi-VN")+" "+r.dvt)+" × "+tien(r.gia)+" = "+tien(r.tien)+' đ</div>';
+      if(r.da) return '<div class="dong mo"><span>✓</span><div>'+esc(r.ten)+dau+'</div></div>';
+      var nhac=[]; if(r.thu)nhac.push("Dòng chạy thử trong sổ, tích vào nếu là hàng thật.");
+      if(r.khac)nhac.push("Dòng này đã nhập với số lượng hoặc giá khác. Chỉ tích nếu là lô hàng khác; nếu sổ vừa sửa số thì chỉnh ở trang NhapKho.");
+      if(r.nhacMa)nhac.push(r.nhacMa); if(r.slTon==="")nhac.push("Hàng tính theo "+r.dvt+": ghi số viên hoặc số cái để cộng vào tồn.");
+      return '<div class="dong" data-i="'+i+'"><input type="checkbox" data-k="chon" aria-label="Nhập dòng '+esc(r.ten)+'"'+(r.chon?" checked":"")+'><div><b>'+esc(r.ten)+'</b>'+dau+
+        '<div class="sua"><label>Mã trong app<select class="o" data-k="ma"><option value="">Chưa chọn (bỏ qua)</option>'+SO.sp.map(function(p){return '<option value="'+esc(p.ma)+'"'+(p.ma===r.ma?" selected":"")+'>'+esc(p.ma+(p.ten?" · "+p.ten:"")+(p.ton==null?"":" (tồn "+p.ton+")"))+'</option>';}).join("")+'</select></label>'+
+        '<label>Cộng vào tồn<input class="o" data-k="slTon" inputmode="numeric" value="'+esc(r.slTon)+'"></label></div>'+(nhac.length?'<div class="nhac">'+nhac.map(esc).join("<br>")+'</div>':'')+'</div></div>';
+    }).join("");
+    tom();
+  }
+  function duoc(r){return r.chon&&!r.da;}
+  function tom(){var d=DS.filter(duoc);$("chan").hidden=!DS.some(function(r){return !r.da;});$("tom").textContent="Đã chọn "+d.length+" dòng";$("n-luu").disabled=!d.length;}
+  $("ds").addEventListener("input",function(e){
+    var el=e.target,k=el.dataset.k,h=el.closest("[data-i]"); if(!k||!h) return; var r=DS[+h.dataset.i];
+    if(k==="chon") r.chon=el.checked;
+    else{ r[k]=k==="slTon"?(/^\d+$/.test(el.value.trim())?Number(el.value):""):el.value; r.chon=!r.khac&&!r.thu?!!r.ma&&r.slTon>0:r.chon; h.querySelector("[data-k=chon]").checked=r.chon; }
+    tom();
+  });
+  $("n-luu").addEventListener("click",function(){
+    var d=DS.filter(duoc), thieu=d.filter(function(r){return !r.ma||!(r.slTon>0);})[0];
+    if(thieu){ bao("Dòng "+thieu.ten+": cần chọn mã app và ghi số cộng vào tồn (số nguyên lớn hơn 0).","loi"); $("bao").scrollIntoView({block:"center"}); return; }
+    var n=this; n.disabled=true; n.textContent="Đang ghi…";
+    api({a:"nhapHang",token:phien.token,dong:d.map(function(r){var o={};["ngay","ncc","hd","maSo","ten","dvt","sl","gia","tien","ma","slTon","lan"].forEach(function(k){o[k]=r[k];});return o;})}).then(function(j){
+      var ton=Object.keys(j.ton||{}).map(function(m){return m+" còn "+j.ton[m];}).join(", ");
+      var chu="Đã nhập "+j.them+" dòng."+(j.trung?" Bỏ qua "+j.trung+" dòng đã có.":"")+(ton?" Tồn mới: "+ton+".":"");
+      d.forEach(function(r){r.da=true;}); $("o-dan").value=""; ve(); bao(chu,"tot"); $("bao").scrollIntoView({block:"center"});
+      return napSo().catch(function(){SO=null;bao(chu+" Mở lại trang này trước khi dán bảng khác.","tot");});
+    }).catch(function(e){ loi(e); if(!$("bao").hidden){$("bao").textContent+=" Bấm lại cũng không bị cộng 2 lần.";$("bao").scrollIntoView({block:"center"});} })
+      .then(function(){n.textContent="Cộng vào tồn kho";tom();});
+  });
+  $("n-dan").addEventListener("click",function(){
+    if(!navigator.clipboard||!navigator.clipboard.readText){$("o-dan").focus();return bao("Máy này không cho dán bằng nút. Bấm giữ vào ô bên trên rồi chọn Dán.");}
+    navigator.clipboard.readText().then(function(t){$("o-dan").value=t;nhanBang(t);},function(){$("o-dan").focus();bao("Trình duyệt chưa cho đọc bộ nhớ tạm. Bấm giữ vào ô bên trên rồi chọn Dán.");});
+  });
+  $("o-dan").addEventListener("input",function(){nhanBang(this.value);});
+  napSo().catch(loi);
+})();
+</script>
+</body>
+</html>

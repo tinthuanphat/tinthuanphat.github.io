@@ -78,3 +78,19 @@ Ngày · Loại (Khuyến mãi / Tin tức) · Tiêu đề · Tóm tắt · Nộ
 - **Đổi mật khẩu:** trang **TaiKhoan**, gõ mật khẩu mới đè lên ô cũ. Lần đăng nhập đầu tiên máy tự mã hóa. Nhìn ô đã mã hóa không đọc lại được mật khẩu, quên thì gõ mật khẩu mới.
 - Nhập sai mật khẩu 5 lần thì khóa 15 phút. Gõ lại mật khẩu trong Sheets là mở khóa ngay.
 - Đơn có chữ **"Kiểm tra giá (Sheets chưa có)"**: mẫu đó chưa có giá trong trang SanPham, giá đang ghi theo web.
+
+## Nhập hàng từ sổ bán hàng (thêm 25/12/2026)
+
+Cài 1 lần: làm đủ 4 bước của mục "Bản nâng cấp 24/12/2026" ở trên với `Code.gs` mới nhất. Đã làm rồi thì dán lại `Code.gs`, chạy lại **nangCap** (tạo thêm trang NhapHang) rồi triển khai **Phiên bản mới**.
+Muốn có nút mở sổ ngay trong app: trang **CaiDat** thêm 1 dòng, Khóa ghi `LINK_SO_BAN_HANG`, Giá trị dán link sổ.
+
+Mỗi lần nhập:
+1. Trong sổ bán hàng, tab **Nhập hàng**, bấm **Chép bảng sang Excel**.
+2. Trong app, đăng nhập tài khoản ttp, mở **Nhập hàng**, bấm **Dán bảng vừa chép**.
+3. Xem lại mã app và số cộng vào tồn, rồi bấm **Cộng vào tồn kho**.
+
+- Chép lại cả bảng nhiều lần không sao: dòng đã nhập rồi thì app bỏ qua.
+- Hàng tính theo thùng hoặc m²: app để trống số cộng vào tồn, tự ghi số viên hoặc số cái.
+- Dòng ghi "chạy thử" trong sổ không được chọn sẵn.
+- Sửa hoặc xóa dòng trong sổ sau khi đã nhập thì app không tự sửa theo. Chỉnh bằng 1 dòng trong trang **NhapKho** (số âm để trừ).
+- Giá nhập nằm ở trang **NhapHang**, chỉ tài khoản trong `TK_GIA_SI` xem được trong app.
