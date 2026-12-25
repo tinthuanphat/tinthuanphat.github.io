@@ -1,4 +1,4 @@
-/* Phối cảnh 360°: đứng trong phòng tắm nhìn quanh, đổi 8 phong cách, đổi bồn cầu, lavabo, bồn tiểu, gạch ô thoáng, xoay riêng từng mẫu, bấm nhãn mã để mở trang sản phẩm.
+/* Phối cảnh 360°: đứng trong phòng tắm nhìn quanh, đổi 9 phong cách, đổi bồn cầu, lavabo, bồn tiểu, gạch ô thoáng, xoay riêng từng mẫu, bấm nhãn mã để mở trang sản phẩm.
    Mở bằng phoi-canh.html?bc=CK30&lvb=LD01&pc=japandi&xem=bc
    Hình đã kết xuất sẵn (cách làm: scripts/phoi-canh/README.md):
      img/phoi-canh/<phòng>/f,r,b,l,u,d.webp   sáu mặt quanh người đứng, có sẵn CK30, LD01, UT15
@@ -13,7 +13,7 @@ function doc(k, m) { try { var v = localStorage.getItem("ttb_" + k); return v ? 
 function ghi(k, v) { try { localStorage.setItem("ttb_" + k, JSON.stringify(v)); } catch (e) {} }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function tien(n) { return Number(n).toLocaleString("vi-VN") + " đ"; }
-var PHONG = [["toi-gian", "Hiện Đại Tối Giản", 1], ["sang-trong", "Sang Trọng (Luxury)", -1], ["thien-nhien", "Gần Gũi Thiên Nhiên", -1], ["bac-au", "Bắc Âu (Scandinavian)", -1],
+var PHONG = [["da-xam", "Đá Xám Hiện Đại", 1], ["toi-gian", "Hiện Đại Tối Giản", 1], ["sang-trong", "Sang Trọng (Luxury)", -1], ["thien-nhien", "Gần Gũi Thiên Nhiên", -1], ["bac-au", "Bắc Âu (Scandinavian)", -1],
   ["dong-duong", "Đông Dương (Indochine)", -1], ["japandi", "Japandi (Nhật – Bắc Âu)", -1], ["cong-nghiep", "Công Nghiệp (Industrial)", -1], ["resort", "Resort – Thư Giãn", -1]]
   .map(function (p) { return { ma: p[0], ten: p[1], lv: p[2] }; });   // lv: lavabo bên trái (-1) hay phải (1)
 var GOC = "../img/phoi-canh/", XOAY = "../img/xoay/", SO_GOC = 24, NEN = { bc: "CK30", lvb: "LD01", ut: "UT15" }, KHONG = "KHONG", KHUNG = window.KHUNG_PHOI_CANH || {};
@@ -28,12 +28,12 @@ docSp();
 function tim(ma) { return sp.filter(function (p) { return p.ma === ma; })[0]; }
 function co(k, ma) { return LOAI[k].some(function (p) { return p.ma === ma; }) ? ma : null; }
 var q = new URLSearchParams(location.search), phoi = doc("phoi", {}) || {};
-var NHUNG = q.get("nhung") === "1";   // nằm trong khung sản phẩm (xem-360.js): chỉ có phòng và 8 phong cách
+var NHUNG = q.get("nhung") === "1";   // nằm trong khung sản phẩm (xem-360.js): chỉ có phòng và 9 phong cách
 var KHACH = q.get("khach") === "1";   // mở từ link shop gửi: phòng tắm to hết màn hình, có logo, giá, nút hỏi shop
 var chon = { bc: co("bc", q.get("bc")) || co("bc", phoi.bc) || "CK30", lvb: co("lvb", q.get("lvb")) || co("lvb", phoi.lvb) || "LD01", ut: q.get("ut") === KHONG || (!q.get("ut") && phoi.ut === KHONG) ? KHONG : co("ut", q.get("ut")) || co("ut", phoi.ut) || "UT15", gach: co("gach", q.get("gach")) || co("gach", phoi.gach), pc: 0 };   // gach: null là dùng gạch riêng của từng phong cách
 PHONG.forEach(function (p, i) { if (p.ma === (q.get("pc") || doc("phongcach", ""))) chon.pc = i; });
 var goc = ["bc", "lvb", "ut", "gach"].indexOf(q.get("xem")) >= 0 && chon[q.get("xem")] !== KHONG ? q.get("xem") : "phong", the = goc === "phong" ? "pc" : goc;
-if (goc === "phong" && co("gach", q.get("gach")) && !q.get("bc")) goc = "gach";   // mở từ một mã gạch: nhìn vào ô gạch, danh sách vẫn là 8 phong cách
+if (goc === "phong" && co("gach", q.get("gach")) && !q.get("bc")) goc = "gach";   // mở từ một mã gạch: nhìn vào ô gạch, danh sách vẫn là 9 phong cách
 function trongPhong() { return goc === "phong" || goc === "gach"; }   // còn lại là xoay riêng 1 mẫu
 function gachNay() { return chon.gach || (KHUNG[PHONG[chon.pc].ma] || {}).gach; }
 function giaChu(p) { return p.gia ? tien(p.gia) + (p.m2 ? "/viên" : "") : "Liên hệ"; }

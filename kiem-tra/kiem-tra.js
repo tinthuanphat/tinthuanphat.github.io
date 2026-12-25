@@ -314,14 +314,14 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       if (CO_GACH) await tai('sp/BM001.html'); phai(!CO_GACH || await p.$('a[href="../app/phoi-canh.html?gach=BM001"]'), 'Trang gạch BM001 thiếu nút 360°');
     });
     await muc(T + 'Phối cảnh 360°: bấm hình từng mã là hiện 360° ngay ở app, catalogue, trang sản phẩm', async () => {
-      const khung = async (ma, k) => { const f = await (await p.waitForSelector('.k360 iframe')).contentFrame(); await f.waitForFunction(() => window.__pc && __pc.san, null, { timeout: 60000 }); phai(await f.evaluate(k => __pc.chon[k], k) === ma, 'Khung 360° không đúng mã ' + ma); phai(await f.$$eval('#ds .pc', e => e.length) === 8, 'Khung 360° thiếu 8 phong cách'); phai(await f.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'Khung 360° tràn ngang'); };
+      const khung = async (ma, k) => { const f = await (await p.waitForSelector('.k360 iframe')).contentFrame(); await f.waitForFunction(() => window.__pc && __pc.san, null, { timeout: 60000 }); phai(await f.evaluate(k => __pc.chon[k], k) === ma, 'Khung 360° không đúng mã ' + ma); phai(await f.$$eval('#ds .pc', e => e.length) === 9, 'Khung 360° thiếu 9 phong cách'); phai(await f.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1, 'Khung 360° tràn ngang'); };
       await tai('app/'); await p.evaluate(() => { moTab('sp'); }); await p.locator('.the-anh:visible:has(.nhan-360)').first().click(); const ma = await p.$eval('#ct-hinh', e => e.dataset.ma), k = await p.evaluate(m => { const n = SAN_PHAM.find(p => p.ma === m).nhom; return n === 'LVB' ? 'lvb' : n === 'TIEU' ? 'ut' : n === 'BONG' || n === 'GKS' ? 'gach' : 'bc'; }, ma);
       await khung(ma, k); await p.$eval('.k360 iframe', f => { f.cu = 1; }); await p.evaluate(m => xem(m, true), ma); phai(await p.$eval('.k360 iframe', f => f.cu) === 1, 'Cập nhật giá làm mở lại hình 360°');
       await p.click('.k360 [data-k=anh]'); phai(await p.isVisible('#truot') && !await p.$('.k360 iframe'), 'Không đổi sang ảnh chụp được'); await p.click('.k360 [data-k=phong]'); await p.click('.tam .dong-x'); await p.waitForTimeout(300); phai(!await p.$('.k360') && !/xem=/.test(p.url()), 'Đóng khung mà hình 360° còn chạy');
       await tai('#LD02'); await khung('LD02', 'lvb'); phai(await tran() <= 1, 'Catalogue tràn ngang'); await p.click('#dong'); phai(!await p.$('.k360'), 'Đóng catalogue mà hình 360° còn chạy');
       await tai('sp/CK32.html'); await khung('CK32', 'bc'); phai(await tran() <= 1, 'Trang sản phẩm tràn ngang');
     });
-    await muc(T + 'Phối cảnh 360°: đủ 8 phong cách, mọi mẫu dựng được, xoay và đổi góc nhìn', async () => {
+    await muc(T + 'Phối cảnh 360°: đủ 9 phong cách, mọi mẫu dựng được, xoay và đổi góc nhìn', async () => {
       await tai('app/'); await p.evaluate(() => { localStorage.removeItem('ttb_phoi'); xem('CK32'); });
       phai(await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?bc=CK32', 'Chi tiết CK32 thiếu nút 360°');
       await p.evaluate(() => xem('BM001')); phai(!CO_GACH || await p.getAttribute('#chi-tiet .nut-360', 'href') === 'phoi-canh.html?gach=BM001', 'Chi tiết gạch BM001 thiếu nút 360°');
@@ -330,10 +330,10 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       await p.goto(BASE + 'app/phoi-canh.html?bc=CK32&xem=bc'); await xongPC();
       phai(await p.evaluate(() => __pc.chon.bc) === 'CK32' && await p.getAttribute('[data-g=bc]', 'aria-pressed') === 'true', 'Không mở đúng mẫu CK32');
       phai(await tran() <= 1, 'Trang bị tràn ngang');
-      // mọi mẫu: đủ 24 góc xoay, đủ mảnh ghép và nhãn mã trong cả 8 phòng
+      // mọi mẫu: đủ 24 góc xoay, đủ mảnh ghép và nhãn mã trong cả 9 phòng
       const thieu = await p.evaluate(async () => {
         const P = Object.keys(KHUNG_PHOI_CANH), nen = ['CK30', 'LD01', 'UT15'], gach = m => /^(BM|GKS)/.test(m), t = [], co = async u => { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok) t.push(u); }, viec = [];
-        if (P.length !== 8) t.push('có ' + P.length + ' phòng');
+        if (P.length !== 9) t.push('có ' + P.length + ' phòng');
         P.forEach(k => { const K = KHUNG_PHOI_CANH[k]; if (MAU_3D.some(gach) && (!K.khungach || !K.nhangach || !K.tamgach)) t.push(k + ' thiếu khung gạch'); else MAU_3D.filter(m => gach(m) && m !== K.gach).forEach(m => K.khungach.forEach(o => viec.push(('../img/phoi-canh/' + k + '/' + m + o[0] + '.webp')))); 'f r b l u d nho'.split(' ').concat(MAU_3D.filter(m => !nen.includes(m) && !gach(m)), 'KHONG').forEach(m => viec.push(('../img/phoi-canh/' + k + '/' + m + '.webp'))); MAU_3D.filter(m => !gach(m)).forEach(m => { if (!KHUNG_PHOI_CANH[k].nhan[m]) t.push(k + ' thiếu nhãn ' + m); }); });
         MAU_3D.filter(m => !gach(m)).forEach(m => { for (let i = 0; i < 24; i++) viec.push(('../img/xoay/' + m + '/' + ('0' + i).slice(-2) + '.webp')); }); await Promise.all(Array.from({ length: 40 }, async () => { while (viec.length) await co(viec.pop()); })); return t; });
       phai(!thieu.length, 'Thiếu hình phối cảnh: ' + thieu.slice(0, 5).join(', '));
@@ -343,8 +343,8 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       await p.waitForFunction(() => __pc.khung === 24, null, { timeout: 30000 }); const g0 = await p.evaluate(() => __pc.goc), o0 = await p.locator('#canh canvas:not(.an)').boundingBox();
       await p.mouse.move(o0.x + o0.width * .5, o0.y + o0.height * .5); await p.mouse.down(); await p.mouse.move(o0.x + o0.width * .8, o0.y + o0.height * .5, { steps: 4 }); await p.mouse.up();
       phai(Math.abs(await p.evaluate(() => __pc.goc) - g0) > 1, 'Kéo không xoay được sản phẩm');
-      await p.click('[data-t=pc]'); phai(await p.$$eval('#ds .o', e => e.length) === 8, 'Không đủ 8 phong cách');
-      await p.click('[data-i="5"]'); await xongPC(); await p.waitForTimeout(300); phai(/Japandi/.test(await p.textContent('#ten-pc')), 'Không đổi được phong cách');
+      await p.click('[data-t=pc]'); phai(await p.$$eval('#ds .o', e => e.length) === 9, 'Không đủ 9 phong cách');
+      await p.click('[data-i="6"]'); await xongPC(); await p.waitForTimeout(300); phai(/Japandi/.test(await p.textContent('#ten-pc')), 'Không đổi được phong cách');
       await p.click('[data-g=phong]'); const x0 = await p.evaluate(() => __pc.nhin.x), o = await p.locator('#canh canvas:not(.an)').boundingBox();
       await p.mouse.move(o.x + o.width * .5, o.y + o.height * .5); await p.mouse.down(); await p.mouse.move(o.x + o.width * .2, o.y + o.height * .5, { steps: 4 }); await p.mouse.up();
       phai(Math.abs(await p.evaluate(() => __pc.nhin.x) - x0) > .1, 'Kéo không xoay');
@@ -363,10 +363,10 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     if (CO_GACH) await muc(T + 'Phối cảnh 360°: đổi mẫu gạch bông gió, giá theo viên, thêm 1 m²', async () => {
       const cu = p.url(), xongPC = () => p.waitForFunction(() => window.__pc && __pc.san, null, { timeout: 60000 }), nhanGach = () => p.$$eval('#nhan a', e => e.map(a => a.dataset.nhan).filter(m => /^(BM|GKS)/.test(m)).join());
       await p.goto(BASE + 'app/phoi-canh.html?gach=BM012&pc=bac-au'); await xongPC();
-      phai(await nhanGach() === 'BM012' && await p.$$eval('#ds .o', e => e.length) === 8, 'Mở từ mã gạch không ra đúng mẫu kèm danh sách phong cách: ' + await nhanGach());
+      phai(await nhanGach() === 'BM012' && await p.$$eval('#ds .o', e => e.length) === 9, 'Mở từ mã gạch không ra đúng mẫu kèm danh sách phong cách: ' + await nhanGach());
       phai(/29\.900 đ\/viên/.test(await p.textContent('#chot-gia')), 'Giá gạch sai: ' + await p.textContent('#chot-gia')); phai(await tran() <= 1, 'Trang bị tràn ngang');
       const x = await p.evaluate(() => __pc.nhin.x); phai(x > .5, 'Không nhìn vào ô gạch');
-      await p.click('[data-i="0"]'); await p.waitForFunction(() => __pc.nhin.x < 0, null, { timeout: 20000 }); phai(await nhanGach() === 'BM012', 'Đổi phong cách bị mất mẫu gạch');
+      await p.click('[data-i="1"]'); await p.waitForFunction(() => __pc.nhin.x < 0, null, { timeout: 20000 }); phai(await nhanGach() === 'BM012', 'Đổi phong cách bị mất mẫu gạch');
       await p.click('[data-t=gach]'); phai(await p.$$eval('#ds .o', e => e.length) === 40, 'Không đủ 40 mẫu gạch'); await p.click('[data-ma="GKS-KC"]'); await p.waitForFunction(() => document.querySelector('[data-nhan="GKS-KC"]'), null, { timeout: 20000 });
       await p.evaluate(() => localStorage.setItem('ttb_gio', '[]')); await p.click('#n-gio'); await p.waitForSelector('#tab-gio:not(.an)'); const g = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_gio'))); phai(g.length === 1 && g[0].ma === 'GKS-KC' && g[0].sl === 25, 'Thêm 1 m² sai: ' + JSON.stringify(g));
       await p.evaluate(() => { localStorage.setItem('ttb_gio', '[]'); const f = JSON.parse(localStorage.getItem('ttb_phoi')); delete f.gach; localStorage.setItem('ttb_phoi', JSON.stringify(f)); }); await p.goto(cu); await xongPC();
@@ -380,14 +380,14 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     await muc(T + 'Phối cảnh 360°: link gửi khách mở đúng phòng, có ảnh xem trước, QR, tải được ảnh và tệp 360°', async () => {
       const thieu = await p.evaluate(async base => {
         const t = [], bc = MAU_3D.filter(m => !/^(BM|GKS)/.test(m)); if (bc.length < 28) t.push('chỉ có ' + bc.length + ' mẫu');
-        await Promise.all(['toi-gian', 'sang-trong', 'thien-nhien', 'bac-au', 'dong-duong', 'japandi', 'cong-nghiep', 'resort'].flatMap(k => bc.map(async m => {
+        await Promise.all(['da-xam', 'toi-gian', 'sang-trong', 'thien-nhien', 'bac-au', 'dong-duong', 'japandi', 'cong-nghiep', 'resort'].flatMap(k => bc.map(async m => {
           const ten = k + '-' + m, r = await fetch(base + '360/' + ten + '.html'), h = r.ok ? await r.text() : '';
           if (!h.includes('img/360/' + ten + '.jpg') || !(await fetch(base + 'img/360/' + ten + '.jpg', { method: 'HEAD' })).ok) t.push(ten); }))); return t; }, BASE);
       phai(!thieu.length, 'Thiếu trang gửi khách: ' + thieu.slice(0, 5));
       await tai('app/'); const luu = () => p.evaluate(() => localStorage.getItem('ttb_phoi')), truoc = await luu();
       await p.goto(BASE + '360/resort-CK79.html?lvb=LT04&ut=KHONG'); await p.waitForFunction(() => window.__pc && __pc.san, null, { timeout: 60000 }); await p.evaluate(() => __pc.lui(true));
       phai(await p.evaluate(() => [__pc.chon.bc, __pc.chon.lvb, __pc.chon.ut].join()) === 'CK79,LT04,KHONG' && /pc=resort/.test(p.url()), 'Link mở sai phòng');
-      phai(await p.isVisible('.hieu-khach') && await p.isVisible('#n-hoi') && await tran() <= 1, 'Trang khách thiếu logo, nút hỏi shop hoặc tràn ngang'); phai(await p.$$eval('#ds .pc', e => e.length) === 8, 'Trang khách thiếu 8 phong cách');
+      phai(await p.isVisible('.hieu-khach') && await p.isVisible('#n-hoi') && await tran() <= 1, 'Trang khách thiếu logo, nút hỏi shop hoặc tràn ngang'); phai(await p.$$eval('#ds .pc', e => e.length) === 9, 'Trang khách thiếu 9 phong cách');
       phai(await luu() === truoc, 'Mở link khách làm đổi bộ đang chọn trong app'); await p.click('#n-doi'); phai(await p.isVisible('[data-t=lvb]'), 'Không đổi mẫu được'); await p.click('#n-doi');
       await p.click('#n-gui'); await p.waitForFunction(() => document.getElementById('g-qr').width > 100); phai(/\/360\/resort-CK79\.html\?lvb=LT04&ut=KHONG$/.test(await p.inputValue('#g-url')), 'Link sai: ' + await p.inputValue('#g-url'));
       for (const [nut, dau, chua] of [['#g-tron', '\xff\xd8\xff\xe1', 'equirectangular'], ['#g-tep', '<!DOCTYPE html>', 'zalo.me/0788696819']]) {

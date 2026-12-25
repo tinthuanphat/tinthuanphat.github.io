@@ -3,7 +3,7 @@ import sys,os
 from PIL import Image,ImageDraw,ImageFont
 W=sys.argv[1]; F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 F=next((f for f in ['/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',F] if os.path.exists(f)))
-TEN={"toi-gian":"Hiện Đại Tối Giản","sang-trong":"Sang Trọng","thien-nhien":"Gần Gũi Thiên Nhiên","bac-au":"Bắc Âu","dong-duong":"Đông Dương","japandi":"Japandi","cong-nghiep":"Công Nghiệp","resort":"Resort"}
+TEN={"da-xam":"Đá Xám Hiện Đại","toi-gian":"Hiện Đại Tối Giản","sang-trong":"Sang Trọng","thien-nhien":"Gần Gũi Thiên Nhiên","bac-au":"Bắc Âu","dong-duong":"Đông Dương","japandi":"Japandi","cong-nghiep":"Công Nghiệp","resort":"Resort"}
 os.makedirs(W+'/img/360',exist_ok=True); logo=Image.open(W+'/app/icon-192.png').convert('RGBA').resize((76,76),Image.LANCZOS); n=0
 for p,ten in TEN.items():
     c=W+'/img/phoi-canh/'+p+'/can'

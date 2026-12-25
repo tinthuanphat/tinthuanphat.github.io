@@ -8,6 +8,7 @@ cp "$N/mau.js" xp/mau2.js; cp "$N/xuat-khoi.js" xp/xuat.js; cp "$N/xuat-khoi.htm
 uv venv -q --python 3.13 bl; VIRTUAL_ENV=/tmp/w/bl uv pip install -q bpy==5.2.6 shapely numpy
 cd npmt; cp "$N/doi-anh.mjs" conv.mjs; npm init -y >/dev/null; npm i --silent three@0.188 esbuild @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
 for g in fitout-assets@1.2.0 @pmndrs/assets@1.7.0; do npm pack --silent $g; done; for t in *.tgz; do mkdir -p "x_${t%.tgz}"; tar xzf $t -C "x_${t%.tgz}"; done
+(cd /tmp/w && python3 veda.py)  # cần numpy, opencv-python
 node conv.mjs
 echo 'export * from "three"; export {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";' > t.js; npx esbuild t.js --bundle --format=esm --minify --outfile=/tmp/w/xp/three.js
 cd ..; NODE_PATH=$(npm root -g) node xp/xuat.js; echo "Xong, làm tiếp theo README."
