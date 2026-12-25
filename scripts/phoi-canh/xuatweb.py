@@ -2,7 +2,7 @@
 import sys,os,json
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops
-RA,XOAY,WEB=sys.argv[1:4]; CAN='ra-can'; K={}; viec=[]
+RA,XOAY,WEB=sys.argv[1:4]; CAN=os.environ.get('CAN','ra-can'); K={}; viec=[]
 def luu(v):
     vao,ra,rong,q=v
     if os.path.exists(ra) and isinstance(vao,str) and os.path.getmtime(ra)>=os.path.getmtime(vao): return

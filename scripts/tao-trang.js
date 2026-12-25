@@ -84,7 +84,7 @@ TAT_CA.forEach(function(p){
 });
 
 /* Trang gửi khách 360/<phòng>-<MÃ>.html: có ảnh xem trước cho Zalo, Facebook rồi mở phòng tắm đó. Không ghi giá ở đây để khỏi phải tạo lại khi giá đổi. */
-var PHONG = {"toi-gian": "Hiện Đại Tối Giản", "sang-trong": "Sang Trọng", "thien-nhien": "Gần Gũi Thiên Nhiên", "bac-au": "Bắc Âu", "dong-duong": "Đông Dương", "japandi": "Japandi", "cong-nghiep": "Công Nghiệp", "resort": "Resort"};
+var PHONG = {"da-xam": "Đá Xám Hiện Đại", "toi-gian": "Hiện Đại Tối Giản", "sang-trong": "Sang Trọng", "thien-nhien": "Gần Gũi Thiên Nhiên", "bac-au": "Bắc Âu", "dong-duong": "Đông Dương", "japandi": "Japandi", "cong-nghiep": "Công Nghiệp", "resort": "Resort"};
 fs.mkdirSync(path.join(GOC, "360"), {recursive: true});
 var so360 = 0, con360 = {};
 TAT_CA.filter(function(p){ return D.MAU_3D.indexOf(p.ma) >= 0 && p.nhom !== "BONG" && p.nhom !== "GKS"; }).forEach(function(p){ var m = p.ma, loai = p.nhom === "LVB" ? "lvb" : p.nhom === "TIEU" ? "ut" : "bc", goi = {lvb: "Lavabo ", ut: "Bồn tiểu ", bc: "Bồn cầu "}[loai]; Object.keys(PHONG).forEach(function(k){

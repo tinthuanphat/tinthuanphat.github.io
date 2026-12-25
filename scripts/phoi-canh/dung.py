@@ -2,16 +2,19 @@ import sys; sys.path.insert(0,'/tmp/w')
 import phong as P; from phong import *
 import numpy as np
 S={
- 'toi-gian':dict(lam=('sau',-1.66,1.82,5,3,'GKS-SD'),ut=('sau',-1.16),ten=1,tuong=('gach',0xb9b1a5,0x8d857a,1.2,.6,.45),san=('gach',0xc9c2b7,0x9c948a,.8,.8,.24),tran=0xf3f0ea,lv=1,trai='vuon',phai='kin',guong='tron',led=1,vien=('kim','crom'),tu=('treo','walnut','daxam'),kim='den',khung=0x1b1b1b,cua='walnut',cay=[]),
+ 'toi-gian':dict(lam=('sau',-1.66,1.82,5,3,'GKS-SD'),ut=('sau',-1.16),ten=1,tuong=('tuongbe',),san=('sanbe',),phao=1,tran=0xf3f0ea,lv=1,trai='vuon',phai='kin',guong='tron',led=1,vien=('kim','crom'),tu=('treo','walnut','daxam'),kim='den',khung=0x1b1b1b,cua='walnut',cay=[]),
  'sang-trong':dict(lam=('phai',.40,1.18,5,5,'GKS-KC'),ut=('phai',1.95),tuong=('gach',0xcdbfab,0xa99a84,.6,1.2,.30),san=('cam',1.2,1.2),tran=0xf7f2e9,lv=-1,giua=('cam',.70,1.3),ke=1,trai='cuakinh',phai='gach',guong='vuong',led=1,vien=('kim','vang'),tu=('treo','walnut','cam'),kim='vang',khung=0x3d2c1d,cua='walnut',cay=['tall']),
- 'thien-nhien':dict(lam=('phai',.40,1.18,5,5,'BM004'),ut=('phai',1.95),tuong=('gach',0x6c7a62,0x4b5645,.6,1.2,.38),san=('gach',0x7d8672,0x5c6453,.8,.8,.32),tran=0xeceee6,lv=-1,giua=('tuong',.72),ke=2,trai='vuon',phai='gach',guong='vuong',led=1,vien=('kim','den'),tu=('treo','oak','oak'),kim='den',khung=0x171a16,cua='oak',cay=['02']),
- 'bac-au':dict(lam=('phai',.40,1.18,5,5,'GKS-BB'),ut=('phai',1.95),tuong=('son',0xd8cebf),san=('gach',0xcfc8bc,0xa59d91,.8,.8,.30),tran=0xfaf7f1,lv=-1,nan='phai',ru=1,trai='cuakinh',phai='gach',guong='tron',led=1,vien=('go','oak'),tu=('treo','oak','dasang'),kim='vang',khung=0x8b6a48,cua='oak',cay=['tall']),
+ 'thien-nhien':dict(lam=('phai',.40,1.18,5,5,'BM004'),ut=('phai',1.95),tuong=('gach',0x6c7a62,0x4b5645,.6,1.2,.38),san=('sanxanh',),tran=0xeceee6,lv=-1,giua=('tuong',.72),ke=2,trai='vuon',phai='gach',guong='vuong',led=1,vien=('kim','den'),tu=('treo','oak','oak'),kim='den',khung=0x171a16,cua='oak',cay=['02']),
+ 'bac-au':dict(lam=('phai',.40,1.18,5,5,'GKS-BB'),ut=('phai',1.95),tuong=('son',0xd8cebf),san=('sanbe',),phao=1,tran=0xfaf7f1,lv=-1,nan='phai',ru=1,trai='cuakinh',phai='gach',guong='tron',led=1,vien=('go','oak'),tu=('treo','oak','dasang'),kim='vang',khung=0x8b6a48,cua='oak',cay=['tall']),
  'dong-duong':dict(lam=('sau',.86,1.92,4,2,'BM009'),ut=('phai',2.20),tuong=('son',0xd6c8b0),san=('bong',),tran=0xf6f0e4,lv=-1,chantuong=1,dam='go',tranh=1,chau=2,trai='vuon',phai='cuaden',guong='vom',vien=('son',0x17100c),tu=('may','den','den'),den='long',kim='den',khung=0x17100c,cua='den',cay=['tall']),
- 'japandi':dict(lam=('phai',.40,1.18,5,5,'BM008'),ut=('phai',1.95),tuong=('son',0xd9cdb9),san=('gach',0xcdc4b6,0xa39a8b,.8,.8,.34),tran=0xf8f3ea,lv=-1,giua=('betong',.70),nan='hai',hoc=1,trai='cuakinh',phai='gach',guong='oval',led=1,vien=('go','oak'),tu=('nan','oak','dasang'),kim='den',khung=0x6a543d,cua='oak',cay=[],hoa=1),
+ 'japandi':dict(lam=('phai',.40,1.18,5,5,'BM008'),ut=('phai',1.95),tuong=('son',0xd9cdb9),san=('sanbe',),tran=0xf8f3ea,lv=-1,giua=('betong',.70),nan='hai',hoc=1,trai='cuakinh',phai='gach',guong='oval',led=1,vien=('go','oak'),tu=('nan','oak','dasang'),kim='den',khung=0x6a543d,cua='oak',cay=[],hoa=1),
  'cong-nghiep':dict(lam=('phai',.40,1.18,5,5,'BM031'),ut=('phai',1.95),tuong=('betong',),san=('betongsan',),tran=0xb9b6b1,lv=-1,dam='ong',ru=1,trai='khungsat',phai='gach',guong='vuong',vien=('kim','den'),tu=('sat','oak','daden'),den='bong',kim='den',khung=0x101010,cua='sat',cay=['02']),
- 'resort':dict(lam=('phai',.40,1.18,5,5,'BM025'),ut=('phai',1.95),tuong=('son',0xd3c7b3),san=('gach',0xc6beb0,0x9b9284,.8,.8,.36),tran='go',lv=-1,giua=('dahoc',.74),vuonsau=1,trai='vuon',phai='gach',guong='tron',vien=('go','oak'),tu=('treo','oak','dasang'),kim='den',khung=0x4a3420,cua='oak',cay=['tall']),
+ 'resort':dict(lam=('phai',.40,1.18,5,5,'BM025'),ut=('phai',1.95),tuong=('son',0xd3c7b3),san=('sanbe',),tran='go',lv=-1,giua=('dahoc',.74),vuonsau=1,trai='vuon',phai='gach',guong='tron',vien=('go','oak'),tu=('treo','oak','dasang'),kim='den',khung=0x4a3420,cua='oak',cay=['tall']),
+ 'da-xam':dict(lam=('phai',.40,1.18,5,5,'BM008'),ut=('phai',1.95),tuong=('haimau',),san=('daxamsan',),tran=0xf6f2eb,lv=1,cuasau=(-1.60,-.84,1.06,2.26),kehop=(-.60,1.10,2.26,.25),phao=1,hopden=1,trai=None,phai='gach',guong='tu',led=1,vien=('kim','vang'),tu=('treo','soi','datrang'),tay='vang',kim='crom',khung=0x5a554f,cua='trang',cay=['02'],chau=1),
 }
+DAVAN={'haimau':(-2.,3.4,-.02,2.62),'daxamsan':(-2.,2.,-3.4,.1),'datrang':(-.2,2.,-.7,1.),'sanbe':(-2.,2.,-3.4,.1),'sanxanh':(-2.,2.,-3.4,.1),'tuongbe':(-2.,3.4,-.02,2.62)}  # ảnh vân đá vẽ bằng veda.py: vùng [trái, phải, dưới, trên] tính bằng mét
 def vl(k,*a):
+    if k in DAVAN: return daanh(k,*DAVAN[k])
     if k=='gach': return gach(a[0],a[1],a[2],a[3],a[4])
     if k=='cam': return cam(a[0],a[1])
     if k=='son': return sonnuoc(a[0],.8)
@@ -27,11 +30,14 @@ def go(k,ngang=0):
     if k=='walnut': return anhvl('wall.walnut',1.8,rot=r,sang=.62,sat=.78,tint=0xfbeedb,nm=.6)
     if k=='den': return anhvl('timber.grey-oak',1.,rot=r,sang=.085,sat=.8,nm=.9,nham=.38)
     if k=='sat': return kimloai('den')
+    if k=='soi': return anhvl('wall.oak',.5,rot=r,sang=2.3,sat=.55,tint=0xfbeed8,nm=.5)
+    if k=='trang': return tron(0xe6dfd4,.36)
     if k=='tran': return anhvl('floor.oak',1.2,rot=r,sang=.72,tint=0xe2b98c,nm=.8)
 def mat(k,am=False):
     if k=='cam': return cam(9.,9.)
     if k=='oak': return go('oak',1)
     if k=='den': return go('den',1)
+    if k=='datrang': return daanh(k,*DAVAN[k])
     c={'daxam':(0x8f887e,.28),'dasang':(0xd9d1c4,.30),'daden':(0x2a2a2b,.34)}[k]; return gach(c[0],c[0],9.,9.,c[1],.9)
 RD=random.Random(5)
 def hong(side,z,y,w): return ((-NR+w) if side=='trai' else (NR-w), y, z)
@@ -143,9 +149,29 @@ def vuon(side,z0,z1,w0=-.15,sau=False): # vườn thật ngoài cửa: sỏi, c�
     for i in range(K):
         z=z0-.45+E*(i+.5)/K+r.uniform(-.1,.1); far=i%2; w=-(1.95 if far else 1.15)+r.uniform(-.15,.15); k=['plant.floor-tall','plant.floor-02'][r.random()<(.35 if far else .6)]; s=r.uniform(1.35,1.75) if k.endswith('tall') else r.uniform(1.2,1.6); x,y,zz=T(z,-.30*s if k.endswith('tall') else -.22*s,w); nhap(k,x,y,zz,s,r.uniform(0,6.28))
 UTY={'UT14':.36,'UT15':.45,'UT01':.56}
+def cuaso_sau(a,b,y0,y1,vt,kh):  # cửa sổ tường sau có rèm sáo gỗ trắng kéo hai phần ba, nắng xuyên khe
+    z=-.06; hop(a+1.95,CAO,.12,(a-1.95)/2,CAO/2,z,vt); hop(1.95-b,CAO,.12,(b+1.95)/2,CAO/2,z,vt); hop(b-a,y0,.12,(a+b)/2,y0/2,z,vt); hop(b-a,CAO-y1,.12,(a+b)/2,(y1+CAO)/2,z,vt)
+    c=(a+b)/2; w=b-a; m=(y0+y1)/2
+    for d,zz,t in((.045,-.075,.06),(.034,.006,.016)):   # khung trong, nẹp viền
+        e=0 if t>.03 else .034; [hop(d,y1-y0+2*e,t,c+k*(w/2+e-d/2),m,zz,kh,bo=.002) for k in(-1,1)]; [hop(w+2*e-2*d,d,t-.002,c,m+k*((y1-y0)/2+e-d/2),zz,kh,bo=.002) for k in(-1,1)]
+    for k in(-1,1):   # hai cánh
+        x=c+k*(w/4-.012); r=w/2-.055; [hop(.034,y1-y0-.09,.036,x+q*(r/2-.017),m,-.085,kh,bo=.002) for q in(-1,1)]; [hop(r-.068,.040,.034,x,m+q*((y1-y0)/2-.065),-.085,kh,bo=.002) for q in(-1,1)]; hop(r-.05,y1-y0-.16,.006,x,m,-.085,kinh())
+    hop(.012,.09,.018,c+.030,m-.06,-.058,kimloai('den'),bo=.003); tr=tron(0xf1eee8,.34); W=w-.10; n=36; hop(W,.034,.042,c,y1-.062,-.022,tr,bo=.003); r=random.Random(4)
+    for i in range(n):
+        o=hop(W,.0022,.025,c,y1-.092-i*.0212,-.022,tr); g=.42+r.gauss(0,.018); T_=V(c,y1-.092-i*.0212,-.022); o.matrix_world=Matrix.Translation(T_)@Matrix.Rotation(g,4,'X')@Matrix.Rotation(r.gauss(0,.0012),4,'Y')@Matrix.Translation(-T_)@o.matrix_world
+    y=y1-.092-n*.0212; hop(W,.016,.026,c,y,-.022,tr,bo=.002); [ong([(c+k*W*.34,y1-.06,-.009),(c+k*W*.34,y,-.009)],.0009,tr) for k in(-1,1)]; ong([(c+W*.43,y1-.06,-.004),(c+W*.43,y-.16,-.002)],.0011,tr); tru(.004,.006,.03,c+W*.43,y-.175,-.002,tr)
+    vuon('sau',a,b); o=den_o(w,y1-y0,c,m,-.14,(0,0,1),1); o.data.cycles.is_portal=True
+def tugu(x,z,s):  # tủ gương 2 cánh viền đồng, kệ gỗ sáng có đèn bên dưới
+    g=go('soi',1); gd=go('soi'); w=.92; y0,y1=1.385,2.03; d=.145; hop(w,y1-y0,d-.012,x,(y0+y1)/2,z+(d-.012)/2,g,bo=.002)
+    for a,b in((-w/2,w/2-.30),(w/2-.30,w/2)): c=x+(a+b)/2; hop(b-a-.002,y1-y0,.010,c,(y0+y1)/2,z+d-.006,kimloai('vang'),bo=.001); hop(b-a-.012,y1-y0-.010,.003,c,(y0+y1)/2,z+d+.0005,guong())
+    k0=1.215; hop(w,.018,d,x,k0+.009,z+d/2,g,bo=.002); [hop(.018,y0-k0,d,x+k*(w/2-.009),(y0+k0)/2,z+d/2,gd,bo=.002) for k in(-1,1)]; hop(w-.03,y0-k0,.008,x,(y0+k0)/2,z+.006,g)
+    hop(w-.05,.004,.010,x,y0-.003,z+.030,phat(0xffdfba,13)); den_o(w-.06,.02,x,y0-.010,z+.045,(0,-1,.12),6.5,3300); hop(w-.05,.004,.010,x,k0-.003,z+.030,phat(0xffdfba,11)); den_o(w-.06,.02,x,k0-.010,z+.04,(0,-1,.15),6.,3300); hop(w-.06,.004,.012,x,y1+.003,z+.05,phat(0xffdfba,11)); den_o(w-.06,.02,x,y1+.012,z+.05,(0,1,-.2),4.,3000)
+    y=k0+.0182; vm=vai(0xe8e1d4)
+    for a,b in((-.36,0),(-.285,0),(-.3225,.062)): tru(.034,.034,.115,x+a,y+.034+b,z+.078,vm,truc='z',bo=.010); tru(.013,.013,.117,x+a,y+.034+b,z+.078,vai(0xcfc4b0),truc='z',bo=.004)
+    chai(x-.13,y,z+.075,3,.86); chai(x-.055,y,z+.080,2,.86); chai(x+.02,y,z+.075,3,.80); tru(.030,.030,.075,x+.17,y+.0375,z+.075,M('ly').set(mau=(.95,.97,.97),nham=.02,tr=1.).m,bo=.004); nhap('decor.vase-ceramic',x+.33,y,z+.08,.30,.5)
 def dung(ma,bc,lvb,ut='UT15'):
     s=S[ma]; P.lam_sach(); P.kho.clear(); P.mau.clear(); sc=bpy.context.scene; col=bpy.data.collections.new('phong'); sc.collection.children.link(col); P.SC=col
-    vt=vl(*s['tuong']); lui=.10 if 'giua' in s else 0.; kh=tron(s['khung'],.38); km=kimloai(s['kim']); lv=s['lv']
+    vt=vl(*s['tuong']); lui=.10 if 'giua' in s else 0.; kh=tron(s['khung'],.38); km=kimloai(s['kim']); kt=kimloai(s.get('tay',s['kim'])); lv=s['lv']
     T=.16
     # sàn, trần, tường
     hop(RONG:=3.5,.1,SAU+lui,0,-.05,(SAU-lui)/2,vl(*s['san']),ten='san')
@@ -165,6 +191,7 @@ def dung(ma,bc,lvb,ut='UT15'):
     elif s['lam'][0]=='sau':
         _,a,y0,n,k,mg=s['lam']; b,y1=a+n*.2,y0+k*.2; zt=-lui-.06; hop(a+1.95,CAO,.12,(a-1.95)/2,CAO/2,zt,vt); hop(1.95-b,CAO,.12,(b+1.95)/2,CAO/2,zt,vt); hop(b-a,y0,.12,(a+b)/2,y0/2,zt,vt); hop(b-a,CAO-y1,.12,(a+b)/2,(y1+CAO)/2,zt,vt); manggach(mg,lambda u,v,w:(a+u,y0+v,-lui-.055+w),n,k)
         o=den_o(b-a,y1-y0,(a+b)/2,(y0+y1)/2,-lui-.14,(0,0,1),1); o.data.cycles.is_portal=True
+    elif 'cuasau' in s: cuaso_sau(*s['cuasau'],vt,kh)
     else: hop(3.5+.4,CAO,.12,0,CAO/2,-lui-.06,vt)
     hop(3.9,CAO,.12,0,CAO/2,SAU+.06,vt)
     if s.get('giua',(0,))[0]=='betong': lobt(-r,r)
@@ -190,6 +217,20 @@ def dung(ma,bc,lvb,ut='UT15'):
     if s.get('ke')==1: kehoc(1.06,.28,2.32,.46,5)
     if s.get('ke')==2: kehoc(1.14,.34,2.28,.50,4)
     if s.get('hoc'): kehoc(1.16,.80,2.06,.34,3)
+    if s.get('kehop'):  # hộc đen để đồ cạnh cửa sổ, đèn mảnh dưới từng đợt
+        x,y0,y1,w=s['kehop']; g=tron(0x1a1918,.38); d=.13; hop(w,y1-y0,.010,x,(y0+y1)/2,.005,g); [hop(.014,y1-y0,d,x+k*(w/2-.007),(y0+y1)/2,d/2,g,bo=.001) for k in(-1,1)]
+        for i in range(5):
+            y=y0+(y1-y0-.014)*i/4+.007; hop(w-.028,.014,d-.002,x,y,d/2,g,bo=.001)
+            if i: den_o(w*.8,.02,x,y-.010,.10,(0,-1,-.35),1.3,3200); hop(w*.8,.002,.004,x,y-.0075,.030,phat(0xffd6a6,5))
+        y=lambda i:y0+(y1-y0-.014)*i/4+.0142
+        chai(x-.055,y(0),.07,1,.95); chai(x+.045,y(0),.065,2,.9); nhap('plant.table',x,y(1),.07,.52,1); [hop(.17,.040,.09,x,y(2)+.021+k*.042,.068,vai([0xe9e2d5,0xb9aa92,0xe9e2d5][k]),bo=.014) for k in range(3)]; nhap('decor.vase-ceramic',x-.03,y(3),.07,.36,0); chai(x+.065,y(3),.07,3,.75)
+    if s.get('phao'):  # phào chân tường trắng, phào trần
+        g=tron(0xeae5dc,.32); q=.35
+        for h,d in((.082,.013),(.094,.009),(.012,.018)): hop(3.5-2*d,h,d,0,h/2,d/2,g,bo=.002); hop(3.5-2*d,h,d,0,h/2,SAU-d/2,g,bo=.002); [hop(d,h,b_-a_,k*(NR-d/2),h/2,(a_+b_)/2,g,bo=.002) for k in(-1,1) for a_,b_ in({'vuon':((0,.08),(1.76,SAU)),'cuakinh':((0,.71),(1.69,SAU))}.get(s['trai'],((0,SAU),)) if k<0 else ((0,SAU),))]
+        g=sonnuoc(s['tran'],.8)
+        for h,d in((.055,.020),(.022,.050)): hop(3.5-2*d,h,d,0,CAO-h/2,d/2,g,bo=.004); hop(3.5-2*d,h,d,0,CAO-h/2,SAU-d/2,g,bo=.004); [hop(d,h,SAU,k*(NR-d/2),CAO-h/2,SAU/2,g,bo=.004) for k in(-1,1)]
+    if s.get('hopden'):  # hộp đèn kèm quạt hút âm trần
+        g=tron(0xe9e7e3,.35); y=CAO-.006; z=1.42; hop(.62,.012,.32,0,y,z,g,bo=.003); hop(.34,.004,.27,-.115,y-.007,z,phat(0xfff4e6,7)); [hop(.20,.004,.006,.19,y-.0075,z-.125+i*.0165,tron(0x6d6a66,.5)) for i in range(16)]; den_o(.34,.27,-.115,y-.02,z,(0,-1,0),14,4300)
     if s.get('chantuong'):
         g=go('den',1); hop(3.5,.13,.016,0,.065,.008,g,bo=.003); hop(3.5,.13,.016,0,.065,SAU-.008,g,bo=.003); hop(.016,.13,1.5,-NR+.008,.065,2.45,g,bo=.003); hop(.016,.13,1.4,NR-.008,.065,2.5,g,bo=.003)
         hop(3.5,.05,.03,0,CAO-.025,.015,sonnuoc(0xf3ecdf),bo=.01)
@@ -260,7 +301,7 @@ def dung(ma,bc,lvb,ut='UT15'):
                     m=M('may'); u=m.uv(1/.10); i=m.n('ShaderNodeTexImage'); i.image=bpy.data.images.load(A+'may.png',check_existing=True); m.l(u,0,i,0); m.vao(m.mix(1,i.outputs[0],(.95,.80,.62),'MULTIPLY'),'Base Color'); m.set(nham=.55); m.bump(i.outputs[0],.9,.002); hop(cw-2*fr,h-2*fr,.004,cx,yc,f-.004,m.m)
                     tru(.009,.009,.022,cx-k*(cw/2-.03),yc,f+.02,kimloai('vang'),truc='z',bo=.002)
                 else:
-                    hop(cw-.003,h-.006,.020,cx,yc,f,g if vg=='walnut' else gn,bo=.0015); hop(.16,.008,.010,cx,yc+h*.30,f+.026,km,bo=.002); [hop(.008,.008,.018,cx+q*.07,yc+h*.30,f+.016,km) for q in(-1,1)]
+                    hop(cw-.003,h-.006,.020,cx,yc,f,g if vg=='walnut' else gn,bo=.0015); tw=.30 if 'tay' in s else .16; hop(tw,.012 if 'tay' in s else .008,.010,cx,yc+h*.30,f+.026,kt,bo=.002); [hop(.008,.008,.018,cx+q*(tw/2-.01),yc+h*.30,f+.016,kt) for q in(-1,1)]
         if kieu=='may': [[hop(.05,.115,.05,x+k*(W/2-.05),.0575,z,g,bo=.004) for z in(zb+.05,zb+D-.06)] for k in(-1,1)]
         elif kieu!='sat': hop(W*.86,.006,.012,x,yc-h/2-.004,zb+.05,phat(0xffd9ae,12)); den_o(W*.84,.03,x,yc-h/2-.012,zb+.05,(0,-1,-.25),6.5,3300)
         if kieu=='sat':
@@ -279,9 +320,10 @@ def dung(ma,bc,lvb,ut='UT15'):
     else:
         ym=.84
         if lvb: sanpham(lvb,x,ym,zb+.0005,s['kim'])
-        hop(.60,.022,.13,x,1.15,zb+.065,go(vg if vg!='den' else 'den',1),bo=.002); nhap('plant.table',x+.20,1.161,zb+.065,.62,2); chai(x-.20,1.161,zb+.065,0,.9); chai(x-.11,1.161,zb+.06,1,.75)
+        if s['guong']!='tu': hop(.60,.022,.13,x,1.15,zb+.065,go(vg if vg!='den' else 'den',1),bo=.002); nhap('plant.table',x+.20,1.161,zb+.065,.62,2); chai(x-.20,1.161,zb+.065,0,.9); chai(x-.11,1.161,zb+.06,1,.75)
     # gương
     gy=1.53 if ban else 1.68; zg=zb+.020; k=s['guong']
+    if k=='tu': tugu(x,zb,s)
     def vien(l): 
         if k=='tron': R=.37-l; return [(R*math.cos(i/96*6.28319),R*math.sin(i/96*6.28319)) for i in range(96)]
         if k=='oval': w,h=.28-l,.43-l; return [(w*math.cos(t),h-w+w*math.sin(t)) for t in [math.pi*i/40 for i in range(41)]]+[(w*math.cos(t),-h+w+w*math.sin(t)) for t in [math.pi+math.pi*i/40 for i in range(41)]]
@@ -289,8 +331,8 @@ def dung(ma,bc,lvb,ut='UT15'):
         w,h=.40-l,.36-l; return [(-w,-h),(w,-h),(w,h),(-w,h)]
     vv=s['vien']; mv=kimloai(vv[1]) if vv[0]=='kim' else (go(vv[1]) if vv[0]=='go' else tron(vv[1],.35)); q=.022 if vv[0]=='son' else .010
     # khung viền dạng ống chữ nhật
-    tamhinh(vien(0),.026,x,gy,zg-.004,mv,lo=vien(q),bo=.0015); tamhinh(vien(q-.002),.004,x,gy,zg+.006,guong())
-    if s.get('led'):
+    if k!='tu': tamhinh(vien(0),.026,x,gy,zg-.004,mv,lo=vien(q),bo=.0015); tamhinh(vien(q-.002),.004,x,gy,zg+.006,guong())
+    if s.get('led') and k!='tu':
         tamhinh(vien(.035),.012,x,gy,zg-.014,phat(0xffdfba,11)); n=len(vien(0)); 
         e=vien(.05); c=bpy.data.curves.new('led','CURVE'); 
         for i in range(16): t=i/16*6.28319; ww=max(p[0] for p in e); hh=max(p[1] for p in e); X=ww*math.cos(t); Y=hh*math.sin(t); den_o(.16,.02,x+X,gy+Y,zg-.014,(math.cos(t),math.sin(t),-.30),1.5,3300)

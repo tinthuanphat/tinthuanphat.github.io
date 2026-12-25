@@ -125,6 +125,11 @@ def anhvl(ten,co,rot=0,nham=None,sang=1.,nm=.8,tint=None,tuong=0,sat=1.,coat=0):
     if coat: m.set(coat=coat,coatr=.15)
     return m.m
 @nho
+def daanh(ten,a0,a1,b0,b1):  # vật liệu từ ảnh vân đá đã nướng
+    m=M('da-'+ten); q=m.n('ShaderNodeTexCoord'); mp=m.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/(a1-a0),1/(b1-b0),1); mp.inputs['Location'].default_value=(-a0/(a1-a0),-b0/(b1-b0),0); m.l(q,'UV',mp,0); an=[]
+    for h in 'mh': i=m.n('ShaderNodeTexImage',interpolation='Cubic'); i.image=bpy.data.images.load(A+'da-%s-%s.png'%(ten,h),check_existing=True); i.image.colorspace_settings.name='sRGB' if h=='m' else 'Non-Color'; m.l(mp,0,i,0); an.append(i)
+    sp=m.n('ShaderNodeSeparateColor'); m.l(an[1],0,sp,0); m.vao(an[0].outputs[0],'Base Color'); m.vao(sp.outputs[0],'Roughness'); m.bump(sp.outputs[1],.55,.0016); return m.m
+@nho
 def dahoc():  # tường đá tự nhiên xếp
     m=M('dahoc'); u=m.uv(1); d=m.noise(u.outputs[0],3.2,3,.5); uu=m.mix(.055,u.outputs[0],d.outputs[1])
     def vor(f): v=m.n('ShaderNodeTexVoronoi',feature=f,voronoi_dimensions='2D'); v.inputs['Scale'].default_value=3.6; v.inputs['Randomness'].default_value=.9; m.t.links.new(uu,v.inputs['Vector']); return v
