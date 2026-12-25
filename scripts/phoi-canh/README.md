@@ -12,6 +12,7 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 | `ketgach.py` | Mảnh ghép 40 mẫu gạch bông gió, gạch kính ở ô thoáng của 1 phòng |
 | `ketcan.py` | Ảnh cận cảnh từng sản phẩm trong phòng (hiện trước khi lùi ra cả phòng), chạy cả 9 phòng: `chay-can.sh` |
 | `anhgui.py` | Ảnh xem trước cho link gửi khách `360/<phòng>-<MÃ>.html`, cắt từ ảnh cận cảnh |
+| `suavach.py` | Xoá vạch xanh mảnh ở khe ngưỡng cửa trong ảnh cận cảnh lavabo, chạy sau `ketcan.py` |
 | `xoay.py` | 24 góc xoay của 1 mẫu |
 | `xuatweb.py` | Đổi sang WebP, ghi `app/phoi-canh-khung.js` |
 
