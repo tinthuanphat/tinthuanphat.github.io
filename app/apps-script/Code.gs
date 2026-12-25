@@ -9,8 +9,9 @@
  *  TaiKhoan : Tên đăng nhập | Mật khẩu | Tên hiển thị | Hoạt động  (đổi mật khẩu: gõ mật khẩu mới vào ô, máy tự mã hóa)
  *  DonHang  : app tự ghi; sửa cột "Trạng thái" thì khách thấy trong app. Chọn "Đã giao" thì tự trừ Tồn kho
  *  NhapKho  : Ngày | Mã | Số lượng | Ghi chú | Đã cộng  (số dương = nhập, số âm = xuất / điều chỉnh, tự cộng vào Tồn kho)
+ *  NhapHang : app tự ghi khi dán bảng Nhập hàng từ sổ bán hàng (có giá nhập, chỉ tài khoản trong TK_GIA_SI dùng được)
  *  TongHop  : tự tính số đơn, doanh số theo tháng, mẫu đặt nhiều
- *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON, TK_GIA_SI, SO_BG_SI_BAT_DAU)
+ *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON, TK_GIA_SI, SO_BG_SI_BAT_DAU, LINK_SO_BAN_HANG)
  *  GiaSi    : Mã | Tên | Mô tả | Thương hiệu | Chủng loại | ĐVT | Giá sỉ chưa thuế | Ẩn  (chỉ tài khoản trong TK_GIA_SI xem được)
  *  BaoGiaSi : app tự ghi mỗi báo giá sỉ đã in / gửi
  *
@@ -37,6 +38,8 @@ function doPost(e) {
     if (d.a === 'tin') return traVe(nho('tin', layTin));
     if (d.a === 'giaSi') return traVe(layGiaSi(d.token));
     if (d.a === 'luuBGSi') return traVe(luuBaoGiaSi(d));
+    if (d.a === 'soNhap') return traVe(laySoNhap(d.token));
+    if (d.a === 'nhapHang') return traVe(ghiNhapHang(d));
     return traVe({ loi: 'Yêu cầu không hợp lệ' });
   } catch (err) {
     return traVe({ loi: String(err.message || err) });
@@ -366,6 +369,56 @@ function luuBaoGiaSi(d) {
   } finally { lock.releaseLock(); }
 }
 
+/* ---------- Nhập hàng: nhận bảng chép từ sổ bán hàng, cộng Tồn kho ---------- */
+var NHAP_HANG_COT = ['Ngày', 'Nhà cung cấp', 'Số hóa đơn', 'Mã trong sổ', 'Tên hàng', 'Mã app', 'Số lượng', 'Đơn vị', 'Giá nhập', 'Thành tiền', 'Cộng vào tồn', 'Khóa', 'Ghi lúc'];
+/* Khóa nhận ra 1 dòng của sổ. app/nhap-hang.html ghép y hệt để biết dòng nào đã nhập. */
+function khoaNhap(r) {
+  return [r.ngay, r.maSo, r.ncc, r.hd, r.sl, r.gia].map(function (x) { return String(x === undefined || x === null ? '' : x).replace(/\|/g, '/').trim(); }).join('|');
+}
+function laySoNhap(token) {
+  var tk = kiemToken(token);
+  if (!tk) return { hetPhien: true, loi: 'Phiên đăng nhập hết hạn, đăng nhập lại.' };
+  if (!duocXemGiaSi(tk.u)) return { loi: 'Tài khoản này không có quyền nhập hàng.' };
+  var da = {}, ghep = {};
+  docBang('NhapHang').forEach(function (r) { var k = String(r['Khóa']); da[k] = (da[k] || 0) + 1; ghep[k.split('|')[1]] = String(r['Mã app']);   /* lấy từ Khóa: ô Mã trong sổ có thể bị Sheets đổi 007 thành 7 */ });
+  return { da: da, ghep: ghep, link: caiDat().LINK_SO_BAN_HANG || '',
+    sp: docBang('SanPham').map(function (r) { return { ma: String(r['Mã']).trim(), ten: String(r['Tên']), ton: so(r['Tồn kho']) }; }) };
+}
+/* d.dong = [{ngay, ncc, hd, maSo, ten, dvt, sl, gia, tien, ma, slTon, lan}]. lan = dòng giống hệt thứ mấy trong bảng dán; đã ghi đủ số lần đó thì bỏ qua. */
+function ghiNhapHang(d) {
+  var tk = kiemToken(d.token);
+  if (!tk) return { hetPhien: true, loi: 'Phiên đăng nhập hết hạn, đăng nhập lại.' };
+  if (!duocXemGiaSi(tk.u)) return { loi: 'Tài khoản này không có quyền nhập hàng.' };
+  var dong = d.dong || [];
+  if (!dong.length || dong.length > 500) return { loi: 'Mỗi lần nhập từ 1 đến 500 dòng.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var coMa = {}, da = {}, doi = {}, ghi = [], kho = [], trung = 0, luc = new Date();
+    docBang('SanPham').forEach(function (r) { coMa[String(r['Mã']).trim()] = 1; });
+    var sh = bang('NhapHang'), shKho = bang('NhapKho');
+    docBang('NhapHang').forEach(function (r) { var k = String(r['Khóa']); da[k] = (da[k] || 0) + 1; });
+    for (var i = 0; i < dong.length; i++) {
+      var r = dong[i], sl = Number(r.slTon), k = khoaNhap(r);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.ngay))) return { loi: 'Dòng ' + (i + 1) + ': ngày không đúng.' };
+      if (!coMa[r.ma]) return { loi: 'Không thấy mã ' + chu(r.ma, 30) + ' trong trang SanPham.' };
+      if (!(sl > 0) || sl !== Math.floor(sl)) return { loi: 'Mã ' + r.ma + ': số cộng vào tồn phải là số nguyên lớn hơn 0.' };
+      if ((da[k] || 0) >= (Number(r.lan) || 1)) { trung++; continue; }
+      da[k] = (da[k] || 0) + 1; doi[r.ma] = (doi[r.ma] || 0) + sl;
+      var p = r.ngay.split('-'), ngay = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      ghi.push([ngay, chu(r.ncc, 120), chu(r.hd, 60), chu(r.maSo, 60), chu(r.ten, 200), r.ma, Number(r.sl) || 0, chu(r.dvt, 20), Number(r.gia) || 0, Number(r.tien) || 0, sl, k, luc]);
+      kho.push([ngay, r.ma, sl, chu('Sổ bán hàng: ' + (r.ncc || '') + (r.hd ? ', HĐ ' + r.hd : ''), 200), 'x']);
+    }
+    if (ghi.length) {
+      sh.getRange(sh.getLastRow() + 1, 1, ghi.length, NHAP_HANG_COT.length).setValues(ghi);
+      shKho.getRange(shKho.getLastRow() + 1, 1, kho.length, 5).setValues(kho);
+      doiTon(doi, true);
+    }
+    var ton = {};
+    docBang('SanPham').forEach(function (r) { var m = String(r['Mã']).trim(); if (doi[m]) ton[m] = so(r['Tồn kho']); });
+    return { them: ghi.length, trung: trung, ton: ton };
+  } finally { lock.releaseLock(); }
+}
+
 /* ---------- Tồn kho, tổng hợp: tự chạy khi sửa trong Sheets ---------- */
 function onEdit(e) {
   var r = e && e.range; if (!r) return;
@@ -504,6 +557,7 @@ function khoiTao() {
   tao('TaiKhoan', ['Tên đăng nhập', 'Mật khẩu', 'Tên hiển thị', 'Hoạt động'], [['ttp', 'doi-mat-khau-nay', 'TTP', true]]);
   tao('DonHang', ['Thời gian', 'Mã đơn', 'Loại', 'Tài khoản', 'Người nhận', 'SĐT', 'Địa chỉ', 'Chi tiết', 'Tạm tính', 'Ghi chú', 'Trạng thái', 'Đã trừ kho']).getRange('I:I').setNumberFormat('#,##0');
   tao('NhapKho', ['Ngày', 'Mã', 'Số lượng', 'Ghi chú', 'Đã cộng']);
+  tao('NhapHang', NHAP_HANG_COT).getRange('I:J').setNumberFormat('#,##0');
   tao('CaiDat', ['Khóa', 'Giá trị', 'Ghi chú'], [
     ['ZALO_KHACH', '', 'Số Zalo nhận đơn khách lẻ'],
     ['ZALO_DAILY', '', 'Số Zalo nhận đơn đại lý (trống = dùng ZALO_KHACH)'],

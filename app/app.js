@@ -174,8 +174,7 @@ function veTaiKhoan(){
   $("khung-dn").classList.toggle("an", laDL());
   $("khung-dl").classList.toggle("an", !laDL());
   if(laDL()) $("dl-ten").textContent = phien.ten||"";
-  $("nut-bgsi").classList.toggle("an", !(laDL() && phien.giaSi));
-  $("o-bgsi").classList.toggle("an", !(laDL() && phien.giaSi));
+  ["nut-bgsi","o-bgsi","nut-nhap","o-nhap"].forEach(function(i){ $(i).classList.toggle("an", !(laDL() && phien.giaSi)); });
   var dsLh=[]; if(zalo.hotline) dsLh.push("Hotline: <b>"+esc(zalo.hotline)+"</b>");
   if(zalo.khach) dsLh.push("Zalo đặt hàng: <b>"+esc(zalo.khach)+"</b>");
   if(laDL() && zalo.daily && zalo.daily!==zalo.khach) dsLh.push("Zalo đơn đại lý: <b>"+esc(zalo.daily)+"</b>");

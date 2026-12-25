@@ -33,6 +33,8 @@ function apiGia(route) {
   else if (d.a === 'tin') r = { tin: [] };
   else if (d.a === 'yeuCau') r = { ok: true };
   else if (d.a === 'giaSi') r = { loi: 'Không có quyền' };
+  else if (d.a === 'soNhap') r = ttp ? { da: { '2027-01-02|MH0002|Đồng Tâm|55|3|700000': 1, '2027-01-03|MH0001|Đồng Tâm|56|4|3000000': 1 }, ghep: { MH0009: 'BM001' }, link: '', sp: ['CK30', 'LT04', 'LT04-CD', 'BM001'].map(ma => ({ ma, ten: 'Mẫu ' + ma, ton: null })) } : { loi: 'Tài khoản này không có quyền nhập hàng.' };
+  else if (d.a === 'nhapHang') r = { them: d.dong.length, trung: 0, ton: { CK30: 10 } };
   else r = { ok: true };
   route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(r) });
 }
@@ -64,7 +66,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     const tran = async () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
     /* ----- Các trang mở được, không tràn ngang, ảnh không hỏng ----- */
-    for (const u of ['', 'gioi-thieu.html', 'bang-gia.html', 'chinh-sach-bao-mat.html', 'app/', 'app/bao-gia-si.html', 'sp/CK30.html', 'sp/BM002.html', 'sp/GKS-KC.html']) {
+    for (const u of ['', 'gioi-thieu.html', 'bang-gia.html', 'chinh-sach-bao-mat.html', 'app/', 'app/bao-gia-si.html', 'app/nhap-hang.html', 'sp/CK30.html', 'sp/BM002.html', 'sp/GKS-KC.html']) {
       await muc(T + 'Mở trang /' + u, async () => {
         await tai(u);
         phai(await tran() <= 2, 'Trang bị tràn ngang ' + (await tran()) + 'px');
@@ -259,6 +261,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(/Kho còn\s*7/.test(t), 'Không thấy tồn 7');
       phai(!/Giá đại lý|3\.255\.000/.test(t), 'Đại lý thường lại thấy giá đại lý');
       phai(await p.locator('#nut-bgsi.an').count() === 1, 'Đại lý thường lại thấy nút Báo giá sỉ');
+      phai(await p.locator('#nut-nhap.an').count() === 1 && await p.locator('#o-nhap.an').count() === 1, 'Đại lý thường lại thấy nút Nhập hàng');
       await p.evaluate(() => { themGio('CK30'); moBaoGia(); doiSl('CK30', 0, 1); });
       const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_baogia')));
       phai(bg.dong[0].gia === 4650000, 'Báo giá của đại lý thường không phải giá lẻ: ' + bg.dong[0].gia);
@@ -270,6 +273,22 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       await p.evaluate(() => xem('CK30')); const t = await p.textContent('#chi-tiet'); await p.evaluate(() => dongChiTiet());
       phai(/3\.255\.000/.test(t) && /Kho còn\s*7/.test(t), 'ttp không thấy giá ĐL 3.255.000 / tồn 7');
       phai(await p.locator('#nut-bgsi.an').count() === 0, 'ttp không thấy nút Báo giá sỉ');
+    });
+    await muc(T + 'App: nhập hàng từ sổ: ghép mã, bỏ dòng đã nhập và chạy thử, gửi đúng số', async () => {
+      phai(await p.locator('#nut-nhap.an').count() === 0, 'ttp không thấy nút Nhập hàng');
+      await tai('app/nhap-hang.html');
+      await p.fill('#o-dan', ['Ngày\tNhà cung cấp\tMặt hàng\tSố lượng\tGiá nhập (đã VAT)\tThành tiền',
+        '05/01/2027\tĐồng Tâm · HĐ 123\tBồn cầu CK 30 trắng · MH0001\t10 cái\t3.000.000\t30.000.000', '05/01/2027\tĐồng Tâm\tChậu LT04-CD · MH0003\t2 bộ\t500.000\t1.000.000',
+        '05/01/2027\tĐồng Tâm\tGạch bông · MH0009\t1,5 thùng\t400.000\t600.000', '05/01/2027\tĐồng Tâm\tKeo dán <b>x</b> · MH0007\t5 cái\t90.000\t450.000',
+        '20/12/2026 · chạy thử\tĐồng Tâm\tBồn cầu CK30 · MH0001\t1 cái\t3.000.000\t3.000.000', '03/01/2027\tĐồng Tâm · HĐ 56\tBồn cầu CK30 · MH0001\t6 cái\t3.000.000\t18.000.000',
+        '02/01/2027\tĐồng Tâm · HĐ 55\tChậu LT04 · MH0002\t3 cái\t700.000\t2.100.000'].join('\n'));
+      phai(/6 dòng mới, 1 dòng đã nhập/.test(await p.textContent('#t-ds')), 'Đếm dòng sai: ' + await p.textContent('#t-ds')); phai(await tran() <= 2, 'Trang tràn ngang');
+      const o = await p.$$eval('#ds [data-i]', d => d.map(x => [x.querySelector('[data-k=chon]').checked, x.querySelector('select').value, x.querySelector('[data-k=slTon]').value].join()));
+      phai(o.join(' ') === 'true,CK30,10 true,LT04-CD,2 false,BM001, false,,5 false,CK30,1 false,CK30,6', 'Ghép sai: ' + o.join(' '));
+      await p.locator('[data-k=slTon]').nth(2).fill('38'); await p.click('#n-luu'); await p.waitForTimeout(500);
+      const g = daGui.filter(d => d.a === 'nhapHang').pop(); phai(g.dong.map(x => x.ma + x.slTon).join() === 'CK3010,LT04-CD2,BM00138' && g.dong[0].gia === 3000000 && g.dong[0].hd === '123' && g.dong[2].sl === 1.5, 'Gửi sai: ' + JSON.stringify(g));
+      phai(/Đã nhập 3 dòng/.test(await p.textContent('#bao')) && !/3000000/.test(await p.evaluate(() => JSON.stringify(localStorage))), 'Không báo xong, hoặc giá nhập bị lưu trong máy');
+      await tai('app/');
     });
     await muc(T + 'Bé TTP (app): đặt mua vào giỏ, KHÔNG lộ giá đại lý khi đăng nhập ttp', async () => {
       await p.click('.cb-mo'); const t = await hoiBe('CK30'); phai(/4\.650\.000/.test(t) && !/3\.255\.000/.test(t), 'Bé báo sai giá: ' + t);
