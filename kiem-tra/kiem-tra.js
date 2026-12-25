@@ -25,7 +25,7 @@ const daGui = [];
 function apiGia(route) {
   const d = JSON.parse(route.request().postData() || '{}'); daGui.push(d); let r;
   const dl = /^tk-/.test(d.token || ''), ttp = d.token === 'tk-ttp';
-  if (d.a === 'sp') r = { sp: [{ ma: 'CK30', tinh: 'con', ton: dl ? 7 : undefined, giaDl: ttp ? 3255000 : undefined }, { ma: 'CK32', tinh: 'het' }], nhom: [], lienHe: { zaloKhach: '0788696819', hotline: '0788 696 819' } };
+  if (d.a === 'sp') r = { sp: [{ ma: 'CK30', tinh: 'con', ton: dl ? 7 : undefined, giaDl: ttp ? 3255000 : undefined }, { ma: 'CK32', tinh: 'het' }], nhom: [], lienHe: { zaloKhach: '0788696819', hotline: '0788 696 819' }, tonSo: ttp ? { luc: '05/01/2027 08:00', so: 12 } : undefined };
   else if (d.a === 'dangNhap') r = (d.u === 'dl' && d.p === 'dung') ? { ten: 'ĐL Thử', token: 'tk-dl', giaSi: false } : (d.u === 'ttp' && d.p === 'dung') ? { ten: 'TTP', token: 'tk-ttp', giaSi: true } : { loi: 'Sai tên đăng nhập hoặc mật khẩu' };
   else if (d.a === 'don') r = { maDon: 'TT-THU-1', daBao: /daBao/.test(d.kh.ghi), dong: d.dong.map(g => ({ ma: g.ma, sl: g.sl })) };
   else if (d.a === 'traDon') r = { don: d.ds.filter(x => /901234567$/.test(x.sdt.replace(/\D/g, ''))).map(x => ({ ma: x.ma, luc: Date.now(), loai: 'Khách lẻ', tt: 'Đang giao', tong: 9300000, dong: [{ ma: 'CK30', sl: 2 }] })) };
@@ -261,7 +261,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(/Kho còn\s*7/.test(t), 'Không thấy tồn 7');
       phai(!/Giá đại lý|3\.255\.000/.test(t), 'Đại lý thường lại thấy giá đại lý');
       phai(await p.locator('#nut-bgsi.an').count() === 1, 'Đại lý thường lại thấy nút Báo giá sỉ');
-      phai(await p.locator('#nut-nhap.an').count() === 1 && await p.locator('#o-nhap.an').count() === 1, 'Đại lý thường lại thấy nút Nhập hàng');
+      phai(await p.locator('#ton-so.an').count() === 1, 'Đại lý thấy dòng sổ bán hàng'); phai(await p.locator('#nut-nhap.an').count() === 1 && await p.locator('#o-nhap.an').count() === 1, 'Đại lý thường lại thấy nút Nhập hàng');
       await p.evaluate(() => { themGio('CK30'); moBaoGia(); doiSl('CK30', 0, 1); });
       const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('ttb_baogia')));
       phai(bg.dong[0].gia === 4650000, 'Báo giá của đại lý thường không phải giá lẻ: ' + bg.dong[0].gia);
@@ -275,7 +275,7 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       phai(await p.locator('#nut-bgsi.an').count() === 0, 'ttp không thấy nút Báo giá sỉ');
     });
     await muc(T + 'App: nhập hàng từ sổ: ghép mã, bỏ dòng đã nhập và chạy thử, gửi đúng số', async () => {
-      phai(await p.locator('#nut-nhap.an').count() === 0, 'ttp không thấy nút Nhập hàng');
+      phai(await p.locator('#nut-nhap.an').count() === 0, 'ttp không thấy nút Nhập hàng'); phai(/12 mã, sổ cập nhật 05\/01\/2027/.test(await p.textContent('#ton-so')), 'Không báo tồn kho lấy từ sổ');
       await tai('app/nhap-hang.html');
       await p.fill('#o-dan', ['Ngày\tNhà cung cấp\tMặt hàng\tSố lượng\tGiá nhập (đã VAT)\tThành tiền',
         '05/01/2027\tĐồng Tâm · HĐ 123\tBồn cầu CK 30 trắng · MH0001\t10 cái\t3.000.000\t30.000.000', '05/01/2027\tĐồng Tâm\tChậu LT04-CD · MH0003\t2 bộ\t500.000\t1.000.000',
