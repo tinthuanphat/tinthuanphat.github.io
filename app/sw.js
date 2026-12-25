@@ -1,5 +1,5 @@
 /* Bộ nhớ đệm để app mở nhanh và xem được khi mạng yếu. Đổi BAN khi sửa file. */
-var BAN = "ttp-app-v22";
+var BAN = "ttp-app-v23";
 var ANH = "ttp-anh-2";   // ảnh giữ qua các lần cập nhật app
 var VO = ["./", "index.html", "bao-gia.html", "bao-gia-si.html", "nhap-hang.html", "app.js", "cau-hinh.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon.png", "../san-pham.js", "../gia-moi.js", "../hieu-ung.css", "../hieu-ung.js", "../bieu-tuong.svg", "../phong-chu/be-vietnam-pro-latin-400-normal.woff2", "../phong-chu/be-vietnam-pro-latin-600-normal.woff2", "../phong-chu/be-vietnam-pro-latin-800-normal.woff2", "../phong-chu/be-vietnam-pro-vietnamese-400-normal.woff2", "../phong-chu/be-vietnam-pro-vietnamese-600-normal.woff2", "../phong-chu/be-vietnam-pro-vietnamese-800-normal.woff2", "../so-sanh.js", "../chia-se.js", "../xem-360.js", "../hoi-dap.js", "../chat-bot.js", "../img/be-ttp.webp", "../img/be-ttp-mat.webp", "../img/be-ttp-chao.webp"];
 self.addEventListener("install", function(e){ e.waitUntil(caches.open(BAN).then(function(c){ return c.addAll(VO); })); self.skipWaiting(); });

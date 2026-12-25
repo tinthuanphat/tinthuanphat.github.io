@@ -24,16 +24,16 @@ function mayGia() {
       return o;
     }
   }
-  const ss = { getSheetByName: t => trang[t] || null, insertSheet: t => trang[t] = new Trang(t), getSheets: () => Object.values(trang), deleteSheet() {}, getUrl: () => 'https://sheets', toast() {} };
+  const ss = { getSheetByName: t => trang[t] || null, insertSheet: t => trang[t] = new Trang(t), getSheets: () => Object.values(trang), deleteSheet() {}, getUrl: () => 'https://sheets', toast() {} }, ngoai = { v: null };
   const dv = { requireValueInList: () => dv, setAllowInvalid: () => dv, build: () => 1 }, tt = {};
-  const g = vm.createContext({ console: { log() {} }, JSON, SpreadsheetApp: { getActive: () => ss, newDataValidation: () => dv },
+  const g = vm.createContext({ console: { log() {} }, JSON, SpreadsheetApp: { getActive: () => ss, openByUrl: () => { if (!ngoai.v) throw new Error('không có quyền'); const t = new Trang('x'); t.v = ngoai.v; return { getSheets: () => [t] }; }, newDataValidation: () => dv },
     CacheService: { getScriptCache: () => ({ get: k => nho[k] && nho[k].het > gio ? nho[k].v : null, put: (k, v, s) => { nho[k] = { v: String(v), het: gio + s * 1000 }; }, remove: k => delete nho[k], removeAll: ks => ks.forEach(k => delete nho[k]) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) }, PropertiesService: { getScriptProperties: () => ({ getProperty: k => tt[k] || null, setProperty: (k, v) => tt[k] = v }) },
     ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) }, MailApp: { sendEmail: (a, b, c) => { if (!email) throw new Error('hết lượt'); thu.push([a, b, c]); } },
     Utilities: { Charset: { UTF_8: 1 }, getUuid: () => crypto.randomUUID(), sleep() {}, computeHmacSha256Signature: (s, k) => crypto.createHmac('sha256', k).update(s).digest(), base64EncodeWebSafe: b => b.toString('base64url'),
       formatDate: (d, z, f) => { const x = new Date(+d + 7 * 36e5).toISOString(); return f === 'yyMMdd' ? x.slice(2, 10).replace(/-/g, '') : f === 'yyyy-MM' ? x.slice(0, 7) : x.slice(0, 10); } } });
   vm.runInContext('Date = this.__D || Date;' + MA, g);
-  return { g, trang, thu, qua: s => gio += s * 1000, tatMail: () => email = false,
+  return { g, trang, thu, ngoai, qua: s => gio += s * 1000, tatMail: () => email = false,
     goi: d => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(d) } })),
     sua(ten, r, c, x) { trang[ten].getRange(r, c).setValue(x); g.onEdit({ range: trang[ten].getRange(r, c) }); } };
 }
@@ -71,4 +71,11 @@ muc('Nhập hàng từ sổ: cộng tồn, gửi lại không cộng 2 lần, 2 
 muc('Nhập hàng từ sổ: có dòng sai thì không ghi dòng nào', () => { const m = moi(), token = m.goi({ a: 'dangNhap', u: 'ttp', p: 'mậtkhẩu1' }).token; for (const x of [{ ma: 'KHONGCO' }, { slTon: -1 }, { slTon: 1.5 }, { ngay: 'x' }]) if (!m.goi({ a: 'nhapHang', token, dong: [NHAP, { ...NHAP, ...x }] }).loi) throw new Error('nhận dòng sai ' + JSON.stringify(x)); bang(m.trang.NhapHang.v.length, 1); bang(m.trang.SanPham.v[dongMa(m, 'CK30')][cotTon], ''); });
 muc('Nhập hàng: chỉ ttp xem và ghi được, giá nhập không lộ ra danh sách công khai', () => { const m = moi(), ttp = m.goi({ a: 'dangNhap', u: 'ttp', p: 'mậtkhẩu1' }).token, dl = m.goi({ a: 'dangNhap', u: 'dl', p: '1234' }).token; m.goi({ a: 'nhapHang', token: ttp, dong: [NHAP] });
   for (const token of [undefined, 'x|9999999999999|y', dl]) for (const a of ['soNhap', 'nhapHang']) { const r = m.goi({ a, token, dong: [{ ...NHAP, hd: '9' }] }); if (!r.loi || r.da) throw new Error('lọt ' + a); } bang(m.trang.NhapHang.v.length, 2); for (const token of [undefined, dl]) if (/3000000|Đồng Tâm/.test(JSON.stringify(m.goi({ a: 'sp', token })))) throw new Error('lộ giá nhập'); });
+muc('Tồn kho từ sổ: ghép mã, đổi thùng ra viên, bỏ phụ kiện, không lộ số tồn, lỗi đọc thì không hiện số cũ', () => { const m = moi(), tk = u => m.goi({ a: 'dangNhap', u, p: u === 'ttp' ? 'mậtkhẩu1' : '1234' }).token, ttp = tk('ttp'), dl = tk('dl');
+  m.sua('SanPham', dongMa(m, 'CK32') + 1, 6, 77); m.sua('SanPham', dongMa(m, 'CK30') + 1, 6, 99);
+  m.ngoai.v = [['Mã', 'Tên', 'Đơn vị', 'Tồn', 'Cập nhật'], ['MH0001', 'Bồn cầu CK 30 trắng', 'Cái', 12, '05/01/2027 08:00'], ['MH0002', 'Nắp bồn cầu CK30', 'Cái', 50, ''], ['MH0003', 'Gạch bông BM001', 'Thùng', 2.5, ''], ['MH0004', 'Chậu LT04-CD', 'Bộ', 0, ''], ['MH0005', 'Bồn cầu CK66 A', 'Cái', 1, ''], ['MH0006', 'Bồn cầu CK66 B', 'Cái', 2, '']];
+  m.trang.CaiDat.v.push(['LINK_TON_KHO', 'https://docs']); m.g.xoaNho(); const ton = (token, ma) => m.goi({ a: 'sp', token }).sp.find(p => p.ma === ma);
+  bang(['CK30', 'CK32', 'BM001', 'LT04-CD', 'CK66', 'LT04'].map(x => ton(ttp, x).ton), [12, 77, null, 0, null, null]); bang(ton(undefined, 'LT04-CD').tinh, 'het'); const cong = JSON.stringify(m.goi({ a: 'sp' })); if (/"ton"|tonSo|MH000/.test(cong)) throw new Error('lộ'); bang(m.goi({ a: 'sp', token: dl }).tonSo, undefined); bang(m.goi({ a: 'sp', token: ttp }).tonSo, { luc: '05/01/2027 08:00', so: 2 });
+  bang(m.g.capNhatGhepMa(), 6); bang(m.g.capNhatGhepMa(), 0); const g = m.trang.GhepMa.v; bang(g.slice(1).map(r => r[2] + r[3]), ['CK301', '1', 'BM001', 'LT04-CD1', 'CK661', 'CK661']); m.sua('GhepMa', 4, 4, 25); bang([ton(ttp, 'BM001').ton, ton(ttp, 'CK66').ton, ton(ttp, 'CK30').ton], [62, 3, 12]);
+  if (!/không cần dán/.test(m.goi({ a: 'nhapHang', token: ttp, dong: [NHAP] }).loi)) throw new Error('vẫn cho dán'); m.ngoai.v = null; m.g.xoaNho(); bang(ton(ttp, 'CK30').ton, null); if (!/Không đọc được/.test(m.goi({ a: 'sp', token: ttp }).tonSo.loi)) throw new Error('không báo lỗi'); });
 const dat = kq.filter(Boolean).length; console.log(`\n${dat}/${kq.length} mục đạt.`); process.exit(dat === kq.length ? 0 : 1);

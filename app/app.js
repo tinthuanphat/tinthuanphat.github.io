@@ -87,6 +87,9 @@ function taiDuLieu(){
   if(luu){ apDuLieu(luu); veLai(); }
   api({a:"sp", token:phien&&phien.token}).then(function(j){
     if(j.hetPhien){ phien=null; LS.ghi("phien",null); }
+    var ts=j.tonSo, luc=ts&&(typeof ts.luc==="number"?new Date(ts.luc).toLocaleString("vi-VN"):ts.luc);
+    $("ton-so").classList.toggle("an", !ts);
+    if(ts) $("ton-so").textContent = ts.loi || "Tồn kho lấy từ sổ bán hàng: "+ts.so+" mã"+(luc?", sổ cập nhật "+luc:"")+".";
     LS.ghi("cache", {sp:j.sp, nhom:j.nhom, lienHe:j.lienHe});
     apDuLieu(j); veLai();
   }).catch(function(e){ bao("Không tải được giá mới ("+e.message+"). Đang dùng bản lưu trên máy."); });

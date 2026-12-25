@@ -61,7 +61,7 @@ textarea.o{margin-top:10px;font-size:13px;white-space:pre;overflow:auto}
   function tien(n){return Math.round(Number(n)||0).toLocaleString("vi-VN");}
   function api(d){return fetch(CH.API_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json();}).then(function(j){if(j.loi){var e=new Error(j.loi);e.hetPhien=j.hetPhien;throw e;}return j;});}
   function bao(chu,loai){$("bao").textContent=chu;$("bao").className="bao "+(loai||"");$("bao").hidden=!chu;}
-  function khoa(chu){$("soan").hidden=$("chan").hidden=true;$("khoa").hidden=false;if(chu)$("khoa").querySelector("p").textContent=chu;}
+  function khoa(chu){if(/đang tự lấy từ sổ/.test(chu||""))$("khoa").querySelector("h2").textContent="Không cần nhập tay";$("soan").hidden=$("chan").hidden=true;$("khoa").hidden=false;if(chu)$("khoa").querySelector("p").textContent=chu;}
   var phien=null; try{phien=JSON.parse(localStorage.getItem("ttb_phien"));}catch(e){}
   if(!phien||!phien.giaSi||(phien.het&&phien.het<Date.now())){ khoa(); return; }
   $("ai").textContent=phien.ten||""; $("soan").hidden=false;
@@ -69,6 +69,7 @@ textarea.o{margin-top:10px;font-size:13px;white-space:pre;overflow:auto}
   var SO=null, DS=[];   // SO: dữ liệu từ Sheets; DS: các dòng vừa dán
   function loi(e){
     if(e.hetPhien||/không có quyền/.test(e.message)) return khoa(e.message);
+    if(/đang tự lấy từ sổ/.test(e.message)) return khoa(e.message);
     bao(/Yêu cầu không hợp lệ|Thiếu trang tính/.test(e.message)?"Google Sheets chưa cài bản mới. Dán lại Code.gs, chạy nangCap rồi triển khai Phiên bản mới, sau đó mở lại trang này.":"Chưa kết nối được Google Sheets: "+e.message,"loi");
   }
   function napSo(){return api({a:"soNhap",token:phien.token}).then(function(j){SO=j;if(/^https:\/\//.test(j.link)){$("n-so").href=j.link;$("n-so").hidden=false;}});}

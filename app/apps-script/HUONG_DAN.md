@@ -94,3 +94,17 @@ Mỗi lần nhập:
 - Dòng ghi "chạy thử" trong sổ không được chọn sẵn.
 - Sửa hoặc xóa dòng trong sổ sau khi đã nhập thì app không tự sửa theo. Chỉnh bằng 1 dòng trong trang **NhapKho** (số âm để trừ).
 - Giá nhập nằm ở trang **NhapHang**, chỉ tài khoản trong `TK_GIA_SI` xem được trong app.
+
+## Tồn kho tự lấy từ sổ bán hàng (thêm 25/12/2026)
+
+Sổ tự ghi số tồn vào 1 file Google Sheets riêng (trang đầu có cột Mã, Tên, Đơn vị, Tồn, Cập nhật). App chỉ đọc file đó, không ghi gì vào sổ.
+
+1. Người giữ sổ chia sẻ file đó, quyền **Người xem**, cho tài khoản Google đang giữ file Sheets này.
+2. Dán `Code.gs` mới, chạy **nangCap**, triển khai **Phiên bản mới** (như mục "Bản nâng cấp 24/12/2026").
+3. Trang **CaiDat**: thêm 1 dòng, Khóa ghi `LINK_TON_KHO`, Giá trị dán link file tồn kho.
+4. Mở lại file Sheets, menu **TTP → Ghép mã với sổ bán hàng**. Trang **GhepMa** hiện ra với mã đoán sẵn: xem lại cột Mã app. Hàng tính theo thùng, m² thì điền **Số cái mỗi đơn vị**. Để trống Mã app là không lấy mặt hàng đó.
+
+- App cập nhật sau khoảng 10 phút. Sổ có mặt hàng mới thì bấm lại menu ở bước 4.
+- Mã có trong sổ thì app dùng số của sổ, bỏ qua cột Tồn kho trong SanPham. Mã không có trong sổ vẫn dùng cột đó.
+- Không đọc được file thì app không hiện số tồn, và báo lỗi trong mục Tài khoản của ttp.
+- Xóa dòng `LINK_TON_KHO` là về cách cũ.
