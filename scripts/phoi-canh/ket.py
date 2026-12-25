@@ -12,7 +12,7 @@ def khung(k,m):
         L=F if kieu=='sau' else SR; lx=-(.10 if 'giua' in D.S[ma] else 0); yy=(.26,1.13); ps=[px(po+a,b,lx+c) for a in(-.22,.24) for b in yy for c in(0,.3)] if kieu=='sau' else [pr(1.75-c,b,po+a) for a in(-.24,.24) for b in yy for c in(0,.3)]
         x0,y0,x1,y1=min(p[0] for p in ps),min(p[1] for p in ps),max(p[0] for p in ps),max(p[1] for p in ps); return [max(0,int(x0)//8*8),max(0,int(y0)//8*8),min(L,int(x1)//8*8+8),min(L,int(y1)//8*8+8)]
     if k=='bc':
-        t=1.93 if m=='CT04' else .86; ps=[px(a,b,c) for a in(-.40,.42) for b,c in((0,.80),(t,0),(0,0))]
+        t=.86; ps=[px(a,b,c) for a in(-.40,.42) for b,c in((0,.80),(t,0),(0,0))]
     else:
         l=D.S[ma]['lv']; t=2.10 if m[:2] in('LT','LV') else 1.24; q=[l*.60,l*1.75]; ps=[px(a,b,c) for a in q for b,c in((0,0),(t,-.1),(t,.2))]+[px(l*1.75,.5,.62),px(l*.66,0,.62)]
     x0,y0,x1,y1=min(p[0] for p in ps),min(p[1] for p in ps),max(p[0] for p in ps),max(p[1] for p in ps); return [max(0,int(x0)//8*8),max(0,int(y0)//8*8),min(F,int(x1)//8*8+8),min(F,int(y1)//8*8+8)]
@@ -32,7 +32,7 @@ chi=os.environ.get('CHINHAN')  # chỉ tính lại nhãn, không kết xuất
 # chỗ gắn nhãn mã, toạ độ tính từ mắt người xem
 NH={}; g=lambda x,y,z:[round(x,3),round(y-Y,3),round(z-Z,3)]; lv=D.S[ma]['lv']; lui=.10 if 'giua' in D.S[ma] else 0
 # nhãn nằm sát mép sản phẩm, phần chữ tràn ra tường hoặc tủ để không che món hàng
-for m in BC: NH[m]=g(.215,1.62,.16) if m=='CT04' else g(.20,.62,.17)
+for m in BC: NH[m]=g(.20,.62,.17)
 for m in LV: NH[m]=g(lv*1.17+(.20 if m[3:]!='CD' else .15),.70 if m!='LV02' else .69,-lui+.16) if m[:2] in('LT','LV') else g(lv*1.17-.10,.70,-lui+.53)
 for m,h in TREN.items(): NH[m]=g(po+.17,h-.12,-lui+.12) if kieu=='sau' else g(1.75-.10,h-.12,po+.17)
 w,a,y0,n,kk,mg=D.S[ma]['lam']; NH[mg]=g(a+n*.1,y0+kk*.1,-lui) if w=='sau' else g(1.75,y0+kk*.1,a+n*.1)

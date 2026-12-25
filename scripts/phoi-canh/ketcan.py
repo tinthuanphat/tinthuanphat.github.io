@@ -27,9 +27,9 @@ for m in [m for m in ds if m in BC and not os.path.exists(O+m+'.png')]:
     if dang is None or xom: D.dung(ma,m,'LD01','UT15'); den.clear()
     else: bo('SP_'+dang); sanpham(m,0,0,0,S['kim'])
     dang=m if not xom else None
-    them_den(m,[(-b*1.35,1.05,1.15,0,.45,.3,.24,1.5,150,5400),(b*1.45,1.25,.55,0,.45,.3,.16,1.4,85,5600),(b*.2,2.38,1.3,0,.4,.3,1.0,.30,150,5000),(b*.35,1.1,2.9,0,.4,.3,.20,1.2,110,5400)])
-    if xom: chup(m,t,(b*1.15,1.40,2.75),(-b*.04,.90,.22),(0,.5,.3),58,4.)
-    else: chup(m,t,(b*1.0,1.02,1.84),(-b*.03,.475,.31),(0,.42,.45),40,3.6,*((((.20,.09,1,1) if b>0 else (0,.09,.80,1)),O+ds[0]+'.png') if m!=ds[0] and ds[0] in BC and os.path.exists(O+ds[0]+'.png') else ()))
+    them_den(m,[(-b*1.35,1.05,1.15,0,.45,.3,.24,1.5,170,5400),(b*1.45,1.25,.55,0,.45,.3,.16,1.4,85,5600),(b*.2,2.38,1.3,0,.4,.3,1.0,.30,190,5000),(b*.35,1.1,2.9,0,.4,.3,.20,1.2,110,5400)])
+    if xom: chup(m,t,(b*1.0,1.30,1.95),(-b*.03,.36,.33),(0,.25,.45),42,4.)
+    else: chup(m,t,(b*1.0,1.02,1.84),(-b*.03,.445,.31),(0,.42,.45),41,3.6,*((((.20,.09,1,1) if b>0 else (0,.09,.80,1)),O+ds[0]+'.png') if m!=ds[0] and ds[0] in BC and os.path.exists(O+ds[0]+'.png') else ()))
 for m in [m for m in ds if m in LV and not os.path.exists(O+m+'.png')]:   # lavabo: máy đứng phía bồn cầu nhìn chéo xuống lòng chậu
     t=time.time(); D.dung(ma,'CK30',m,'UT15'); den.clear(); l=S['lv']; x=l*1.17; treo=m[:2] in('LT','LV'); chan=treo and m!='LT04'
     h=.80 if treo else .92; them_den(m,[(x-l*1.2,1.55,1.05,x,h,.3,.22,1.3,120,5400),(x+l*.45,2.25,1.15,x,h,.3,.9,.26,120,5000),(x-l*.15,1.7,1.9,x,h,.3,1.0,.16,90,5400)])

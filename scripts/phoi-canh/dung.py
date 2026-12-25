@@ -164,7 +164,7 @@ def cuaso_sau(a,b,y0,y1,vt,kh):  # cửa sổ tường sau có rèm sáo gỗ tr
 def tugu(x,z,s):  # tủ gương 2 cánh viền đồng, kệ gỗ sáng có đèn bên dưới
     g=go('soi',1); gd=go('soi'); w=.92; y0,y1=1.385,2.03; d=.145; hop(w,y1-y0,d-.012,x,(y0+y1)/2,z+(d-.012)/2,g,bo=.002)
     for a,b in((-w/2,w/2-.30),(w/2-.30,w/2)): c=x+(a+b)/2; hop(b-a-.002,y1-y0,.010,c,(y0+y1)/2,z+d-.006,kimloai('vang'),bo=.001); hop(b-a-.012,y1-y0-.010,.003,c,(y0+y1)/2,z+d+.0005,guong())
-    k0=1.215; hop(w,.018,d,x,k0+.009,z+d/2,g,bo=.002); [hop(.018,y0-k0,d,x+k*(w/2-.009),(y0+k0)/2,z+d/2,gd,bo=.002) for k in(-1,1)]; hop(w-.03,y0-k0,.008,x,(y0+k0)/2,z+.006,g)
+    k0=1.215; hop(w-.0362,.018,d-.001,x,k0+.009,z+d/2,g,bo=.002); [hop(.018,y0-k0,d,x+k*(w/2-.009),(y0+k0)/2,z+d/2,gd,bo=.002) for k in(-1,1)]; hop(w-.03,y0-k0,.008,x,(y0+k0)/2,z+.006,g)
     hop(w-.05,.004,.010,x,y0-.003,z+.030,phat(0xffdfba,13)); den_o(w-.06,.02,x,y0-.010,z+.045,(0,-1,.12),6.5,3300); hop(w-.05,.004,.010,x,k0-.003,z+.030,phat(0xffdfba,11)); den_o(w-.06,.02,x,k0-.010,z+.04,(0,-1,.15),6.,3300); hop(w-.06,.004,.012,x,y1+.003,z+.05,phat(0xffdfba,11)); den_o(w-.06,.02,x,y1+.012,z+.05,(0,1,-.2),4.,3000)
     y=k0+.0182; vm=vai(0xe8e1d4)
     for a,b in((-.36,0),(-.285,0),(-.3225,.062)): tru(.034,.034,.115,x+a,y+.034+b,z+.078,vm,truc='z',bo=.010); tru(.013,.013,.117,x+a,y+.034+b,z+.078,vai(0xcfc4b0),truc='z',bo=.004)
@@ -289,7 +289,7 @@ def dung(ma,bc,lvb,ut='UT15'):
             lo=[(math.cos(i/64*6.2832)*(d['rong']/2-.03),(math.sin(i/64*6.2832)*(d['dai']/2-.03))) for i in range(64)]; z0=zc-zb; tamhinh([(-W/2,-(D-z0)),(W/2,-(D-z0)),(W/2,z0),(-W/2,z0)],day-.004,x,ban,zc,mm,lo=lo,bo=.002,huong='tren')
         else: hop(W,day,D,x,ban-day/2,zb+D/2,mm,bo=.003,xoay=False)
         h=ban-day-.11 if kieu=='may' else .30; yc=ban-day-h/2; d2=D-.03; g=go(vg); gn=go(vg,1)
-        hop(W-.03,h,.016,x,yc,zb+d2-.030,gn); [hop(.018,h,d2-.02,x+k*(W/2-.024),yc,zb+d2/2-.01,g,bo=.001) for k in(-1,1)]; hop(W-.03,.018,d2-.02,x,yc-h/2+.009,zb+d2/2-.01,gn)
+        hop(W-.03,h,.016,x,yc,zb+d2-.030,gn); [hop(.018,h,d2-.02,x+k*(W/2-.024),yc,zb+d2/2-.01,g,bo=.001) for k in(-1,1)]; hop(W-.068,.018,d2-.048,x,yc-h/2+.0115,zb+d2/2-.016,gn)
         if kieu=='nan':
             n=26
             for i in range(n): hop(.024,h,.016,x-W/2+.03+i*(W-.06)/(n-1),yc,zb+d2-.012,g,bo=.004)

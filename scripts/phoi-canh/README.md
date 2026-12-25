@@ -4,7 +4,12 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 
 | Tệp | Việc |
 |---|---|
-| `mau.js` | Khối 3D từng sản phẩm theo kích thước thật: `BON_CAU`, `LAVABO`, `BON_TIEU` |
+| `nan.py` | Nặn khối men sứ liền mạch (bo góc, chỗ nối trơn) rồi xuất lưới `kd/<MÃ>.npz` |
+| `maubc.py` | Dáng 14 bồn cầu, nặn theo ảnh sản phẩm trong app: mỗi mã 1 bảng thông số |
+| `mauchau.py` | Dáng lavabo, bồn tiểu, bồn xổm, nặn theo ảnh sản phẩm trong app |
+| `napkhoi.py` | Đưa khối đã nặn vào phòng, gắn vật liệu men, inox, tem hiệu |
+| `xemnan.py` | Chụp thử 1 mã trên nền xám để so với ảnh trong app |
+| `mau.js` | Kích thước từng sản phẩm và khối vòi nước (dáng sứ cũ, không còn dùng để kết xuất) |
 | `phong.py` | Vật liệu, hình khối; `hoavan()` là hoa văn gạch bông gió, `luoikinh()` là gạch kính |
 | `dung.py` | 9 phòng (bảng `S`): màu, tủ, gương, `lam` = ô thoáng dùng mã gạch nào, `ut` = chỗ treo bồn tiểu |
 | `veda.py` | Vẽ vân đá xám, đá be, đá trắng (`as/da-*.png`) cho phòng `da-xam` |
@@ -20,7 +25,7 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 Quy ước của cửa hàng: thiết bị trong phòng đều là hàng app đang bán. Vòi nước, gương, tủ, đèn, cây chỉ để trang trí, không gắn mã.
 
 1. `sh scripts/phoi-canh/chuan-bi.sh` tạo chỗ làm việc `/tmp/w`.
-2. Thêm 1 dòng dáng khối vào `mau.js`. Thêm mã vào danh sách trong `xuat-khoi.js`, `ket.py` (`BC`, `LV`, `UT`) và `MAU_3D` trong `san-pham.js`. Bông gió: thêm hoa văn trong `hoavan()` (gạch có gờ, bậc: trong `luoibong()`), thêm mã vào `GACH` trong `ketgach.py` và `MAU_3D`, rồi `bash chaygach.sh` (khoảng 25 giây mỗi mẫu mỗi phòng, ảnh đã có thì bỏ qua).
+2. Mẫu trong 360° phải giống ảnh sản phẩm trong app. Mở ảnh của mã đó trong `img/`, thêm thông số dáng vào `maubc.py` (bồn cầu) hoặc `mauchau.py` (lavabo, bồn tiểu, bồn xổm), chạy `python3 maubc.py <MÃ>` hoặc `python3 mauchau.py <MÃ>`, chụp thử bằng `xemnan.py` rồi chỉnh tới khi giống ảnh. Thêm 1 dòng kích thước vào `mau.js`. Thêm mã vào danh sách trong `xuat-khoi.js`, `ket.py` (`BC`, `LV`, `UT`) và `MAU_3D` trong `san-pham.js`. Bông gió: thêm hoa văn trong `hoavan()` (gạch có gờ, bậc: trong `luoibong()`), thêm mã vào `GACH` trong `ketgach.py` và `MAU_3D`, rồi `bash chaygach.sh` (khoảng 25 giây mỗi mẫu mỗi phòng, ảnh đã có thì bỏ qua).
 3. Loại thiết bị mới (vòi, sen, gương…): dựng khối, thêm vào `dung()`, thêm chỗ gắn nhãn vào `NH` trong `ket.py`.
 4. Thử nhanh: `bl/bin/python nhin.py japandi 0 560 20 /tmp/w/thu.png CK30:LD01:UT15` (góc quay tính bằng độ).
 5. Phòng mới hoặc làm lại 1 phòng: `bash chay-1-phong.sh <phòng> <phơi sáng>` (khoảng 1 tiếng). Phòng mới còn phải thêm tên vào `PHONG` trong `app/phoi-canh.js`, `scripts/tao-trang.js` và `TEN` trong `anhgui.py`. Chỉ thêm mẫu cho loại đã có: chép `img/phoi-canh/<phòng>/*.webp` sang `/tmp/w/ra/<phòng>/` dạng PNG, `ket.py` bỏ qua ảnh đã có. Đổi phòng thì kết xuất lại cả phòng: `bash chay.sh` (9 phòng khoảng 3–4 giờ trên máy 4 nhân), rồi `bash chaycan.sh` và `bash chayxoay.sh`.
