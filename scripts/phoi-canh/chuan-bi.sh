@@ -11,4 +11,5 @@ for g in fitout-assets@1.2.0 @pmndrs/assets@1.7.0; do npm pack --silent $g; done
 (cd /tmp/w && python3 veda.py)  # cần numpy, opencv-python
 node conv.mjs
 echo 'export * from "three"; export {RoundedBoxGeometry} from "three/examples/jsm/geometries/RoundedBoxGeometry.js";' > t.js; npx esbuild t.js --bundle --format=esm --minify --outfile=/tmp/w/xp/three.js
-cd ..; NODE_PATH=$(npm root -g) node xp/xuat.js; echo "Xong, làm tiếp theo README."
+cd ..; NODE_PATH=$(npm root -g) node xp/xuat.js; mkdir -p kd; python3 maubc.py; python3 mauchau.py  # nặn khối: cần numpy, scipy, scikit-image
+echo "Xong, làm tiếp theo README."

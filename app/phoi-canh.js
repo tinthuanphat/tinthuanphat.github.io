@@ -143,7 +143,7 @@ function lui(nhanh) {   // từ cận cảnh lùi dần ra cả phòng
   if (nhanh || IT_DONG) { nhin = den; veLai(); return; } nhin = huong(chon[loaiCan]); dc = { luc: performance.now(), ms: 1200, tu: { x: nhin.x, y: nhin.y, z: nhin.z }, den: den }; veLai();
 }
 var henX = 0, daCham = false;
-function henXoay() { clearTimeout(henX); if ((KHACH || NHUNG) && !daCham && !IT_DONG) henX = setTimeout(function () { if (!daCham && goc === "phong" && !dangCan()) { tuXoay = "nhe"; veLai(); } }, 2500); }   // link gửi khách: nhìn bồn cầu xong thì phòng tự xoay nhẹ, chạm vào là dừng
+function henXoay() { clearTimeout(henX); if ((KHACH || NHUNG) && !daCham && !IT_DONG) henX = setTimeout(function () { if (!daCham && goc === "phong" && !dangCan()) { tuXoay = "nhe"; pha = 0; veLai(); } }, 2500); }   // link gửi khách: nhìn bồn cầu xong thì phòng tự đưa qua đưa lại nhẹ quanh bồn cầu, lavabo, không quay ra tường trống; chạm vào là dừng
 function cham() { daCham = true; clearTimeout(henX); if (tuXoay === "nhe") tuXoay = false; }
 function henLui() { clearTimeout(hen); if (!ghim && dangCan() && sanSang) hen = setTimeout(function () { if (!ghim) lui(); }, Math.max(0, 1200 - (Date.now() - canTu))); }
 function moPhong(giu, thang) {   // thang: ra thẳng cả phòng, không chiếu lại cận cảnh (khi đổi phong cách)
@@ -183,12 +183,13 @@ function datNhan() {   // chiếu điểm 3D ra màn hình theo hướng đang n
   nhan.forEach(function (n) {
     var x = n.v[0] * cx + n.v[2] * sx, z = -n.v[0] * sx + n.v[2] * cx, y = n.v[1] * cy + z * sy, s = -(z * cy - n.v[1] * sy), px = (x / s / (h * W / H) + 1) * W / 2, py = (1 - y / s / h) * H / 2;
     var hien = s > .2 && px > -10 && px < W + 10 && py > 0 && py < H; n.a.style.visibility = hien ? "visible" : "hidden"; if (!hien) return;
-    n.a.classList.toggle("trai", px > W - 96); n.a.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+    var du = px - 17 + (n.w = n.w || n.a.offsetWidth) - (W - 4); n.a.classList.toggle("trai", du > 34); if (du > 0 && du <= 34) px -= du;   // sát mép phải: nhích nhãn vào một chút, chỉ lật sang trái khi hết chỗ, để không che bồn cầu
+    n.a.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
   });
 }
 
 /* ---------- Vẽ ---------- */
-var nhin = nhinDau(), vt = { x: 0, y: 0 }, tuXoay = false, can = false, luc = 0, keo = {}, soNgon = 0, xa = 0;
+var nhin = nhinDau(), vt = { x: 0, y: 0 }, tuXoay = false, pha = 0, can = false, luc = 0, keo = {}, soNgon = 0, xa = 0;
 function nhinGach() { var v = (KHUNG[PHONG[chon.pc].ma] || {}).tamgach; return v ? { x: Math.atan2(v[0], -v[2]), y: Math.atan2(v[1], Math.hypot(v[0], v[2])), z: canh.clientWidth < canh.clientHeight * .85 ? .58 : .48 } : nhinDau(); }   // nhìn thẳng vào ô gạch
 function nhinDau() { var doc = canh.clientWidth < canh.clientHeight * .85; if (canh.clientWidth > canh.clientHeight * 1.9) return { x: PHONG[chon.pc].lv * .07, y: -.335, z: .72 }; return { x: PHONG[chon.pc].lv * (doc ? .10 : .07), y: doc ? -.32 : canh.clientHeight < 420 ? -.30 : -.28, z: doc ? .80 : .70 }; }
 function rong() { var a = canh.clientWidth / Math.max(1, canh.clientHeight); return Math.min(1.45, a >= 1 ? 2 * Math.atan(Math.tan(.66) / Math.max(1, a / 1.35)) : 2 * Math.atan(Math.tan(.42) / a)) * nhin.z; }   // góc nhìn dọc
@@ -197,7 +198,7 @@ function ve(t) {
   can = false; var dt = Math.min(.05, (t - luc) / 1000 || .016), tiep = false; luc = t;
   if (trongPhong()) {
     if (dc) { var u = Math.min(1, (t - dc.luc) / dc.ms); u = u < 0 ? 0 : u; var e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; ["x", "y", "z"].forEach(function (k) { nhin[k] = dc.tu[k] + (dc.den[k] - dc.tu[k]) * e; }); if (u >= 1) { dc = null; henXoay(); } tiep = true; }
-    if (tuXoay && !soNgon && !dc && !dangCan()) { nhin.x += dt * (tuXoay === "nhe" ? .11 : .2); tiep = true; }
+    if (tuXoay && !soNgon && !dc && !dangCan()) { if (tuXoay === "nhe") { pha += dt * .25; nhin.x += dt * .11 * Math.cos(pha); } else nhin.x += dt * .2; tiep = true; }
     if (!soNgon && Math.hypot(vt.x, vt.y) > .0002) { nhin.x += vt.x; nhin.y += vt.y; vt.x *= .92; vt.y *= .92; tiep = true; }
     nhin.z = Math.max(.3, Math.min(1.25, nhin.z)); nhin.y = Math.max(-1.3, Math.min(1.2, nhin.y));
     if (gl) { var h = Math.tan(rong() / 2); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(gl.getUniformLocation(ct, "g"), nhin.x, nhin.y); gl.uniform2f(gl.getUniformLocation(ct, "s"), h * cv.width / cv.height, h); gl.drawArrays(gl.TRIANGLES, 0, 3); datNhan(); }

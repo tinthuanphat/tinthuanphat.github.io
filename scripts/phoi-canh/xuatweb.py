@@ -4,9 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageChops
 RA,XOAY,WEB=sys.argv[1:4]; CAN=os.environ.get('CAN','ra-can'); K={}; viec=[]
 def luu(v):
-    vao,ra,rong,q=v
+    vao,ra,rong,q=v[:4]
     if os.path.exists(ra) and isinstance(vao,str) and os.path.getmtime(ra)>=os.path.getmtime(vao): return
-    a=Image.open(vao).convert('RGB') if isinstance(vao,str) else vao; a=a.resize((rong,rong*a.height//a.width),Image.LANCZOS) if rong and rong!=a.width else a; a.save(ra,quality=q,method=5)
+    a=Image.open(vao).convert('RGB') if isinstance(vao,str) else vao; a=a.resize((rong,rong*a.height//a.width),Image.LANCZOS) if rong and rong!=a.width else a
+    if len(v)>4: a=a.point([round(255*(1-(1-i/255)**v[4])) for i in range(256)]*3)   # ảnh cận cảnh: nâng sáng để men trắng như ảnh chụp sản phẩm
+    a.save(ra,quality=q,method=5)
 def dan(d,mat,k):  # dán mảnh gạch riêng của phòng vào ảnh nền, mép tan dần như trong phoi-canh.js
     a=Image.open(d+'/'+mat+'.png').convert('RGB')
     for h,m,x0,y0,x1,y1 in k.get('khungach',[]):
@@ -22,7 +24,7 @@ for p in sorted(os.listdir(RA)):
     for f in sorted(os.listdir(d)):
         m=f[:-4]
         if f.endswith('.png') and '.tmp' not in f: viec.append((dan(d,m,K[p]) if m in('f','r') else d+'/'+f,o+'/'+m+'.webp',896 if m=='u' else 0,91 if m=='f' or len(m)>1 else 85))
-    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88) for m in K[p]['can']]
+    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':1.08}.get(p,1.18)) for m in K[p]['can']]
     a=dan(d,'f',K[p]); W=a.width; a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho.webp',quality=82,method=5)
 for m in sorted(os.listdir(XOAY)):
     if len(os.listdir(XOAY+'/'+m))<24: print('thiếu góc',m); continue

@@ -190,7 +190,7 @@ def tamhinh(ds,day,x,y,z,mat,lo=None,bo=.0,huong='truoc'): # đùn hình phẳng
     c.materials.append(mat); o=bpy.data.objects.new('tamhinh',c); SC.objects.link(o)
     o.matrix_world=(Matrix.Translation(V(x,y,z+day/2))@Matrix.Rotation(math.pi/2,4,'X')) if huong=='truoc' else Matrix.Translation(V(x,y-day/2,z))
     if huong!='truoc':
-        dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); bpy.data.objects.remove(o); me.materials.clear(); uvmet(me); o=them(me,mat,'mat')
+        dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); bpy.data.objects.remove(o); me.materials.clear(); [me.uv_layers.remove(l) for l in list(me.uv_layers)]; uvmet(me); o=them(me,mat,'mat')
     return o
 mau={}
 def xamchau(ds,ten): # chậu đất nung cam -> chậu xi măng xám, lá giữ nguyên màu chụp
@@ -226,15 +226,12 @@ def denhang(ten,ds):  # đèn chụp chỉ chiếu lên sản phẩm (không đ�
         o=den_o(w,h,x,y,z,(tx-x,ty-y,tz-z),e,k); o.visible_glossy=True; o.visible_diffuse=False; o.light_linking.receiver_collection=c
 VOI=1  # 1: hiện vòi minh hoạ trên lavabo
 def sanpham(ma,x,y,z,kim,phai=0): # phai=1: treo trên tường phải, x là vị trí mặt tường
-    d=json.load(open('/tmp/w/xp/%s.json'%ma)); vl={'su':su(),'nhua':nhua(),'crom':kimloai('crom'),'den':tron(0x141414,.4),'nuoc':nuoc(),'kim':kimloai(kim)}
-    for i,q in enumerate(d['mesh']):
-        if q['m']=='kim' and not VOI: continue
-        P=q['p']; vs=[V(x-P[k+2],P[k+1]+y,z+P[k]) if phai else V(P[k]+x,P[k+1]+y,P[k+2]+z) for k in range(0,len(P),3)]; I=q['i']; me=bpy.data.meshes.new(ma); me.from_pydata(vs,[],[I[k:k+3] for k in range(0,len(I),3)]); bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); bmesh.ops.recalc_face_normals(bm,faces=bm.faces) if q['m'] in('crom','kim','den') else None; bm.to_mesh(me); bm.free()
-        for p in me.polygons: p.use_smooth=True
-        try: me.set_sharp_from_angle(angle=math.radians(50))
-        except Exception as e: print(e)
-        o=them(me,vl[q['m']],'SP_'+ma)
+    from napkhoi import nap
+    vl={'su':su(),'nhua':nhua(),'crom':kimloai('crom'),'den':tron(0x141414,.4),'nuoc':nuoc(),'kim':kimloai(kim),'logo':tron(0x1d4e96,.25)}; os_,d=nap(ma,SC_(),vl,() if VOI else ('kim',)); M_=Matrix.Translation(V(x,y,z))@(Matrix.Rotation(-math.pi/2,4,'Z') if phai else Matrix())
+    for o in os_: o.matrix_basis=M_@o.matrix_basis
     return d
+class SC_:
+    collection=property(lambda s:SC)
 @nho
 def nuoc(): return M('nuoc').set(mau=(.75,.86,.88),nham=.0,ior=1.33,tr=.9).m
 
