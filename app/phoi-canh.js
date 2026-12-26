@@ -157,11 +157,14 @@ function moPhong2(giu) {
 }
 
 /* ---------- Xoay riêng từng mẫu ---------- */
-var khungXoay = [], gocXoay = 0, maXoay = "";
+var khungXoay = [], gocXoay = 0, maXoay = "", chieu = 1;
+// hàng gắn tường (lavabo treo, bồn tiểu, bồn xổm két treo): ảnh chỉ quay qua lại trước tường, không vòng ra lưng tường
+function ganTuong(ma) { return /^(LT|LV|UT|CT)/.test(ma); }
+function gocDau(ma) { return ganTuong(ma) ? 8 : 0; }
 function moXoay() {
-  var ma = chon[goc]; if (ma === maXoay) { veLai(); return Promise.resolve(); } maXoay = ma; khungXoay = []; gocXoay = 0; var xong = 0;
+  var ma = chon[goc]; if (ma === maXoay) { veLai(); return Promise.resolve(); } maXoay = ma; khungXoay = []; gocXoay = gocDau(ma); chieu = 1; var xong = 0, dau = gocDau(ma);
   function tai(i) { return anh(XOAY + ma + "/" + ("0" + i).slice(-2) + ".webp").then(function (h) { if (ma !== maXoay) return; khungXoay[i] = h; xong++; $("dang").style.width = xong === SO_GOC ? "0" : xong / SO_GOC * 100 + "%"; veLai(); }); }
-  return tai(0).then(function () { $("cho").classList.add("mo"); sanSang = true; var thu = []; [2, 3].forEach(function (b) { for (var i = 0; i < SO_GOC; i++) if (i && thu.indexOf(i) < 0 && (b === 3 || i % 4 === 0)) thu.push(i); }); return Promise.all(thu.map(tai)).catch(function () { $("dang").style.width = "0"; }); }, function () { maXoay = ""; loiTai(); });
+  return tai(dau).then(function () { $("cho").classList.add("mo"); sanSang = true; var thu = []; [2, 3].forEach(function (b) { for (var i = 0; i < SO_GOC; i++) if (i !== dau && thu.indexOf(i) < 0 && (b === 3 || i % 4 === 0)) thu.push(i); }); return Promise.all(thu.map(tai)).catch(function () { $("dang").style.width = "0"; }); }, function () { maXoay = ""; loiTai(); });
 }
 
 /* ---------- Nhãn mã trên từng sản phẩm trong phòng ---------- */
@@ -204,11 +207,12 @@ function ve(t) {
     if (gl) { var h = Math.tan(rong() / 2); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(gl.getUniformLocation(ct, "g"), nhin.x, nhin.y); gl.uniform2f(gl.getUniformLocation(ct, "s"), h * cv.width / cv.height, h); gl.drawArrays(gl.TRIANGLES, 0, 3); datNhan(); }
     else vePhang();
   } else {
-    if (tuXoay && !soNgon) { gocXoay += dt * 4.5; tiep = true; }
+    if (tuXoay && !soNgon) { gocXoay += dt * (ganTuong(maXoay) ? 6 * chieu : 4.5); tiep = true; }
     if (!soNgon && Math.abs(vt.x) > .004) { gocXoay += vt.x; vt.x *= .93; tiep = true; }
+    if (ganTuong(maXoay)) { if (gocXoay >= SO_GOC - 1) { gocXoay = SO_GOC - 1; chieu = -1; vt.x = 0; } else if (gocXoay <= 0) { gocXoay = 0; chieu = 1; vt.x = 0; } }
     var n = ((Math.round(gocXoay) % SO_GOC) + SO_GOC) % SO_GOC, k = null; for (var d = 0; d < SO_GOC && !k; d++) k = khungXoay[(n + d) % SO_GOC] || khungXoay[(n - d + SO_GOC) % SO_GOC];
     if (k) {   // ảnh vuông nằm giữa, nền phòng chụp kéo dài ra bốn phía cho kín khung (chừa chỗ cho hàng nút trên dưới)
-      var W = cv2.width, H = cv2.height, n0 = 40, m = k.nen, le = (canh.clientWidth < 860 ? 50 : 24) * W / canh.clientWidth, s = Math.min(W, H - 2 * le) * nhinSp.z, X = (W - s) / 2, Y = (H - s) / 2, a = Math.max(0, X), b = Math.max(0, Y);
+      var W = cv2.width, H = cv2.height, n0 = ganTuong(maXoay) ? 320 : 40, m = k.nen, le = (canh.clientWidth < 860 ? 50 : 24) * W / canh.clientWidth, s = Math.min(W, H - 2 * le) * nhinSp.z, X = (W - s) / 2, Y = (H - s) / 2, a = Math.max(0, X), b = Math.max(0, Y);
       if (!m) { m = k.nen = document.createElement("canvas"); m.width = m.height = n0; var xm = m.getContext("2d"); xm.imageSmoothingQuality = "high"; xm.drawImage(k, 0, 0, n0, n0); }
       x2.imageSmoothingQuality = "high"; [[0, 1, 0, a + 1], [0, n0, X, s], [n0 - 1, 1, X + s - 1, a + 1]].forEach(function (u) { [[0, 1, 0, b + 1], [0, n0, Y, s], [n0 - 1, 1, Y + s - 1, b + 1]].forEach(function (v) { if (u[3] > 1 && v[3] > 1 && !(u[1] > 1 && v[1] > 1)) x2.drawImage(m, u[0], v[0], u[1], v[1], u[2], v[2], u[3], v[3]); }); });
       x2.drawImage(k, X, Y, s, s);

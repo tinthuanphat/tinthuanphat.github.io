@@ -28,7 +28,8 @@ for p in sorted(os.listdir(RA)):
     a=dan(d,'f',K[p]); W=a.width; a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho.webp',quality=82,method=5)
 for m in sorted(os.listdir(XOAY)):
     if len(os.listdir(XOAY+'/'+m))<24: print('thiếu góc',m); continue
-    os.makedirs(WEB+'/img/xoay/'+m,exist_ok=True); viec+=[(XOAY+'/%s/%02d.jpg'%(m,i),WEB+'/img/xoay/%s/%02d.webp'%(m,i),0,86) for i in range(24)]
+    os.makedirs(WEB+'/img/xoay/'+m,exist_ok=True); viec+=[(XOAY+'/%s/%02d.jpg'%(m,i),WEB+'/img/xoay/%s/%02d.webp'%(m,i),0,86,1.25)   # nâng sáng men như ảnh cận cảnh
+        for i in range(24)]
 with ThreadPoolExecutor(4) as e: list(e.map(luu,viec))
 open(WEB+'/app/phoi-canh-khung.js','w').write('/* Chỗ dán từng mẫu vào mỗi phòng [trái, trên, phải, dưới] và chỗ gắn nhãn mã. Tạo bằng scripts/phoi-canh/xuatweb.py, đừng sửa tay. */\nvar KHUNG_PHOI_CANH = '+json.dumps(K,separators=(',',':')).replace('},"','},\n"')+';\n')
 print(len(viec),'ảnh')

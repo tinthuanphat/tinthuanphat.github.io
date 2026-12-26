@@ -18,7 +18,7 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 | `ketcan.py` | Ảnh cận cảnh từng sản phẩm trong phòng (hiện trước khi lùi ra cả phòng), chạy cả 9 phòng: `chay-can.sh` |
 | `anhgui.py` | Ảnh xem trước cho link gửi khách `360/<phòng>-<MÃ>.html`, cắt từ ảnh cận cảnh |
 | `suavach.py` | Xoá vạch xanh mảnh ở khe ngưỡng cửa trong ảnh cận cảnh lavabo, chạy sau `ketcan.py` |
-| `xoay.py` | 24 góc xoay của 1 mẫu |
+| `xoay.py` | 24 góc xoay của 1 mẫu. Hàng gắn tường (LT, LV, UT, CT) chỉ quay qua lại 68 độ mỗi bên; mã gắn tường có đầu mã khác thì thêm vào `ganTuong()` trong `app/phoi-canh.js` |
 | `xuatweb.py` | Đổi sang WebP, ghi `app/phoi-canh-khung.js` |
 
 ## App bán thêm mẫu mới thì làm gì
