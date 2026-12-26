@@ -93,6 +93,8 @@ textarea.o{margin-top:10px;font-size:13px;white-space:pre;overflow:auto}
   function timMa(r){
     var ds=SO.sp.map(function(p){return p.ma;}), cu=SO.ghep[r.maSo];
     if(cu&&ds.indexOf(cu)>=0) return [cu,""];
+    var bo=SO.sp.filter(function(p){return p.tenBo&&hoa(p.tenBo)===hoa(r.ten);});
+    if(bo.length===1) return [bo[0].ma,"App tự ghép theo tên bộ, xem lại trước khi nhập."];
     var chuoi=hoa(r.maSo+" "+r.ten), hop=ds.slice().sort(function(a,b){return b.length-a.length;}).filter(function(m){
       var mau=hoa(m).replace(/[^A-Z0-9]+/g,"-").split("-").map(function(k){return k.replace(/([A-Z])(\d)/g,"$1[ -]?$2");}).join("[ -]?");
       return new RegExp("(^|[^A-Z0-9])"+mau+"(?![A-Z0-9])").test(chuoi);});
@@ -131,16 +133,20 @@ textarea.o{margin-top:10px;font-size:13px;white-space:pre;overflow:auto}
       if(r.nhacMa)nhac.push(r.nhacMa); if(r.slTon==="")nhac.push("Hàng tính theo "+r.dvt+": ghi số viên hoặc số cái để cộng vào tồn.");
       return '<div class="dong" data-i="'+i+'"><input type="checkbox" data-k="chon" aria-label="Nhập dòng '+esc(r.ten)+'"'+(r.chon?" checked":"")+'><div><b>'+esc(r.ten)+'</b>'+dau+
         '<div class="sua"><label>Mã trong app<select class="o" data-k="ma"><option value="">Chưa chọn (bỏ qua)</option>'+SO.sp.map(function(p){return '<option value="'+esc(p.ma)+'"'+(p.ma===r.ma?" selected":"")+'>'+esc(p.ma+(p.ten?" · "+p.ten:"")+(p.ton==null?"":" (tồn "+p.ton+")"))+'</option>';}).join("")+'</select></label>'+
-        '<label>Cộng vào tồn<input class="o" data-k="slTon" inputmode="numeric" value="'+esc(r.slTon)+'"></label></div>'+(nhac.length?'<div class="nhac">'+nhac.map(esc).join("<br>")+'</div>':'')+'</div></div>';
+        '<label>Cộng vào tồn<input class="o" data-k="slTon" inputmode="numeric" value="'+esc(r.slTon)+'"></label></div><div class="phu" data-tach>'+esc(tach(r))+'</div>'+(nhac.length?'<div class="nhac">'+nhac.map(esc).join("<br>")+'</div>':'')+'</div></div>';
     }).join("");
     tom();
+  }
+  function tach(r){   // chữ báo sẽ cộng những món nào khi mã là bộ
+    var p=SO.sp.filter(function(x){return x.ma===r.ma;})[0]; if(!p||!p.mon) return "";
+    return "Tự tách bộ: "+Object.keys(p.mon).map(function(m){return (r.slTon>0?"+"+p.mon[m]*r.slTon:p.mon[m])+" "+m;}).join(", ");
   }
   function duoc(r){return r.chon&&!r.da;}
   function tom(){var d=DS.filter(duoc);$("chan").hidden=!DS.some(function(r){return !r.da;});$("tom").textContent="Đã chọn "+d.length+" dòng";$("n-luu").disabled=!d.length;}
   $("ds").addEventListener("input",function(e){
     var el=e.target,k=el.dataset.k,h=el.closest("[data-i]"); if(!k||!h) return; var r=DS[+h.dataset.i];
     if(k==="chon") r.chon=el.checked;
-    else{ r[k]=k==="slTon"?(/^\d+$/.test(el.value.trim())?Number(el.value):""):el.value; r.chon=!r.khac&&!r.thu?!!r.ma&&r.slTon>0:r.chon; h.querySelector("[data-k=chon]").checked=r.chon; }
+    else{ r[k]=k==="slTon"?(/^\d+$/.test(el.value.trim())?Number(el.value):""):el.value; r.chon=!r.khac&&!r.thu?!!r.ma&&r.slTon>0:r.chon; h.querySelector("[data-k=chon]").checked=r.chon; h.querySelector("[data-tach]").textContent=tach(r); }
     tom();
   });
   $("n-luu").addEventListener("click",function(){
