@@ -10,6 +10,7 @@
  *  DonHang  : app tự ghi; sửa cột "Trạng thái" thì khách thấy trong app. Chọn "Đã giao" thì tự trừ Tồn kho
  *  NhapKho  : Ngày | Mã | Số lượng | Ghi chú | Đã cộng  (số dương = nhập, số âm = xuất / điều chỉnh, tự cộng vào Tồn kho)
  *  NhapHang : app tự ghi khi dán bảng Nhập hàng từ sổ bán hàng (có giá nhập, chỉ tài khoản trong TK_GIA_SI dùng được)
+ *  BoHang   : Mã bộ | Tên bộ | Mã món | Số lượng  (mỗi món 1 dòng. Bộ không có tồn riêng: nhập / giao bộ thì cộng / trừ từng món)
  *  GhepMa   : Mã trong sổ | Tên trong sổ | Mã app | Số cái mỗi đơn vị | Đơn vị  (dùng khi CaiDat có LINK_TON_KHO; Mã app trống = không lấy)
  *  TongHop  : tự tính số đơn, doanh số theo tháng, mẫu đặt nhiều
  *  CaiDat   : Khóa | Giá trị  (ZALO_KHACH, ZALO_DAILY, HOTLINE, NGUONG_SAP_HET, EMAIL_BAO_DON, TK_GIA_SI, SO_BG_SI_BAT_DAU, LINK_SO_BAN_HANG, LINK_TON_KHO)
@@ -59,7 +60,7 @@ function nho(khoa, lay) {
   try { c.put('n_' + khoa, JSON.stringify(kq), NHO_GIAY); } catch (e) { console.log('Không nhớ tạm được ' + khoa + ': ' + e); }
   return kq;
 }
-function xoaNho() { CacheService.getScriptCache().removeAll(['n_spCong', 'n_tonSo', 'n_tin', 'n_SanPham', 'n_Nhom', 'n_CaiDat']); }
+function xoaNho() { CacheService.getScriptCache().removeAll(['n_spCong', 'n_tonSo', 'n_BoHang', 'n_tin', 'n_SanPham', 'n_Nhom', 'n_CaiDat']); }
 function docNho(ten) { return nho(ten, function () { return docBang(ten); }); }
 /* true nếu đã vượt số lượt cho phép trong khoảng thời gian (giây) */
 function quaNhieu(khoa, toiDa, giay) {
@@ -165,6 +166,11 @@ function layDanhSach(token) {
   var cd = caiDat();
   var nguong = so(cd.NGUONG_SAP_HET) || 3;
   var tuSo = cd.LINK_TON_KHO ? nho('tonSo', layTonSo) : null;
+  var ct = congThucBo(), tonMon = {};
+  docNho('SanPham').forEach(function (r) {
+    var ma = String(r['Mã']).trim();
+    tonMon[ma] = !tuSo ? so(r['Tồn kho']) : tuSo.loi ? null : ma in tuSo.ton ? tuSo.ton[ma] : so(r['Tồn kho']);
+  });
   var sp = docNho('SanPham').map(function (r) {
     var o = { ma: String(r['Mã']).trim() };
     if (r['Tên'] !== '') o.ten = String(r['Tên']);
@@ -175,7 +181,7 @@ function layDanhSach(token) {
     if (r['Kích thước'] !== '') o.kt = String(r['Kích thước']);
     if (r['Ảnh Drive'] !== '') o.anh = String(r['Ảnh Drive']).split(/[\s,;]+/).map(idDrive).filter(String);
     if (co(r['Ẩn'])) o.an = true;
-    var ton = !tuSo ? so(r['Tồn kho']) : tuSo.loi ? null : o.ma in tuSo.ton ? tuSo.ton[o.ma] : so(r['Tồn kho']);
+    var ton = tonBo(o.ma, ct, tonMon);
     if (ton !== null) o.tinh = ton <= 0 ? 'het' : (ton <= nguong ? 'it' : 'con');
     if (dl) {
       o.ton = ton;
@@ -372,6 +378,45 @@ function luuBaoGiaSi(d) {
   } finally { lock.releaseLock(); }
 }
 
+/* ---------- Bộ hàng: công thức ở trang BoHang, tồn chỉ đếm theo từng món ---------- */
+var BO_HANG_COT = ['Mã bộ', 'Tên bộ', 'Mã món', 'Số lượng'];
+/* {mã bộ: {ten, mon: {mã món: số lượng trong 1 bộ}}} */
+function congThucBo() {
+  if (!SpreadsheetApp.getActive().getSheetByName('BoHang')) return {};
+  var ct = {};
+  docNho('BoHang').forEach(function (r) {
+    var bo = String(r['Mã bộ']).trim(), mon = String(r['Mã món']).trim();
+    if (!mon || mon === bo) return;
+    var b = ct[bo] = ct[bo] || { ten: '', mon: {} };
+    b.ten = b.ten || String(r['Tên bộ']).trim();
+    b.mon[mon] = (b.mon[mon] || 0) + (so(r['Số lượng']) || 1);
+  });
+  return ct;
+}
+/* {mã: số} có cả mã bộ -> {mã món: số}. Bộ nằm trong bộ cũng tách, tối đa 5 lớp. */
+function tachBo(doi, ct, lop) {
+  var kq = {};
+  Object.keys(doi).forEach(function (ma) {
+    var con = {};
+    if (ct[ma] && (lop || 0) < 5) { Object.keys(ct[ma].mon).forEach(function (m) { con[m] = ct[ma].mon[m] * doi[ma]; }); con = tachBo(con, ct, (lop || 0) + 1); }
+    else con[ma] = doi[ma];
+    Object.keys(con).forEach(function (m) { kq[m] = (kq[m] || 0) + con[m]; });
+  });
+  return kq;
+}
+/* Số bộ còn bán được = món còn ít nhất. Có món chưa có số tồn thì chưa biết (null). */
+function tonBo(ma, ct, tonMon) {
+  var mot = {}, it = null; mot[ma] = 1; mot = tachBo(mot, ct);
+  var ds = Object.keys(mot);
+  for (var i = 0; i < ds.length; i++) {
+    var t = tonMon[ds[i]];
+    if (t === null || t === undefined) return null;
+    t = ct[ma] ? Math.floor(t / mot[ds[i]]) : t;
+    if (it === null || t < it) it = t;
+  }
+  return it;
+}
+
 /* ---------- Tồn kho đọc từ sổ bán hàng ----------
  * CaiDat LINK_TON_KHO = link 1 file Google Sheets do sổ tự ghi, trang đầu có cột: Mã | Tên | Đơn vị | Tồn | Cập nhật.
  * Chỉ đọc. Mã nào thấy trong sổ thì app dùng số tồn của sổ, mã khác vẫn dùng cột Tồn kho trong SanPham. */
@@ -387,25 +432,27 @@ function docSoTon() {
 }
 function boDauHoa(x) { return String(x || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/Đ/g, 'D'); }
 /* Đoán mã app khi tên hàng trong sổ có đúng 1 mã. Tên bắt đầu bằng phụ kiện (nắp, chân, két...) thì không đoán. */
-function doanMa(h, dsMa) {
-  if (dsMa.indexOf(h.ma) >= 0) return h.ma;
+function doanMa(h, dsMa, ct) {
+  if (dsMa.indexOf(h.ma) >= 0 || ct[h.ma]) return h.ma;
+  var bo = Object.keys(ct).filter(function (b) { return ct[b].ten && boDauHoa(ct[b].ten) === boDauHoa(h.ten); });
+  if (bo.length === 1) return bo[0];
   if (/^(NAP|CHAN|KET|VAN|RON|GIOANG|VOI|XIT|XA|DAY|BO XA|PHU KIEN|PK)([^A-Z0-9]|$)/.test(boDauHoa(h.ten))) return '';
   var hop = dsMa.filter(function (m) {
     var mau = boDauHoa(m).split(/[^A-Z0-9]+/).map(function (k) { return k.replace(/([A-Z])(\d)/g, '$1[ -]?$2'); }).join('[ -]?');
     return new RegExp('(^|[^A-Z0-9])' + mau + '(?![A-Z0-9])').test(boDauHoa(h.ten));
   });
   hop = hop.filter(function (m) { return !hop.some(function (k) { return k !== m && k.indexOf(m) === 0; }); });
-  return hop.length === 1 ? hop[0] : '';
+  return hop.length === 1 && !ct[hop[0]] ? hop[0] : '';   // mẫu bán kèm món khác (vd CD48 kèm nắp): không rõ sổ tính cả bộ hay riêng món, để người chọn
 }
 function heSo(dvt) { return /^(cái|bộ|viên|chiếc)$/.test(dvt) ? 1 : ''; }
 function layTonSo() {
   try {
-    var dsMa = docBang('SanPham').map(function (r) { return String(r['Mã']).trim(); }), ghep = {}, demDoan = {}, ton = {}, luc = '';
+    var dsMa = docBang('SanPham').map(function (r) { return String(r['Mã']).trim(); }), ghep = {}, demDoan = {}, ton = {}, luc = '', ct = congThucBo();
     var sh = SpreadsheetApp.getActive().getSheetByName('GhepMa');
     if (sh) docBang('GhepMa').forEach(function (r) { ghep[String(r['Mã trong sổ']).trim()] = { ma: String(r['Mã app']).trim(), hs: so(r['Số cái mỗi đơn vị']) }; });
     var ds = docSoTon().map(function (h) {
       var g = ghep[h.ma];
-      if (!g) { g = { ma: doanMa(h, dsMa), hs: heSo(h.dvt), doan: true }; if (g.ma) demDoan[g.ma] = (demDoan[g.ma] || 0) + 1; }
+      if (!g) { g = { ma: doanMa(h, dsMa, ct), hs: heSo(h.dvt), doan: true }; if (g.ma) demDoan[g.ma] = (demDoan[g.ma] || 0) + 1; }
       if (h.luc) luc = h.luc instanceof Date ? h.luc.getTime() : String(h.luc);
       return { ma: g.ma, sl: h.ton * g.hs, dung: !!g.ma && g.hs > 0 && !isNaN(h.ton), doan: g.doan };
     });
@@ -413,6 +460,7 @@ function layTonSo() {
       if (!x.dung || (x.doan && demDoan[x.ma] > 1)) return;   // 2 mặt hàng cùng đoán ra 1 mã: chờ chọn ở trang GhepMa
       ton[x.ma] = (ton[x.ma] || 0) + x.sl;
     });
+    ton = tachBo(ton, ct);
     Object.keys(ton).forEach(function (m) { ton[m] = Math.floor(ton[m] + 1e-6); });
     return { ton: ton, luc: luc };
   } catch (e) {
@@ -423,10 +471,10 @@ function layTonSo() {
 /* Menu TTP: ghi các mặt hàng của sổ chưa có vào trang GhepMa kèm mã đoán sẵn, để xem lại và sửa. */
 function capNhatGhepMa() {
   if (!caiDat().LINK_TON_KHO) throw new Error('Trang CaiDat chưa có LINK_TON_KHO.');
-  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('GhepMa'), co_ = {}, dsMa = docBang('SanPham').map(function (r) { return String(r['Mã']).trim(); });
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('GhepMa'), co_ = {}, ct = congThucBo(), dsMa = docBang('SanPham').map(function (r) { return String(r['Mã']).trim(); });
   if (!sh) { sh = ss.insertSheet('GhepMa'); sh.getRange(1, 1, 1, GHEP_MA_COT.length).setValues([GHEP_MA_COT]).setFontWeight('bold'); sh.setFrozenRows(1); }
   docBang('GhepMa').forEach(function (r) { co_[String(r['Mã trong sổ']).trim()] = 1; });
-  var them = docSoTon().filter(function (h) { return !co_[h.ma]; }).map(function (h) { return [chu(h.ma, 60), chu(h.ten, 200), doanMa(h, dsMa), heSo(h.dvt), chu(h.dvt, 20)]; });
+  var them = docSoTon().filter(function (h) { return !co_[h.ma]; }).map(function (h) { return [chu(h.ma, 60), chu(h.ten, 200), doanMa(h, dsMa, ct), heSo(h.dvt), chu(h.dvt, 20)]; });
   if (them.length) sh.getRange(sh.getLastRow() + 1, 1, them.length, GHEP_MA_COT.length).setValues(them);
   xoaNho();
   var trong = them.filter(function (r) { return !r[2] || !r[3]; }).length;
@@ -448,8 +496,15 @@ function laySoNhap(token) {
   if (caiDat().LINK_TON_KHO) return { loi: TON_TU_SO };
   var da = {}, ghep = {};
   docBang('NhapHang').forEach(function (r) { var k = String(r['Khóa']); da[k] = (da[k] || 0) + 1; ghep[k.split('|')[1]] = String(r['Mã app']);   /* lấy từ Khóa: ô Mã trong sổ có thể bị Sheets đổi 007 thành 7 */ });
+  var ct = congThucBo(), tonMon = {}, ten = {}, dsSp = docBang('SanPham');
+  dsSp.forEach(function (r) { var m = String(r['Mã']).trim(); tonMon[m] = so(r['Tồn kho']); ten[m] = String(r['Tên']); });
+  Object.keys(ct).forEach(function (m) { if (!(m in ten)) ten[m] = ct[m].ten; });
   return { da: da, ghep: ghep, link: caiDat().LINK_SO_BAN_HANG || '',
-    sp: docBang('SanPham').map(function (r) { return { ma: String(r['Mã']).trim(), ten: String(r['Tên']), ton: so(r['Tồn kho']) }; }) };
+    sp: Object.keys(ten).map(function (m) {
+      var o = { ma: m, ten: ten[m], ton: tonBo(m, ct, tonMon) }, mot = {};
+      if (ct[m]) { mot[m] = 1; o.mon = tachBo(mot, ct); o.tenBo = ct[m].ten; }
+      return o;
+    }) };
 }
 /* d.dong = [{ngay, ncc, hd, maSo, ten, dvt, sl, gia, tien, ma, slTon, lan}]. lan = dòng giống hệt thứ mấy trong bảng dán; đã ghi đủ số lần đó thì bỏ qua. */
 function ghiNhapHang(d) {
@@ -461,14 +516,16 @@ function ghiNhapHang(d) {
   if (!dong.length || dong.length > 500) return { loi: 'Mỗi lần nhập từ 1 đến 500 dòng.' };
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var coMa = {}, da = {}, doi = {}, ghi = [], kho = [], trung = 0, luc = new Date();
+    var coMa = {}, da = {}, doi = {}, ghi = [], kho = [], trung = 0, luc = new Date(), ct = congThucBo();
     docBang('SanPham').forEach(function (r) { coMa[String(r['Mã']).trim()] = 1; });
     var sh = bang('NhapHang'), shKho = bang('NhapKho');
     docBang('NhapHang').forEach(function (r) { var k = String(r['Khóa']); da[k] = (da[k] || 0) + 1; });
     for (var i = 0; i < dong.length; i++) {
       var r = dong[i], sl = Number(r.slTon), k = khoaNhap(r);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.ngay))) return { loi: 'Dòng ' + (i + 1) + ': ngày không đúng.' };
-      if (!coMa[r.ma]) return { loi: 'Không thấy mã ' + chu(r.ma, 30) + ' trong trang SanPham.' };
+      var mot = {}; mot[r.ma] = 1;
+      var la = Object.keys(tachBo(mot, ct)).filter(function (m) { return !coMa[m]; });
+      if (la.length) return { loi: 'Không thấy mã ' + chu(la.join(', '), 100) + ' trong trang SanPham.' };
       if (!(sl > 0) || sl !== Math.floor(sl)) return { loi: 'Mã ' + r.ma + ': số cộng vào tồn phải là số nguyên lớn hơn 0.' };
       if ((da[k] || 0) >= (Number(r.lan) || 1)) { trung++; continue; }
       da[k] = (da[k] || 0) + 1; doi[r.ma] = (doi[r.ma] || 0) + sl;
@@ -479,7 +536,7 @@ function ghiNhapHang(d) {
     if (ghi.length) {
       sh.getRange(sh.getLastRow() + 1, 1, ghi.length, NHAP_HANG_COT.length).setValues(ghi);
       shKho.getRange(shKho.getLastRow() + 1, 1, kho.length, 5).setValues(kho);
-      doiTon(doi, true);
+      doi = tachBo(doi, ct); doiTon(doi, true);
     }
     var ton = {};
     docBang('SanPham').forEach(function (r) { var m = String(r['Mã']).trim(); if (doi[m]) ton[m] = so(r['Tồn kho']); });
@@ -511,7 +568,8 @@ function onOpen() {
   try { tinhTongHop(); } catch (e) { console.log('Chưa tính được tổng hợp: ' + e); }
 }
 /* doi = {mã: số cộng thêm (âm là trừ)}. taoMoi: ô tồn đang trống thì coi là 0. Trả về {mã: số đã đổi thật}. */
-function doiTon(doi, taoMoi) {
+function doiTon(doi, taoMoi, khongTach) {   // mã bộ thì tự tách ra từng món; khongTach: doi đã là từng món
+  if (!khongTach) doi = tachBo(doi, congThucBo());
   var sh = bang('SanPham'), v = sh.getDataRange().getValues(), cTon = cot(sh, 'Tồn kho'), lam = {};
   for (var i = 1; i < v.length; i++) {
     var ma = String(v[i][0]).trim(), ton = so(v[i][cTon - 1]);
@@ -534,16 +592,20 @@ function truKhoTheoDon(sh, dau, soDong) {
       oTru.setValue(Object.keys(lam).map(function (m) { return m + ': ' + (-lam[m]); }).join(', ') || 'Không có số tồn');
     } else if (!giao && da) {
       da.split(', ').forEach(function (x) { var m = x.match(/^(.+): (\d+)$/); if (m) doi[m[1]] = Number(m[2]); });
-      doiTon(doi, false); oTru.setValue('');
+      doiTon(doi, false, true); oTru.setValue('');
     }
   }
 }
 function congNhapKho(sh, dau, soDong) {
+  var coMa = {}; docBang('SanPham').forEach(function (r) { coMa[String(r['Mã']).trim()] = 1; });
   for (var i = Math.max(2, dau); i < dau + soDong && i <= sh.getLastRow(); i++) {
     var v = sh.getRange(i, 1, 1, 5).getValues()[0], ma = String(v[1]).trim(), sl = so(v[2]);
     if (!ma || !sl || String(v[4]) !== '') continue;
-    var doi = {}; doi[ma] = sl;
-    sh.getRange(i, 5).setValue(doiTon(doi, true)[ma] ? 'x' : 'Không thấy mã này trong SanPham');
+    var doi = {}; doi[ma] = sl; doi = tachBo(doi, congThucBo());
+    var la = Object.keys(doi).filter(function (m) { return !coMa[m]; });
+    if (la.length) { sh.getRange(i, 5).setValue('Không thấy mã ' + la.join(', ') + ' trong SanPham'); continue; }
+    doiTon(doi, true, true);
+    sh.getRange(i, 5).setValue(doi[ma] ? 'x' : 'x: ' + Object.keys(doi).map(function (m) { return m + ' ' + (doi[m] > 0 ? '+' : '') + doi[m]; }).join(', '));
     if (v[0] === '') sh.getRange(i, 1).setValue(new Date());
   }
 }
@@ -579,6 +641,11 @@ var MAU_THEM = (function () {
   BM.forEach(function (n) { ds.push(['BM' + n, "Bông gió", 'BONG', 29900, "Giá 1 viên"]); });
   return ds.concat([["GKS-KC", "Gạch kính Kim Cương", "GKS", 55000, "Giá 1 viên"], ["GKS-BB", "Gạch kính Bọt biển", "GKS", 55000, "Giá 1 viên"], ["GKS-SD", "Gạch kính Sọc đũa", "GKS", 55000, "Giá 1 viên"], ["BK990", "Bồn cầu (thanh lý)", "SALE", 2199000, ""]]);
 })();
+/* Món lẻ không bán riêng trên web: thêm vào SanPham ở dạng Ẩn để có chỗ ghi tồn */
+var MON_LE = [['CD48-THAN', 'Thân cầu King CD48 (chưa nắp)'], ['NAP-EM', 'Nắp êm'], ['NAP-THUONG', 'Nắp thường']];
+var BO_MAU = [['CD48', 'King CD48 kèm nắp êm', 'CD48-THAN', 1], ['CD48', '', 'NAP-EM', 1],
+  ['CD48-NT', 'King CD48 đổi nắp thường', 'CD48-THAN', 1], ['CD48-NT', '', 'NAP-THUONG', 1],
+  ['BO-KING', 'King + La + Nắp êm', 'CD48-THAN', 1], ['BO-KING', '', 'LT04', 1], ['BO-KING', '', 'NAP-EM', 1]];
 function nangCap() {
   var ss = SpreadsheetApp.getActive(), bao = [];
   khoiTao();
@@ -587,6 +654,15 @@ function nangCap() {
   them = MAU_THEM.filter(function (p) { return !coMa[p[0]]; });
   them.forEach(function (p) { shSp.appendRow([p[0], p[1], p[2], p[3], '', '', p[4]]); });
   bao.push('Đã thêm ' + them.length + ' mẫu còn thiếu vào trang SanPham.');
+  var ct = congThucBo(), dungMon = {};
+  Object.keys(ct).forEach(function (b) { Object.keys(ct[b].mon).forEach(function (m) { dungMon[m] = 1; }); });
+  var monMoi = MON_LE.filter(function (m) { return dungMon[m[0]] && !coMa[m[0]]; });
+  monMoi.forEach(function (m) { shSp.appendRow([m[0], m[1], '', '', '', '', '', '', '', '', 'x']); });
+  if (monMoi.length) bao.push('Đã thêm món lẻ ' + monMoi.map(function (m) { return m[0]; }).join(', ') + '. Xem lại công thức ở trang BoHang, nhất là mã lavabo trong BO-KING.');
+  docBang('SanPham').forEach(function (r) {
+    var ma = String(r['Mã']).trim();
+    if (ct[ma] && so(r['Tồn kho']) !== null) bao.push('CẦN LÀM: tồn của ' + ma + ' nay tính từ ' + Object.keys(ct[ma].mon).join(', ') + '. Ghi số đếm thực tế vào các mã đó rồi xóa số ' + r['Tồn kho'] + ' ở dòng ' + ma + '.');
+  });
   var shN = bang('Nhom'), coN = {}; docBang('Nhom').forEach(function (r) { coN[String(r['Mã nhóm']).trim()] = 1; });
   [['BONG', 'Gạch bông gió'], ['GKS', 'Gạch kính sáng'], ['SALE', 'Sale – Thanh lý']].forEach(function (n) { if (!coN[n[0]]) shN.appendRow(n); });
   var shD = bang('DonHang'), cTT = cot(shD, 'Trạng thái');
@@ -626,6 +702,7 @@ function khoiTao() {
   tao('TaiKhoan', ['Tên đăng nhập', 'Mật khẩu', 'Tên hiển thị', 'Hoạt động'], [['ttp', 'doi-mat-khau-nay', 'TTP', true]]);
   tao('DonHang', ['Thời gian', 'Mã đơn', 'Loại', 'Tài khoản', 'Người nhận', 'SĐT', 'Địa chỉ', 'Chi tiết', 'Tạm tính', 'Ghi chú', 'Trạng thái', 'Đã trừ kho']).getRange('I:I').setNumberFormat('#,##0');
   tao('NhapKho', ['Ngày', 'Mã', 'Số lượng', 'Ghi chú', 'Đã cộng']);
+  tao('BoHang', BO_HANG_COT, BO_MAU);
   tao('NhapHang', NHAP_HANG_COT).getRange('I:J').setNumberFormat('#,##0');
   tao('CaiDat', ['Khóa', 'Giá trị', 'Ghi chú'], [
     ['ZALO_KHACH', '', 'Số Zalo nhận đơn khách lẻ'],

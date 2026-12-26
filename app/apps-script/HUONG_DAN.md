@@ -108,3 +108,22 @@ Sổ tự ghi số tồn vào 1 file Google Sheets riêng (trang đầu có cộ
 - Mã có trong sổ thì app dùng số của sổ, bỏ qua cột Tồn kho trong SanPham. Mã không có trong sổ vẫn dùng cột đó.
 - Không đọc được file thì app không hiện số tồn, và báo lỗi trong mục Tài khoản của ttp.
 - Xóa dòng `LINK_TON_KHO` là về cách cũ.
+
+## Bộ hàng tự tách thành từng món (thêm 26/12/2026)
+
+Tồn kho chỉ đếm theo từng món. Bộ là công thức ở trang **BoHang**: Mã bộ | Tên bộ | Mã món | Số lượng, mỗi món 1 dòng.
+Cài: dán `Code.gs` mới, chạy **nangCap**, triển khai **Phiên bản mới**. Lần đầu có sẵn 3 bộ mẫu:
+
+| Mã bộ | Gồm |
+|---|---|
+| CD48 (King bán trên web, có nắp êm) | CD48-THAN + NAP-EM |
+| CD48-NT (King đổi nắp thường) | CD48-THAN + NAP-THUONG |
+| BO-KING (King + La + Nắp êm) | CD48-THAN + LT04 + NAP-EM |
+
+- **Bắt đầu:** đếm kho thực tế từng món, ghi vào cột Tồn kho của CD48-THAN, NAP-EM, NAP-THUONG, LT04 trong trang SanPham. Không ghi tồn ở dòng CD48.
+- **Nhập bộ:** trang NhapKho ghi mã bộ (vd `BO-KING`, số lượng 10), hoặc chọn mã bộ ở trang Nhập hàng trong app. Từng món tự cộng.
+- **Giao hàng:** đơn chuyển "Đã giao" thì từng món tự trừ.
+- **Khách đổi nắp:** trước khi chuyển "Đã giao", vào cột Chi tiết của đơn, sửa `CD48` thành `CD48-NT` (giữ nguyên phần "x số lượng @giá").
+- **Số bộ còn bán được** = món còn ít nhất. Có món chưa có số tồn thì app chưa hiện tình trạng của bộ.
+- **Thêm bộ mới:** thêm dòng trong BoHang. Món nào chưa có mã thì thêm vào SanPham, cột Ẩn ghi `x` nếu không bán riêng trên web.
+- Giá nhập cả bộ được ghi nguyên ở trang NhapHang, app không chia ra từng món.
