@@ -400,6 +400,7 @@ window.moPhoi=function(){
   var h='<div class="tam-noi"><h3>Phối bộ phòng tắm</h3><p class="ghi" style="margin-top:4px">Chọn mỗi loại một mẫu, app ghép lại và cộng tổng tiền. Bấm lại mẫu đã chọn để bỏ.</p>'+
     '<div class="phoi-xem">'+(dong.length?dong.map(function(d){return '<div>'+imgTag(d.p,0)+'<span>'+esc(d.p.ma)+'</span></div>';}).join(""):'<p class="ghi">Chưa chọn mẫu nào.</p>')+'</div>';
   h+='<a class="nut nut-360" href="phoi-canh.html">Xem bộ này trong phòng tắm 360°</a>';
+  h+='<a class="nut nut-360" href="tu-phoi.html">Tự phối phòng của bạn, chọn từng món</a>';
   O_PHOI.forEach(function(o){
     var ds=sp.filter(function(p){return o.nhom.indexOf(p.nhom)>=0;});
     h+='<div class="phoi-o"><b>'+esc(o.ten)+'</b>'+(o.m2?' <span class="ghi">· <input class="o-nho" style="width:70px" type="number" min="0" step="0.5" value="'+(phoi.m2||"")+'" placeholder="m²" onchange="phoiM2(this.value)"> m²</span>':'')+

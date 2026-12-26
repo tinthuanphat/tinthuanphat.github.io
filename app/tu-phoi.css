@@ -1,0 +1,26 @@
+/* Trang Tự phối phòng tắm 360° (tu-phoi.html), dùng chung khung nhìn với phoi-canh.css */
+.tu.dang-chon-phong .cac-buoc,.tu.dang-chon-phong .than{display:none}
+.chon-phong{display:none;flex:1;min-height:0;overflow:auto;background:linear-gradient(#f3f7fc,#fff)}.dang-chon-phong .chon-phong{display:block}
+.cp-trong{max-width:1180px;margin:0 auto;padding:18px 14px 28px}
+.cp-trong h2{margin:0;font-size:clamp(21px,3vw,30px);color:var(--xanh-dam);text-wrap:balance}.cp-trong p{margin:5px 0 14px;color:var(--phu);font-size:15px;max-width:62ch}
+.cp-luoi{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cp{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;background:#d9d2c6;aspect-ratio:4/3;text-align:left;box-shadow:0 4px 16px rgba(3,20,40,.14)}
+.cp img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.cp:hover img{transform:scale(1.04)}
+.cp span{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(transparent,rgba(3,20,40,.8))}
+.cp[aria-pressed=true]{outline:3px solid var(--xanh-sang);outline-offset:2px}
+.cac-buoc{flex:none;display:flex;background:#fff;border-bottom:1px solid var(--vien);overflow-x:auto;scrollbar-width:none}
+.cac-buoc button{flex:1 0 auto;min-width:62px;min-height:54px;border:0;border-bottom:3px solid transparent;background:none;padding:5px 6px 3px;color:var(--phu);display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;font-size:13.5px;font-weight:700}
+.cac-buoc i{font-style:normal;width:21px;height:21px;border-radius:50%;background:#e3eaf2;color:var(--phu);display:grid;place-items:center;font-size:12px}
+.cac-buoc small{grid-column:1/3;text-align:center;font-size:11.5px;font-weight:600;color:var(--gia);min-height:15px;white-space:nowrap}
+.cac-buoc .co i{background:#128a4a;color:#fff}.cac-buoc [aria-selected=true]{color:var(--xanh);border-color:var(--xanh)}.cac-buoc [aria-selected=true] i{background:var(--xanh);color:#fff}
+.buoc-hd{display:flex;align-items:center;gap:10px;padding:9px 12px 0}.buoc-hd p{flex:1;margin:0;font-size:14px;color:var(--chu)}.buoc-hd p b{color:var(--xanh-dam)}
+.buoc-hd button{border:0;border-radius:18px;min-height:38px;padding:0 15px;background:#ffd34d;color:#3b2a00;font-weight:800;font-size:13.5px;white-space:nowrap}
+.o.bo i{width:100%;aspect-ratio:4/3;border-radius:7px;background:#eef2f6;display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--phu)}
+.ds.bo-chon{display:block;overflow:auto;max-height:38dvh}
+.dong{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--vien)}.dong img,.dong>i{width:58px;height:44px;object-fit:cover;border-radius:8px;flex:none;background:#eef2f6;display:grid;place-items:center;font-style:normal;font-size:20px;color:var(--phu)}
+.dong div{flex:1;min-width:0}.dong b{display:block;font-size:14px;color:var(--xanh-dam)}.dong small{font-size:12.5px;color:var(--phu)}.dong em{font-style:normal;color:var(--gia);font-weight:700;font-size:13.5px}
+.dong button{border:1px solid var(--vien);background:#fff;border-radius:10px;min-height:38px;padding:0 11px;font-weight:700;font-size:13px;color:var(--xanh-dam)}
+.bo-nut{display:grid;gap:8px;padding:12px 0 4px}.bo-nut button{border-radius:12px;min-height:46px;border:1px solid var(--vien);background:#fff;color:var(--xanh-dam);font-weight:700;font-size:15px}.bo-nut .zl{background:#0068ff;border-color:#0068ff;color:#fff}
+@media (max-width:859px){.cp-luoi{grid-template-columns:repeat(2,1fr);gap:10px}.cp{border-radius:13px}.cp span{font-size:13.5px;padding:26px 10px 8px}.cac-buoc button{min-width:0;flex:1 1 0;padding:5px 2px 2px;grid-template-columns:auto;font-size:11.5px;row-gap:1px;white-space:nowrap}.cac-buoc i{margin:0 auto}.cac-buoc small{grid-column:1;font-size:10.5px;min-height:13px;overflow:hidden;text-overflow:ellipsis;max-width:62px}.can-chu{top:12px}.tu .goi-y{top:12px}.buoc-hd p{font-size:13.5px}.bo-nut{grid-template-columns:1fr 1fr}.bo-nut .rong{grid-column:1/3}}
+@media (min-width:860px){.tu .bang{width:400px}.tu .can-chu{top:16px}.ds.bo-chon{max-height:none}}
+@media (max-height:480px) and (max-width:859px){.cac-buoc small{display:none}.cac-buoc button{min-height:36px;display:flex}.cp-luoi{grid-template-columns:repeat(3,1fr)}}

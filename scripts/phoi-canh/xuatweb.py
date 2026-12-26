@@ -26,6 +26,10 @@ for p in sorted(os.listdir(RA)):
         if f.endswith('.png') and '.tmp' not in f: viec.append((dan(d,m,K[p]) if m in('f','r') else d+'/'+f,o+'/'+m+'.webp',896 if m=='u' else 0,91 if m=='f' or len(m)>1 else 85))
     c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':1.08}.get(p,1.18)) for m in K[p]['can']]
     a=dan(d,'f',K[p]); W=a.width; a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho.webp',quality=82,method=5)
+    if os.path.exists(d+'/KHONG-BC.png'):   # ảnh chọn phòng của trang Tự phối: phòng chưa đặt món nào
+        for ck in [x for x in('KHONG-LVB','KHONG-UT','KHONG-BC','KHONG-HET') if x in K[p]['khung']]:
+            b=Image.open(d+'/'+ck+'.png').convert('RGB'); w,t=b.size; f=lambda n:[min(255,i*255//22,(n-1-i)*255//22) for i in range(n)]; n1=Image.new('L',(w,1)); n1.putdata(f(w)); n2=Image.new('L',(1,t)); n2.putdata(f(t)); a.paste(b,tuple(K[p]['khung'][ck][:2]),ImageChops.multiply(n1.resize((w,t)),n2.resize((w,t))))
+        a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho-trong.webp',quality=84,method=5)
 for m in sorted(os.listdir(XOAY)):
     if len(os.listdir(XOAY+'/'+m))<24: print('thiếu góc',m); continue
     os.makedirs(WEB+'/img/xoay/'+m,exist_ok=True); viec+=[(XOAY+'/%s/%02d.jpg'%(m,i),WEB+'/img/xoay/%s/%02d.webp'%(m,i),0,86,1.25)   # nâng sáng men như ảnh cận cảnh

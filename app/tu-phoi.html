@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tự phối phòng tắm 360° – Tín Thuận Phát</title>
+<meta name="description" content="Chọn 1 trong 9 phòng tắm, chọn bồn cầu, lavabo, bồn tiểu, gạch bông gió: món nào chọn thì tự gắn vô phòng. Bấm vô chỗ nào phóng to chỗ đó, xem giá cả bộ.">
+<link rel="canonical" href="https://tinthuanphat.github.io/app/tu-phoi.html">
+<meta property="og:title" content="Tự phối phòng tắm 360° – Tín Thuận Phát">
+<meta property="og:description" content="Chọn phòng, chọn bồn cầu, lavabo, thiết bị: tự gắn vô phòng 360°, xem giá cả bộ.">
+<meta property="og:image" content="https://tinthuanphat.github.io/img/tu-phoi.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b4f9c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="phoi-canh.css">
+<link rel="stylesheet" href="tu-phoi.css">
+</head>
+<body data-trang="tu-phoi" class="tu dang-chon-phong">
+<header class="dau"><a href="index.html" id="ve" aria-label="Về app đặt hàng"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div><h1>Tự phối phòng tắm 360°</h1><span id="ten-pc">Tín Thuận Phát</span></div></header>
+<nav class="cac-buoc" aria-label="Các bước"><button data-t="pc"><i>1</i><span>Phòng</span><small></small></button><button data-t="bc"><i>2</i><span>Bồn cầu</span><small></small></button><button data-t="lvb"><i>3</i><span>Lavabo</span><small></small></button><button data-t="ut"><i>4</i><span>Bồn tiểu</span><small></small></button><button data-t="gach"><i>5</i><span>Gạch</span><small></small></button><button data-t="xong"><i>6</i><span>Cả bộ</span><small></small></button></nav>
+<div class="than">
+  <div class="canh" id="canh">
+    <div class="nhan" id="nhan"></div>
+    <div class="can" id="can"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="nhan" id="can-nhan"></div><div class="can-chu" id="can-chu"></div></div>
+    <a class="hieu-khach" href="../" aria-label="Tín Thuận Phát, xem catalogue"><img src="icon-192.png" alt=""><span><b>TÍN THUẬN PHÁT</b><small>Chuyên Kinh Doanh TBVS</small></span></a>
+    <div class="goc-nhin an" role="group" aria-label="Góc nhìn"><button data-g="phong" aria-pressed="true">Cả phòng</button><button data-g="bc" aria-pressed="false">Bồn cầu</button><button data-g="lvb" aria-pressed="false">Lavabo</button><button data-g="ut" aria-pressed="false">Bồn tiểu</button><button data-g="gach" aria-pressed="false">Gạch</button></div>
+    <div class="goi-y" id="goi-y">Bấm vô món nào để phóng to, kéo để nhìn quanh</div>
+    <div class="nut-ben">
+      <button id="n-to" class="an chi-hinh" aria-label="Xem toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="n-thu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M7.500 10.500h6"/></svg>Thu nhỏ</button>
+      <button id="n-can" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6"/></svg>Cận cảnh</button>
+      <button id="n-xoay" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5"/></svg>Tự xoay</button>
+      <button id="n-gui" class="zl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/></svg>Gửi, tải 360°</button>
+    </div>
+    <div class="dang" id="dang"></div>
+    <div class="cho" id="cho" role="status"><div><img src="icon-192.png" alt="" width="84" height="84"><span>Đang mở phòng tắm…</span></div></div>
+  </div>
+  <div class="bang">
+    <div class="buoc-hd"><p id="buoc" aria-live="polite"></p><button id="n-tiep">Tiếp</button></div>
+    <div class="ds" id="ds"></div>
+    <div class="chot"><div><span id="chot-ten"></span><b id="chot-gia"></b></div><button id="n-doi" class="chi-khach">Đổi mẫu</button><a id="n-hoi" class="chi-khach" href="https://zalo.me/0788696819" target="_blank" rel="noopener">Hỏi shop</a><button id="n-gio">+ Thêm vào giỏ</button></div>
+    <p class="ghi">Hình phối cảnh để tham khảo. Giá bán lẻ, chưa gồm vận chuyển, lắp đặt, vòi và mặt đá.</p>
+  </div>
+</div>
+<section class="chon-phong" id="chon-phong" aria-labelledby="cp-ten"><div class="cp-trong"><h2 id="cp-ten">Bạn thích phòng tắm nào?</h2><p>Chọn 1 phòng trống, rồi chọn bồn cầu, lavabo và thiết bị. Món nào chọn thì tự gắn vô phòng.</p><div class="cp-luoi" id="cp-luoi"></div></div></section>
+<dialog id="b-gui" aria-labelledby="g-ten"><div class="g-dau"><b id="g-ten">Gửi khách, tải về</b><button id="g-dong" aria-label="Đóng">✕</button></div>
+  <div class="g-link"><canvas id="g-qr" width="10" height="10" role="img" aria-label="Mã QR mở phòng tắm này"></canvas><div><span id="g-mo"></span><input id="g-url" readonly aria-label="Link gửi khách"><p>Khách bấm link hoặc quét mã là xem được ngay, không cần cài app.</p></div></div>
+  <button class="g-nut chinh" id="g-zalo"><b>Gửi link qua Zalo</b></button>
+  <button class="g-nut" id="g-chep"><b>Chép link</b><small>Dán vào Zalo, Facebook, tin nhắn</small></button>
+  <button class="g-nut" id="g-anh"><b>Gửi ảnh đang xem qua Zalo</b><small>Có mã, giá và tên shop dưới ảnh</small></button>
+  <button class="g-nut" id="g-tep"><b>Tải tệp 360° xem không cần mạng</b><small>Mở bằng Chrome trên máy tính hoặc Android. iPhone nên gửi link</small></button>
+  <button class="g-nut" id="g-tron"><b>Tải ảnh toàn cảnh 360°</b><small>Đăng Facebook thành ảnh xoay được</small></button>
+  <p id="g-bao" role="status"></p></dialog>
+<script src="../san-pham.js"></script>
+<script src="cau-hinh.js"></script>
+<script src="../gia-moi.js"></script>
+<script src="../chia-se.js"></script>
+<script src="phoi-canh-khung.js"></script>
+<script src="phoi-canh.js"></script>
+<script src="phoi-canh-gui.js"></script>
+<script src="tu-phoi.js"></script>
+</body>
+</html>
