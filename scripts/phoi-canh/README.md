@@ -21,6 +21,13 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 | `xoay.py` | 24 góc xoay của 1 mẫu. Hàng gắn tường (LT, LV, UT, CT) chỉ quay qua lại 68 độ mỗi bên; mã gắn tường có đầu mã khác thì thêm vào `ganTuong()` trong `app/phoi-canh.js` |
 | `xuatweb.py` | Đổi sang WebP, ghi `app/phoi-canh-khung.js` |
 
+## Trang Tự phối phòng tắm (`app/tu-phoi.html`)
+Khách chọn 1 phòng trống rồi chọn từng món, món tự gắn vô phòng. Trang dùng chung khung nhìn với `phoi-canh.html` (`app/phoi-canh.js`, `app/phoi-canh.css`), phần các bước nằm ở `app/tu-phoi.js`.
+
+- Phòng trống ghép từ các mảnh `KHONG-BC` (chưa có bồn cầu), `KHONG-LVB` (chưa có lavabo), `KHONG` hoặc `KHONG-UT` (chưa có bồn tiểu, treo tường bên hoặc tường sau), `KHONG-HET` (chưa có cả bồn cầu lẫn lavabo, xoá nốt bóng đổ). `ket.py` tự kết xuất hết.
+- `nho-trong.webp` là ảnh chọn phòng, `xuatweb.py` tự ghép.
+- Thêm phòng hay thêm mẫu theo các bước dưới đây thì trang này tự có theo.
+
 ## App bán thêm mẫu mới thì làm gì
 Quy ước của cửa hàng: thiết bị trong phòng đều là hàng app đang bán. Vòi nước, gương, tủ, đèn, cây chỉ để trang trí, không gắn mã.
 

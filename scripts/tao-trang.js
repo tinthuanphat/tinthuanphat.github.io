@@ -98,7 +98,7 @@ TAT_CA.filter(function(p){ return D.MAU_3D.indexOf(p.ma) >= 0 && p.nhom !== "BON
 }); });
 fs.readdirSync(path.join(GOC, "360")).forEach(function(f){ if (/\.html$/.test(f) && !con360[f]) fs.unlinkSync(path.join(GOC, "360", f)); });
 
-var them = ["", "app/", "app/phoi-canh.html", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
+var them = ["", "app/", "app/tu-phoi.html", "app/phoi-canh.html", "gioi-thieu.html", "bang-gia.html", "chinh-sach-bao-mat.html"];
 var xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   them.map(function(u){ return '  <url><loc>' + WEB + u + '</loc><lastmod>' + (soDoi ? homNay : ngayCu[WEB + u] || homNay) + '</lastmod></url>'; }).join("\n") + "\n" +
   D.SAN_PHAM.filter(function(p){ return !p.chiSheets; }).map(function(p){ var u = WEB + 'sp/' + file(p.ma); return '  <url><loc>' + u + '</loc><lastmod>' + ngay[u] + '</lastmod></url>'; }).join("\n") + '\n</urlset>\n';
