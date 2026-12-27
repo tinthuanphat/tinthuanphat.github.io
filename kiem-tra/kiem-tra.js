@@ -311,6 +311,16 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
       const gui = await p.evaluate(() => window.__gui);
       phai(!gui.some(t => /3\.255\.000/.test(t)), 'Nội dung gửi khách có giá đại lý: ' + gui.find(t => /3\.255\.000/.test(t)));
     });
+    await muc(T + 'App: gửi hình sản phẩm qua Zalo kèm tên, chọn nhiều hình, chỉ ghi giá lẻ', async () => {
+      await p.evaluate(() => moTab('sp')); await p.locator('.the:visible .gui-anh').first().click(); phai(await p.isVisible('#gui-hinh') && !await p.evaluate(() => document.getElementById('lop').classList.contains('mo')), 'Nút Gửi hình trên thẻ không mở đúng bảng');
+      await p.evaluate(() => { dongGuiHinh(); anhGuiKhach('CK30'); }); const san = n => p.waitForFunction(n => { const b = document.getElementById('gh-gui'); return !b.disabled && b.textContent === 'Gửi ' + n + ' hình qua Zalo'; }, n);
+      await san(1); await p.locator('#gh-ds button').nth(1).click(); await san(2); phai(await tran() <= 1, 'Bảng gửi hình tràn ngang');
+      const g = await p.evaluate(async () => { let r; const cu = window.guiZalo; window.guiZalo = o => { r = o; }; document.getElementById('gh-gui').click(); window.guiZalo = cu; const m = await createImageBitmap(r.tep[0]); return { chu: r.chu, ten: r.tep.map(t => t.name), rong: m.width }; });
+      phai(/CK30 Slim/.test(g.chu) && /4\.650\.000/.test(g.chu) && !/3\.255\.000/.test(g.chu) && g.ten.join() === 'TTP-CK30-slim-1.jpg,TTP-CK30-slim-2.jpg' && g.rong >= 1440, 'Hình gửi sai: ' + JSON.stringify(g)); phai(await p.isHidden('#gui-hinh'), 'Bảng không đóng');
+      await p.evaluate(() => { anhGuiKhach('CK30'); document.getElementById('gh-gia').click(); }); await san(1); await p.locator('#gh-ds button').first().click(); phai(await p.isDisabled('#gh-gui'), 'Không chọn hình nào mà vẫn gửi được');
+      await p.evaluate(() => { dongGuiHinh(); localStorage.removeItem('ttb_hinhgia'); });
+      const d = await p.evaluate(async () => { const f = [1, 2].map(i => new File(['x'], i + '.jpg', { type: 'image/jpeg' })); await guiZalo({ chu: 'x', tep: f }); await new Promise(o => setTimeout(o, 200)); return document.querySelector('.cs-bao').textContent; }); phai(/tải 2 ảnh/.test(d), 'Máy tính không tải đủ hình: ' + d);
+    });
     await muc(T + 'Web: có đường vào Phối cảnh 360° ở trang chủ, khung xem nhanh, trang sản phẩm', async () => {
       await tai(''); phai(await p.$('main .mo-360, .mo-360'), 'Trang chủ thiếu ô 360°'); phai(await tran() <= 1, 'Trang chủ tràn ngang');
       await tai('sp/LT04.html'); phai(await p.$('a[href="../app/phoi-canh.html?lvb=LT04"]'), 'Trang LT04 thiếu nút 360°');

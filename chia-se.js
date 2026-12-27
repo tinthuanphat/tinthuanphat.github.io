@@ -22,27 +22,28 @@
   }
   function taiVe(tep){ var a=document.createElement("a"); a.href=URL.createObjectURL(tep); a.download=tep.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},4000); }
 
-  /* o: {tieuDe, chu, link, tep: File | function trả về Promise<File>} */
+  /* o: {tieuDe, chu, link, tep: File | [File] | function trả về Promise của File hoặc [File]} */
   window.guiZalo=function(o){
     o=o||{};
     var noiDung=[o.chu,o.link].filter(Boolean).join("\n");
-    function layTep(){ return typeof o.tep==="function" ? Promise.resolve(o.tep()).catch(function(){return null;}) : Promise.resolve(o.tep||null); }
+    function layTep(){ return (typeof o.tep==="function" ? Promise.resolve(o.tep()).catch(function(){return null;}) : Promise.resolve(o.tep||null)).then(function(t){ return [].concat(t||[]); }); }
     function chiaSe(du){
       return navigator.share(du).catch(function(e){
         if(e&&e.name==="NotAllowedError") bao("Sẵn sàng gửi.","Gửi qua Zalo",function(){ navigator.share(du).catch(function(){}); });
-        else if(!(e&&e.name==="AbortError")) mayTinh(du.files&&du.files[0]);
+        else if(!(e&&e.name==="AbortError")) mayTinh(du.files||[]);
       });
     }
     function mayTinh(tep){
       chep(noiDung).then(function(ok){
-        if(tep) taiVe(tep);
-        bao((ok?"Đã chép nội dung":"Chưa chép được nội dung")+(tep?" và tải "+(/pdf$/i.test(tep.name)?"file PDF":"ảnh")+" về máy":"")+". Mở Zalo, chọn người nhận, dán (Ctrl+V)"+(tep?" rồi kéo file vào":"")+".",
+        tep.forEach(function(t,i){ setTimeout(function(){ taiVe(t); },i*400); });   // cách nhau một chút để trình duyệt không bỏ bớt tệp
+        bao((ok?"Đã chép nội dung":"Chưa chép được nội dung")+(tep.length?" và tải "+(/pdf$/i.test(tep[0].name)?"file PDF":(tep.length>1?tep.length+" ":"")+"ảnh")+" về máy":"")+". Mở Zalo, chọn người nhận, dán (Ctrl+V)"+(tep.length?" rồi kéo file vào":"")+".",
           "Mở Zalo",function(){ window.open("https://chat.zalo.me/","_blank","noopener"); },12000);
       });
     }
     if(DT&&navigator.share){
+      if(o.tep) chep(noiDung);   // có máy Zalo chỉ nhận hình, bỏ chữ: chép sẵn để dán
       return layTep().then(function(tep){
-        if(tep&&navigator.canShare&&navigator.canShare({files:[tep]})) return chiaSe({files:[tep],title:o.tieuDe||"",text:noiDung});
+        if(tep.length&&navigator.canShare&&navigator.canShare({files:tep})) return chiaSe({files:tep,title:o.tieuDe||"",text:noiDung});
         return chiaSe({title:o.tieuDe||"",text:o.chu||"",url:o.link||undefined});
       });
     }
