@@ -15,6 +15,7 @@ Sửa giá trong Google Sheets thì web và app đổi theo ngay khi khách mở
 1. `node scripts/tao-trang.js` – tạo lại trang riêng từng sản phẩm `sp/<MÃ>.html`, `sitemap.xml`, `robots.txt`.
 2. Chạy web tại máy (`python3 -m http.server 8766`) rồi `node scripts/tao-pdf.js` – tạo lại `bang-gia-ttp.pdf`.
 3. Ảnh mới: thêm `img/<id>.jpg`, rồi tạo `img/webp/<id>.webp` (chất lượng 72) và `img/nho/<id>.webp` (rộng 480px). Thiếu bản WebP thì web tự dùng ảnh jpg.
+4. Ảnh nét để gửi Zalo: `python3 scripts/anh-hd.py` – tải ảnh gốc trên Drive vào `img/hd/` và ghi danh sách `ANH_HD` trong `san-pham.js`. Mẫu không có ảnh nét thì app dùng ảnh trong `img/`.
 
 ## Phối cảnh 360° (`app/phoi-canh.html`)
 - `app/phoi-canh.js`: trang xem, chỉ hiện ảnh đã kết xuất sẵn trong `img/phoi-canh/<phòng>/` và `img/xoay/<MÃ>/`.

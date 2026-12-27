@@ -111,7 +111,7 @@ function theSp(p){
   var gHtml = g ? '<div class="gia">'+tien(g)+'</div>'+(xemGiaDl()&&p.giaDl&&p.gia?'<div class="gia-cu">Lẻ '+tien(p.gia)+'</div>':(!laDL()&&p.giaGoc&&p.giaGoc>g?'<div class="gia-cu">'+tien(p.giaGoc)+'</div>':''))
                 : '<div class="gia lh">Liên hệ</div>';
   return '<div class="the"><div class="the-anh" role="button" tabindex="0" aria-label="Xem '+esc(p.ma)+'" onclick="xem(\''+esc(p.ma)+'\')">'+imgTag(p,0)+
-    (tt?'<span class="ton '+(tt.k==="con"?"":tt.k)+'">'+esc(tt.chu)+'</span>':'')+nhanThe(p)+nhan360(p)+'</div>'+
+    (tt?'<span class="ton '+(tt.k==="con"?"":tt.k)+'">'+esc(tt.chu)+'</span>':'')+nhanThe(p)+nhan360(p)+(p.anh.length?'<button type="button" class="gui-anh" aria-label="Gửi hình '+esc(p.ma)+' qua Zalo" onclick="event.stopPropagation();anhGuiKhach(\''+esc(p.ma)+'\')">Gửi hình</button>':'')+'</div>'+
     '<div class="the-noi"><div class="ma" onclick="xem(\''+esc(p.ma)+'\')">'+esc(p.ma)+'</div><div class="ten">'+esc(p.ten)+'</div>'+gHtml+
     '<button class="them" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\',this)">'+(tt&&tt.k==="het"?"Hết hàng":"+ Thêm vào giỏ")+'</button></div></div>';
 }
@@ -300,7 +300,7 @@ window.xem = function(ma, giuNguyen){
       '<button class="nut nut-xanh" '+(tt&&tt.k==="het"?"disabled":"")+' onclick="themGio(\''+esc(p.ma)+'\',this)">+ Thêm vào giỏ</button>'+
       '<button class="nut nut-zalo" onclick="hoiZalo(\''+esc(p.ma)+'\')">Hỏi Zalo</button>'+
       '<button class="nut nut-trang nut-zl" onclick="baoGiaZalo(\''+esc(p.ma)+'\')">Báo giá qua Zalo</button>'+
-      '<button class="nut nut-trang nut-zl" onclick="anhGuiKhach(\''+esc(p.ma)+'\')">Ảnh gửi Zalo</button>'+
+      '<button class="nut nut-trang nut-zl" onclick="anhGuiKhach(\''+esc(p.ma)+'\')">Gửi hình qua Zalo</button>'+
       '<button class="nut nut-trang" onclick="themSoSanh(\''+esc(p.ma)+'\')">'+bieuTuong("can")+' So sánh</button>'+
       '<button class="nut nut-trang nut-zl" onclick="chiaSeSp(\''+esc(p.ma)+'\')">'+bieuTuong("chia")+' Gửi link Zalo</button>'+
     '</div></div>';
@@ -343,29 +343,63 @@ window.moZalo=function(txt){
 };
 window.hoiZalo=function(ma){ moZalo("Cho mình hỏi mẫu "+ma+" ("+(timSp(ma).ten||"")+") còn hàng không ạ?"); };
 
-/* Ảnh gửi khách: ảnh sản phẩm + dải thông tin giá lẻ ở dưới, chia sẻ qua Zalo */
+/* Gửi hình sản phẩm qua Zalo: chọn hình, tên mẫu in ở dải dưới hình (không che sản phẩm), gửi được nhiều hình một lần.
+   Hình lấy từ bản nét nhất đang có: img/hd (mã trong ANH_HD) rồi tới img. Luôn ghi giá lẻ. */
+var gh = null;   // {p, chon:[mã ảnh], xem: mã ảnh đang xem, tep:{khoá: Promise<File>}}
+function taiHinh(ds){ return new Promise(function(ok,hong){
+  var i=0, m=new Image(); m.crossOrigin="anonymous"; m.onload=function(){ok(m);}; m.onerror=function(){ if(++i<ds.length) m.src=ds[i]; else hong(new Error("anh")); }; m.src=ds[0]; }); }
+function taoHinhGui(p,id,so,coGia){
+  var tm=CH.THU_MUC_ANH||"", ds=[tm+id+".jpg", "https://lh3.googleusercontent.com/d/"+id+"=w2048"];
+  if((window.ANH_HD||[]).indexOf(id)>=0) ds.unshift(tm+"hd/"+id+".jpg");
+  var phong=document.fonts&&document.fonts.load ? Promise.all(["400","800"].map(function(d){return document.fonts.load(d+" 40px 'Be Vietnam Pro'","Tên đ");})).catch(function(){}) : null;
+  return Promise.all([taiHinh(ds),phong]).then(function(kq){
+    var m=kq[0], w=m.naturalWidth, h=m.naturalHeight, W=Math.min(2048,Math.max(1440,w)), H=Math.round(h*W/w);
+    if(H>2560){ W=Math.round(W*2560/H); H=2560; }
+    var le=Math.round(W*.035), dai=Math.round(W*.125), c=document.createElement("canvas"), x=c.getContext("2d"), F="'Be Vietnam Pro',Arial,sans-serif";
+    c.width=W; c.height=H+dai; x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
+    x.fillStyle="#fff"; x.fillRect(0,0,W,H); x.drawImage(m,0,0,W,H);
+    x.fillStyle="#06305f"; x.fillRect(0,H,W,dai); x.fillStyle="#ffd34d"; x.fillRect(0,H,W,Math.max(3,Math.round(W*.003)));
+    function chu(t,cx,cy,co,dam,mau,rong,phai){ do{ x.font=dam+" "+co+"px "+F; }while(x.measureText(t).width>rong && (co-=1)>12); x.fillStyle=mau; x.textAlign=phai?"right":"left"; x.fillText(t,cx,cy); }
+    var co=Math.round(dai*.32), nho=Math.round(dai*.19), trai=W*.56, phai=W-2*le-trai-le;
+    chu(p.ma+(p.ten?"  "+p.ten:""), le, H+dai*.47, co, 800, "#fff", trai);
+    chu(coGia ? (p.gia?"Giá lẻ: "+tien(p.gia):"Giá: Liên hệ") : ((nhom.filter(function(n){return n.ma===p.nhom;})[0]||{}).ten||p.kt||""), le, H+dai*.8, Math.round(dai*.23), 800, "#ffd34d", trai);
+    chu("Tín Thuận Phát", W-le, H+dai*.44, Math.round(dai*.22), 800, "#fff", phai, true);
+    chu("Hotline / Zalo: "+(zalo.hotline||"0788 696 819"), W-le, H+dai*.76, nho, 400, "#cfe0f5", phai, true);
+    return new Promise(function(ok,hong){ c.toBlob(function(b){ if(!b) return hong(new Error("anh"));
+      ok(new File([b],"TTP-"+(p.ma+(p.ten?"-"+boDau(p.ten).replace(/[^a-z0-9]+/g,"-"):"")).replace(/-+$/,"")+"-"+so+".jpg",{type:"image/jpeg"})); },"image/jpeg",.95); });
+  });
+}
+function chuHinh(p,coGia){ return "Tín Thuận Phát – "+p.ma+(p.ten?" "+p.ten:"")+(coGia?" – "+(p.gia?"Giá lẻ: "+tien(p.gia):"Giá liên hệ"):""); }
+function layHinhGui(id){
+  var coGia=$("gh-gia").checked, k=id+coGia, g=gh;
+  if(!g.tep[k]){ g.tep[k]=taoHinhGui(g.p,id,g.p.anh.map(function(a){return a.id;}).indexOf(id)+1,coGia); g.tep[k].catch(function(){ delete g.tep[k]; }); }
+  return g.tep[k];
+}
+function veHinhGui(){
+  var g=gh, n=g.chon.length, nut=$("gh-gui"), lan=g.lan=(g.lan||0)+1;
+  $("gh-ds").querySelectorAll("button").forEach(function(b){ var vt=g.chon.indexOf(b.dataset.id); b.setAttribute("aria-pressed",vt>=0); });
+  nut.disabled=true; nut.textContent=n?"Đang tạo hình…":"Chọn ít nhất 1 hình"; $("gh-bao").textContent="";
+  g.san=null; layHinhGui(g.xem).then(function(t){ if(gh!==g||g.lan!==lan) return; if(g.url) URL.revokeObjectURL(g.url); $("gh-xem").src=g.url=URL.createObjectURL(t); },function(){});
+  if(!n) return;
+  // tạo sẵn trước khi bấm: iPhone chỉ cho mở bảng chia sẻ ngay lúc chạm nút
+  Promise.all(g.chon.map(layHinhGui)).then(function(ds){ if(gh!==g||g.lan!==lan) return; g.san=ds; nut.disabled=false; nut.textContent="Gửi "+n+" hình qua Zalo"; },
+    function(){ if(gh!==g||g.lan!==lan) return; nut.textContent="Chưa tạo được hình"; $("gh-bao").textContent="Có hình không tải được. Kiểm tra mạng, hoặc bỏ chọn hình đó rồi thử lại."; });
+}
 window.anhGuiKhach=function(ma){
-  var p=timSp(ma), a=p.anh[0]; if(!a){bao("Mẫu này chưa có ảnh.");return;}
-  bao("Đang tạo ảnh…");
-  var img=new Image(); img.crossOrigin="anonymous";
-  img.onload=function(){
-    var W=Math.min(1600,img.naturalWidth), H=Math.round(img.naturalHeight*W/img.naturalWidth), dai=Math.round(W*0.16);
-    var c=document.createElement("canvas"); c.width=W; c.height=H+dai; var x=c.getContext("2d");
-    x.fillStyle="#fff"; x.fillRect(0,0,W,H+dai); x.drawImage(img,0,0,W,H);
-    x.fillStyle="#06305f"; x.fillRect(0,H,W,dai);
-    var f=Math.round(dai*0.27);
-    x.fillStyle="#fff"; x.font="bold "+f+"px Arial"; x.fillText(p.ma+"  "+p.ten, f*0.8, H+f*1.35);
-    x.fillStyle="#ffd34d"; x.font="bold "+Math.round(f*1.1)+"px Arial"; x.fillText(p.gia?"Giá: "+tien(p.gia):"Giá: Liên hệ", f*0.8, H+f*2.75);
-    x.fillStyle="#cfe0f5"; x.font=Math.round(f*0.62)+"px Arial"; x.textAlign="right";
-    x.fillText("Tín Thuận Phát · Uy Tín – Hòa Thuận – Phát Triển", W-f*0.8, H+f*2.7);
-    c.toBlob(function(b){
-      var file=new File([b],"TTP-"+p.ma+".jpg",{type:"image/jpeg"});
-      guiZalo({tieuDe:p.ma, chu:p.ma+" "+p.ten+" – "+(p.gia?tien(p.gia):"Giá liên hệ"), link:linkSp(p.ma), tep:file});
-    },"image/jpeg",0.9);
-  };
-  img.onerror=function(){ if(!img.dataset.d){img.dataset.d=1; img.src=anhDrive(a.id);} else bao("Không tải được ảnh."); };
-  img.src=anhJpg(a);
+  var p=timSp(ma); if(!p||!p.anh.length){ bao("Mẫu này chưa có ảnh."); return; }
+  gh={p:p, chon:[p.anh[0].id], xem:p.anh[0].id, tep:{}};
+  $("gh-ten").textContent="Gửi hình "+p.ma+(p.ten?" "+p.ten:""); $("gh-xem").removeAttribute("src"); $("gh-xem").alt="Hình sẽ gửi: "+p.ma+" "+p.ten;
+  $("gh-gia").checked=LS.doc("hinhgia",true);
+  $("gh-ds").innerHTML=p.anh.map(function(a,i){ return '<button type="button" data-id="'+esc(a.id)+'" aria-label="Hình '+(i+1)+': '+esc(a.nhan)+'">'+imgTag(p,i)+'<span>'+esc(a.nhan)+'</span></button>'; }).join("");
+  veHinhGui(); var d=$("gui-hinh"); if(!d.open){ if(d.showModal) d.showModal(); else d.setAttribute("open",""); }
 };
+window.dongGuiHinh=function(){ var d=$("gui-hinh"); if(d.close) d.close(); else d.removeAttribute("open"); };
+$("gh-ds").onclick=function(e){ var b=e.target.closest("button"); if(!b) return; var id=b.dataset.id, vt=gh.chon.indexOf(id);
+  if(vt>=0) gh.chon.splice(vt,1); else gh.chon.push(id);
+  gh.xem = vt<0 ? id : (gh.chon[gh.chon.length-1]||id); veHinhGui(); };
+$("gh-gia").onchange=function(){ LS.ghi("hinhgia",this.checked); veHinhGui(); };
+$("gui-hinh").addEventListener("click",function(e){ if(e.target===this) dongGuiHinh(); });
+$("gh-gui").onclick=function(){ if(!gh.san) return; var p=gh.p, tep=gh.san; dongGuiHinh(); guiZalo({tieuDe:p.ma+" "+p.ten, chu:chuHinh(p,$("gh-gia").checked), tep:tep}); };
 
 /* Gạch tính theo m²: đổi ra số viên, cộng 5% hao hụt, làm tròn lên */
 function vienTuM2(p){ var m=parseFloat(String($("m2-so").value).replace(",",".")); return m>0 ? Math.ceil(m*p.vienM2*1.05) : 0; }
