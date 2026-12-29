@@ -8,10 +8,21 @@ def nap(ma,sc,ML,bo=()):
         if str(m) in bo: continue
         v=d['v%d'%i]; them(np.stack([v[:,0],-v[:,2],v[:,1]],1),d['t%d'%i],str(m))
     if tt.get('logo'):
-        x,y,z,q,ng=tt['logo']; c=bpy.data.curves.new('logo','FONT'); c.body='Thienthanh'; c.size=.0125; c.align_x='CENTER'; c.shear=.18; c.offset=-.00005; o=bpy.data.objects.new('SP_'+ma+'_logo',c); sc.collection.objects.link(o); c.materials.append(ML['logo']); o.location=(x+.004,-(z+.0009),y); o.rotation_euler=(math.pi/2+ng*0,0,q); os.append(o)
-        k=bpy.data.curves.new('dau','CURVE'); k.dimensions='2D'; k.fill_mode='BOTH'
-        for p in([(0,.0055),(.0035,.0025),(.0035,-.002),(0,-.0045),(-.0035,-.002),(-.0035,.0025)],):
-            s=k.splines.new('POLY'); s.points.add(len(p)-1); s.use_cyclic_u=True
-            for a,b in zip(s.points,p): a.co=(b[0],b[1],0,1)
-        k.materials.append(ML['logo']); o2=bpy.data.objects.new('SP_'+ma+'_dau',k); sc.collection.objects.link(o2); dx=-.037; o2.location=(x+.004+dx*math.cos(q),-(z+.0009)-dx*math.sin(q)*-1*-1,y+.0045); o2.rotation_euler=(math.pi/2,0,q); os.append(o2)
+        # tem hiệu thật (thuyền buồm + chữ Thienthanh) lấy từ ảnh chụp sản phẩm, dán sát mặt sứ
+        x,y,z,q,ng=tt['logo']; w=.050; h=w*360/1400; ml=bpy.data.materials.get('tem_tt')
+        if not ml:
+            ml=bpy.data.materials.new('tem_tt'); ml.use_nodes=True; b=ml.node_tree.nodes['Principled BSDF']; t=ml.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load('/tmp/w/logo-tt.png'); t.extension='CLIP'; ml.node_tree.links.new(t.outputs['Color'],b.inputs['Base Color']); ml.node_tree.links.new(t.outputs['Alpha'],b.inputs['Alpha']); b.inputs['Roughness'].default_value=.12
+        from mathutils.bvhtree import BVHTree   # dán tem ôm theo mặt cong của két: bắn tia từ phía trước vào từng điểm
+        F=[]; V=[]; n=0
+        for i_,m in enumerate(d['vl']):
+            if str(m)!='su': continue
+            v=d['v%d'%i_]; t=d['t%d'%i_]; c=v[t[:,0]]; k=(abs(c[:,0]-x)<.05)&(abs(c[:,1]-y)<.03)&(c[:,2]>z-.05); t=t[k]; u,iv=np.unique(t,return_inverse=True); V+=v[u].tolist(); F+=(iv.reshape(-1,3)+n).tolist(); n+=len(u)
+        bv=BVHTree.FromPolygons(V,F); nx,ny=24,6; P=[]; UV=[]
+        for b_ in range(ny+1):
+            for a_ in range(nx+1):
+                X=x-.006+(a_/nx-.5)*w; Y=y+(b_/ny-.5)*h; h_=bv.ray_cast((X,Y,z+.3),(0,0,-1)); Z=h_[0].z if h_[0] else z; P.append((X,-(Z+.00045),Y)); UV.append((a_/nx,b_/ny))
+        fc=[(r*(nx+1)+c,r*(nx+1)+c+1,(r+1)*(nx+1)+c+1,(r+1)*(nx+1)+c) for r in range(ny) for c in range(nx)]
+        me=bpy.data.meshes.new('tem'); me.from_pydata(P,[],fc); uv=me.uv_layers.new(); me.shade_smooth()
+        for q_,l_ in enumerate(me.loops): uv.data[q_].uv=UV[l_.vertex_index]
+        me.materials.append(ml); o=bpy.data.objects.new('SP_'+ma+'_tem',me); sc.collection.objects.link(o); o.visible_shadow=False; os.append(o)
     return os,tt

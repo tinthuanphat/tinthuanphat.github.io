@@ -348,16 +348,18 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
         const P = Object.keys(KHUNG_PHOI_CANH), nen = ['CK30', 'LD01', 'UT15'], gach = m => /^(BM|GKS)/.test(m), t = [], co = async u => { const r = await fetch(u, { method: 'HEAD' }); if (!r.ok) t.push(u); }, viec = [];
         if (P.length !== 9) t.push('có ' + P.length + ' phòng');
         P.forEach(k => { const K = KHUNG_PHOI_CANH[k]; if (MAU_3D.some(gach) && (!K.khungach || !K.nhangach || !K.tamgach)) t.push(k + ' thiếu khung gạch'); else MAU_3D.filter(m => gach(m) && m !== K.gach).forEach(m => K.khungach.forEach(o => viec.push(('../img/phoi-canh/' + k + '/' + m + o[0] + '.webp')))); 'f r b l u d nho'.split(' ').concat(MAU_3D.filter(m => !nen.includes(m) && !gach(m)), 'KHONG').forEach(m => viec.push(('../img/phoi-canh/' + k + '/' + m + '.webp'))); MAU_3D.filter(m => !gach(m)).forEach(m => { if (!KHUNG_PHOI_CANH[k].nhan[m]) t.push(k + ' thiếu nhãn ' + m); }); });
-        MAU_3D.filter(m => !gach(m)).forEach(m => { for (let i = 0; i < 24; i++) viec.push(('../img/xoay/' + m + '/' + ('0' + i).slice(-2) + '.webp')); }); await Promise.all(Array.from({ length: 40 }, async () => { while (viec.length) await co(viec.pop()); })); return t; });
+        MAU_3D.filter(m => !gach(m)).forEach(m => { for (let i = 0; i < 24; i++) viec.push('../img/xoay/' + m + '/' + ('0' + i).slice(-2) + '.webp', '../img/xoay/' + m + '/hd/' + ('0' + i).slice(-2) + '.webp'); });
+        P.filter(k => KHUNG_PHOI_CANH[k].net).forEach(k => ['f', 'r'].concat(MAU_3D.filter(m => !nen.includes(m) && !gach(m)), 'KHONG-BC').forEach(m => viec.push('../img/phoi-canh/' + k + '/hd/' + m + '.webp'))); await Promise.all(Array.from({ length: 40 }, async () => { while (viec.length) await co(viec.pop()); })); return t; });
       phai(!thieu.length, 'Thiếu hình phối cảnh: ' + thieu.slice(0, 5).join(', '));
       const ma = await p.evaluate(() => MAU_3D.slice());
       for (const k of ['bc', 'lvb', 'ut'].concat(CO_GACH ? 'gach' : [])) { await p.click('[data-t=' + k + ']'); const ds = (await p.$$eval('#ds .o', e => e.map(x => x.dataset.ma))).filter(m => m !== 'KHONG'); ds.forEach(m => ma.splice(ma.indexOf(m), 1)); }
       phai(!ma.length, 'Mẫu trong MAU_3D không hiện: ' + ma);
-      await p.waitForFunction(() => __pc.khung === 24, null, { timeout: 30000 }); const g0 = await p.evaluate(() => __pc.goc), o0 = await p.locator('#canh canvas:not(.an)').boundingBox();
+      await p.waitForFunction(() => __pc.khung === 24, null, { timeout: 30000 }); await p.waitForFunction(() => __pc.gocNet, null, { timeout: 30000 }).catch(() => phai(false, 'Dừng lại không thay ảnh nét')); const g0 = await p.evaluate(() => __pc.goc), o0 = await p.locator('#canh canvas:not(.an)').boundingBox();
       await p.mouse.move(o0.x + o0.width * .5, o0.y + o0.height * .5); await p.mouse.down(); await p.mouse.move(o0.x + o0.width * .8, o0.y + o0.height * .5, { steps: 4 }); await p.mouse.up();
       phai(Math.abs(await p.evaluate(() => __pc.goc) - g0) > 1, 'Kéo không xoay được sản phẩm');
       await p.click('[data-t=pc]'); phai(await p.$$eval('#ds .o', e => e.length) === 9, 'Không đủ 9 phong cách');
       await p.click('[data-i="6"]'); await xongPC(); await p.waitForTimeout(300); phai(/Japandi/.test(await p.textContent('#ten-pc')), 'Không đổi được phong cách');
+      if (await p.evaluate(() => KHUNG_PHOI_CANH.japandi.net && __pc.coGl)) await p.waitForFunction(() => __pc.net, null, { timeout: 40000 }).catch(() => phai(false, 'Phòng không thay ảnh nét'));
       await p.click('[data-g=phong]'); const x0 = await p.evaluate(() => __pc.nhin.x), o = await p.locator('#canh canvas:not(.an)').boundingBox();
       await p.mouse.move(o.x + o.width * .5, o.y + o.height * .5); await p.mouse.down(); await p.mouse.move(o.x + o.width * .2, o.y + o.height * .5, { steps: 4 }); await p.mouse.up();
       phai(Math.abs(await p.evaluate(() => __pc.nhin.x) - x0) > .1, 'Kéo không xoay');
