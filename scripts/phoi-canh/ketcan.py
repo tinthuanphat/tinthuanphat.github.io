@@ -27,7 +27,7 @@ for m in [m for m in ds if m in BC and not os.path.exists(O+m+'.png')]:
     if dang is None or xom: D.dung(ma,m,'LD01','UT15'); den.clear()
     else: bo('SP_'+dang); sanpham(m,0,0,0,S['kim'])
     dang=m if not xom else None
-    them_den(m,[(-b*1.35,1.05,1.15,0,.45,.3,.24,1.5,170,5400),(b*1.45,1.25,.55,0,.45,.3,.16,1.4,85,5600),(b*.2,2.38,1.3,0,.4,.3,1.0,.30,190,5000),(b*.35,1.1,2.9,0,.4,.3,.20,1.2,110,5400)])
+    them_den(m,[(-b*1.35,1.05,1.15,0,.45,.3,.24,1.5,170,5400),(b*1.45,1.25,.55,0,.45,.3,.16,1.4,85,5600),(b*.2,2.38,1.3,0,.4,.3,1.0,.30,190,5000),(b*.35,1.1,2.9,0,.4,.3,.20,1.2,110,5400)]+([] if xom else [(-b*.98,.50,1.95,-b*.02,.50,.2,.10,1.0,60,5600),(b*.20,.48,1.22,0,.48,.45,.05,.92,16,5600),(b*.95,.45,.75,0,.45,.40,.04,.86,10,5600)]))   # 3 dải cuối đứng sát sàn: tạo vệt bóng dọc trên két và mũi bồn
     if xom: chup(m,t,(b*1.0,1.30,1.95),(-b*.03,.36,.33),(0,.25,.45),42,4.)
     else: chup(m,t,(b*1.0,1.02,1.84),(-b*.03,.445,.31),(0,.42,.45),41,3.6,*((((.20,.09,1,1) if b>0 else (0,.09,.80,1)),O+ds[0]+'.png') if m!=ds[0] and ds[0] in BC and os.path.exists(O+ds[0]+'.png') else ()))
 for m in [m for m in ds if m in LV and not os.path.exists(O+m+'.png')]:   # lavabo: máy đứng phía bồn cầu nhìn chéo xuống lòng chậu
