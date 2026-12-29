@@ -369,7 +369,17 @@ def dung(ma,bc,lvb,ut='UT15'):
     b2=N('ShaderNodeBackground'); b2.inputs[0].default_value=(.86,.93,1,1); b2.inputs[1].default_value=3.2; lp=N('ShaderNodeLightPath'); mx=N('ShaderNodeMixShader'); L(lp.outputs['Is Diffuse Ray'],mx.inputs[0]); L(b1.outputs[0],mx.inputs[1]); L(b2.outputs[0],mx.inputs[2]); ou=N('ShaderNodeOutputWorld'); L(mx.outputs[0],ou.inputs[0])
     l=bpy.data.lights.new('nang','SUN'); l.energy=s.get('nang',3.2); l.angle=math.radians(2.2); l.color=(1,.88,.72); o=bpy.data.objects.new('nang',l); SC().objects.link(o); o.rotation_euler=V(1.,-.62,-.50).to_track_quat('-Z','Y').to_euler()
     return s
+def diu():  # DIU=.75: sàn gạch bông in xuống men chỉ còn vân nhạt, men không bị nhìn như gợn sóng; mắt nhìn thẳng sàn vẫn đủ màu
+    k=float(os.environ.get('DIU','0')); o=bpy.data.objects.get('san'); v=o and o.active_material
+    if not k or not v or v.get('diu'): return
+    v['diu']=1; T=v.node_tree
+    for p in [n for n in T.nodes if n.type=='BSDF_PRINCIPLED']:
+        c=p.inputs['Base Color']; lp=T.nodes.new('ShaderNodeLightPath'); n=T.nodes.new('ShaderNodeMath'); n.operation='MULTIPLY'; n.inputs[1].default_value=k; T.links.new(lp.outputs['Is Glossy Ray'],n.inputs[0])
+        x=T.nodes.new('ShaderNodeMixRGB'); x.inputs[1].default_value=c.default_value; x.inputs[2].default_value=(.50,.48,.45,1); T.links.new(n.outputs[0],x.inputs[0])
+        if c.links: T.links.new(c.links[0].from_socket,x.inputs[1])
+        T.links.new(x.outputs[0],c); print('dịu sàn',flush=True)
 def canh(res=(1024,1024),mau=64,khu=True,phoi=0.):
+    diu()
     sc=bpy.context.scene; sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=mau; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=khu; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='ACCURATE'
     c.max_bounces=7; c.diffuse_bounces=3; c.glossy_bounces=3; c.transmission_bounces=6; c.transparent_max_bounces=12; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=6; c.blur_glossy=.5; c.use_light_tree=True
     sc.render.threads_mode='AUTO'; sc.render.use_persistent_data=True; sc.render.resolution_x,sc.render.resolution_y=res; sc.render.resolution_percentage=100; v=sc.view_settings; v.view_transform='AgX'; v.look='AgX - Medium High Contrast'; v.exposure=phoi; v.use_white_balance=True; v.white_balance_temperature=5650; v.white_balance_tint=4; sc.render.image_settings.file_format='PNG'

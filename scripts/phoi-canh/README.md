@@ -20,6 +20,7 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 | `suavach.py` | Xoá vạch xanh mảnh ở khe ngưỡng cửa trong ảnh cận cảnh lavabo, chạy sau `ketcan.py` |
 | `xoay.py` | 24 góc xoay của 1 mẫu. Hàng gắn tường (LT, LV, UT, CT) chỉ quay qua lại 68 độ mỗi bên; mã gắn tường có đầu mã khác thì thêm vào `ganTuong()` trong `app/phoi-canh.js` |
 | `ketnet.py`, `chaynet.sh` | Mặt trước, mặt phải và mảnh từng mẫu nét gấp đôi (`ra-net/`), thêm vệt bóng trên men. Trang mở ảnh thường trước rồi thay bằng ảnh trong `img/phoi-canh/<phòng>/hd/` |
+| `dai.py`, `ghepdai.py` | Chạy sau `ketnet.py` cho phòng Đông Dương: nới mảnh lavabo treo để không còn cành hoa lơ lửng. Phòng này chụp với `DIU=.8` cho vân gạch bông in lên men nhạt bớt |
 | `tem-thien-thanh.png` | Tem hiệu trên két, tách từ ảnh chụp thật, `napkhoi.py` dán ôm theo mặt cong |
 | `xuatweb.py` | Đổi sang WebP, ghi `app/phoi-canh-khung.js`. Hình xoay ra 2 cỡ: 1120 để xoay, `hd/` 1600 hiện khi khách dừng lại |
 

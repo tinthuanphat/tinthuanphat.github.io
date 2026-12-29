@@ -3,7 +3,7 @@
 import sys,os,math,json,time,numpy as np; sys.path.insert(0,'/tmp/w'); import dung as D; from phong import *
 LV=['LD01','LD02','LD03','LD05','LB01','LT03','LT04','LT04-CD','LT04-CT','LV02']; UT=['UT15','UT14','UT01']
 BC=['CK30','CK32','CK66','CK67','CK69','CK79','CK99','CKA300','BK990','CD48','CD44','CD70','CD07G','CE01','CT04']
-ma=sys.argv[1]; PH=float(sys.argv[2]); ds=sys.argv[3].split(',') if len(sys.argv)>3 else BC+LV+UT; O=os.environ.get('CAN','/tmp/w/ra-can')+'/%s/'%ma; os.makedirs(O,exist_ok=True); W,H,N=[int(v) for v in os.environ.get('CO','1200,960,20').split(',')]
+ma=sys.argv[1]; PH=float(sys.argv[2]); ds=sys.argv[3].split(',') if len(sys.argv)>3 else BC+LV+UT; O=os.environ.get('CAN','/tmp/w/ra-can')+'/%s/'%ma; os.makedirs(O,exist_ok=True); W,H,N=[int(v) for v in os.environ.get('CO','1200,960,20').split(',')]; N=min(N,9)
 S=D.S[ma]; b=-S['lv']; dang=None; den=[]   # máy đứng phía đối diện lavabo để thấy lavabo mờ phía sau
 def doc(f): i=bpy.data.images.load(f); i.colorspace_settings.name='Non-Color'; a=np.empty(i.size[0]*i.size[1]*i.channels,np.float32); i.pixels.foreach_get(a); a=a.reshape(i.size[1],i.size[0],i.channels)[...,:3].copy(); bpy.data.images.remove(i); return a
 def ghi(a,f): h,w=a.shape[:2]; i=bpy.data.images.new('x',w,h); i.colorspace_settings.name='Non-Color'; i.pixels.foreach_set(np.dstack([a,np.ones((h,w),np.float32)]).ravel()); i.filepath_raw=f; i.file_format='PNG'; i.save(); bpy.data.images.remove(i)

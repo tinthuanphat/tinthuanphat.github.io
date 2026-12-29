@@ -156,7 +156,7 @@ function taiNet() {
 }
 function netMat(mat, l) {
   if (l !== luot) return Promise.resolve(); var g = GOC + PHONG[chon.pc].ma + "/", can = canDan(mat, monMat(mat));
-  return Promise.all([anhNet(g + "hd/" + mat + ".webp")].concat(can.map(function (m) { return anhNet(g + "hd/" + m[0] + ".webp").catch(function () { return anh(g + m[0] + ".webp"); }); }))).then(function (a) {   // gạch chỉ có bản thường
+  return Promise.all([anhNet(g + "hd/" + mat + ".webp")].concat(can.map(function (m) { return /^(BM|GKS)/.test(m[0]) ? anh(g + m[0] + ".webp") : anhNet(g + "hd/" + m[0] + ".webp").catch(function () { return anh(g + m[0] + ".webp"); }); }))).then(function (a) {   // gạch chỉ có bản thường
     if (l !== luot) return; var c = document.createElement("canvas"), x = c.getContext("2d"), s; c.width = a[0].naturalWidth; c.height = a[0].naturalHeight; s = c.width / (mat === "f" ? truoc : phai).width; x.imageSmoothingQuality = "high"; x.drawImage(a[0], 0, 0);
     can.forEach(function (m, i) { var h = a[i + 1], o = m[1], w = o[2] - o[0]; x.drawImage(manh(h, o, c.width / s, Math.round(22 * h.naturalWidth / w)), o[0] * s, o[1] * s, w * s, (o[3] - o[1]) * s); }); dua(mat, c, true); c.width = c.height = 1; veLai();
   });

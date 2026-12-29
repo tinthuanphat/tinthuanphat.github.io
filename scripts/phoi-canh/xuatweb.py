@@ -8,6 +8,7 @@ def luu(v):
     vao,ra,rong,q=v[:4]
     if os.path.exists(ra) and isinstance(vao,str) and os.path.getmtime(ra)>=os.path.getmtime(vao): return
     a=Image.open(vao).convert('RGB') if isinstance(vao,str) else vao; a=a.resize((rong,rong*a.height//a.width),Image.LANCZOS) if rong and rong!=a.width else a
+    if len(v)>4 and ra.endswith('UT01.webp'): w,h=a.size; a=a.crop((round(w*.12),round(h*.17),round(w*.12)+round(w*.76),round(h*.17)+round(h*.76)))   # bồn tiểu nhỏ: cắt sát lại cho rõ
     if len(v)>4: a=a.point([round(255*(lambda y:max(0,y-.05*math.sin(math.pi*min(1,max(0,(y-.25)/.7)))))(1-(1-i/255)**(v[4]+.08))) for i in range(256)]*3).filter(ImageFilter.UnsharpMask(1.2,35,0))   # ảnh cận cảnh: nâng sáng để men trắng như ảnh chụp sản phẩm
     a.save(ra,quality=q,method=5)
 def sach(f):  # xoá vài chấm sẫm cỡ 1 điểm ảnh trên men
@@ -37,7 +38,7 @@ for p in sorted(os.listdir(RA) if os.path.isdir(RA) else []):
     for f in sorted(os.listdir(d)):
         m=f[:-4]
         if f.endswith('.png') and '.tmp' not in f and m not in net: viec.append((dan(d,m,K[p]) if m in('f','r') else d+'/'+f,o+'/'+m+'.webp',896 if m=='u' else 0,91 if m=='f' or len(m)>1 else 85))
-    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':.98}.get(p,1.18)-(.13 if m[0]=='L' else 0)) for m in K[p]['can']]
+    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':.98,'sang-trong':.98,'bac-au':1.06,'japandi':1.1,'cong-nghiep':1.28}.get(p,1.18)-(.13 if m[0]=='L' else 0)) for m in K[p]['can']]
     a=dan(d,'f',K[p]); W=a.width; a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho.webp',quality=82,method=5)
     if os.path.exists(d+'/KHONG-BC.png'):   # ảnh chọn phòng của trang Tự phối: phòng chưa đặt món nào
         for ck in [x for x in('KHONG-LVB','KHONG-UT','KHONG-BC','KHONG-HET') if x in K[p]['khung']]:
