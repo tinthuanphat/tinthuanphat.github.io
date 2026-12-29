@@ -38,7 +38,7 @@ for p in sorted(os.listdir(RA) if os.path.isdir(RA) else []):
     for f in sorted(os.listdir(d)):
         m=f[:-4]
         if f.endswith('.png') and '.tmp' not in f and m not in net: viec.append((dan(d,m,K[p]) if m in('f','r') else d+'/'+f,o+'/'+m+'.webp',896 if m=='u' else 0,91 if m=='f' or len(m)>1 else 85))
-    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':.98,'sang-trong':.98,'bac-au':1.06,'japandi':1.1,'cong-nghiep':1.28}.get(p,1.18)-(.13 if m[0]=='L' else 0)) for m in K[p]['can']]
+    c=CAN+'/'+p; K[p]['can']=sorted(f[:-4] for f in os.listdir(c) if f.endswith('.png') and '.tmp' not in f) if os.path.isdir(c) else []; os.makedirs(o+'/can',exist_ok=True); viec+=[(c+'/'+m+'.png',o+'/can/'+m+'.webp',0,88,{'da-xam':1.3,'toi-gian':.98,'sang-trong':.98,'bac-au':1.06,'japandi':1.1,'cong-nghiep':1.28,'resort':1.04}.get(p,1.18)-(.13 if m[0]=='L' else 0)) for m in K[p]['can']]
     a=dan(d,'f',K[p]); W=a.width; a.crop((0,int(W*.2),W,int(W*.95))).resize((640,480),Image.LANCZOS).save(o+'/nho.webp',quality=82,method=5)
     if os.path.exists(d+'/KHONG-BC.png'):   # ảnh chọn phòng của trang Tự phối: phòng chưa đặt món nào
         for ck in [x for x in('KHONG-LVB','KHONG-UT','KHONG-BC','KHONG-HET') if x in K[p]['khung']]:
