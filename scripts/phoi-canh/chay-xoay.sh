@@ -1,1 +1,2 @@
-cd /tmp/w; for lan in 1 2 3; do printf "%s\n" CK30 LD01 UT15 UT14 UT01 CK32 CK66 CK67 CK69 CK79 CK99 CKA300 BK990 CD48 CD44 CD70 CD07G CE01 CT04 LD02 LD03 LD05 LB01 LT03 LT04 LT04-CD LT04-CT LV02 | xargs -P 2 -I{} sh -c 'mkdir -p ra-xoay/{}; [ -e ra-xoay/{}/23.jpg ] || bl/bin/python xoay.py {} "ra-xoay/{}/%02d.jpg" 24 864 20 </dev/null > log/x2-{}.log 2>&1'; done
+# chayxoay3.sh MÃ…: hình xoay 1600 điểm
+cd /tmp/w; for m in "$@"; do mkdir -p ra-xoay3/$m; for i in 1 2 3; do [ $(ls ra-xoay3/$m/*.jpg 2>/dev/null|wc -l) -ge 24 ] && break; bl/bin/python xoay.py $m ra-xoay3/$m/%02d.jpg 24 1600 10 </dev/null >> log/x3-$m.log 2>&1; done; done

@@ -87,7 +87,7 @@ def boncau(s):
     nb=s['nap']; zr=nb['sau']; zf=L-.004+nb.get('ra',0); w=nb.get('w',W/2-.002); c=nb.get('c',.27); mu=nb.get('n',2.15); wr=nb.get('wr',w*.8); hat=nb.get('hat',0); dn=nb['day']; de=nb.get('be',.014); r=nb.get('r',.02)
     q=O((0,w+.02,yr-.004,yr+doc+de+dn+hat+.02,zr-.02,zf+.02),.0016); v=vanh(q)
     be=q.matnap(zr+.03,zf-.0025,w-.0025,c,mu,wr-.002,r,nb.get('tron',0)); be=smax(smax(be,q.y-(v+.002+de),.005),(v+.002)-q.y,.004)
-    u=np.clip((zr+nb.get('dh',.11)-q.z)/nb.get('dh',.11),0,1); nang=hat*u**2; vm=nb.get('vom',.003); b0=v+.004+de+nang; pl=q.matnap(zr,zf,w,c,mu,wr,r,nb.get('tron',0)); dinh=b0+dn+vm*(1-(q.x/w)**2); pl=smax(smax(pl+nb.get('vat',0)*np.clip(q.y-b0,0,1),q.y-dinh,nb.get('bo',.009)),b0-q.y,.004)
+    u=np.clip((zr+nb.get('dh',.11)-q.z)/nb.get('dh',.11),0,1); nang=hat*u**2; vm=nb.get('vom',.003); b0=v+.004+de+nang; pl=q.matnap(zr,zf,w,c,mu,wr,r,nb.get('tron',0)); dinh=b0+dn+vm*(1-(q.x/w)**2); dinh=dinh-(nb['lom'][1]*np.clip((-pl-nb['lom'][0])/.007+.5,0,1)**2*(3-2*np.clip((-pl-nb['lom'][0])/.007+.5,0,1)) if 'lom' in nb else 0); pl=smax(smax(pl+nb.get('vat',0)*np.clip(q.y-b0,0,1),q.y-dinh,nb.get('bo',.009)),b0-q.y,.004)
     bl=np.full([len(t) for t in q.a],.05,np.float32)
     for sx in(.075,): bl=np.minimum(bl,hopbo(q,sx,yr+doc+.010,zr+.018,.045,.028+hat*.8,.034,.008))
     for z_ in(be,pl,bl): z_=np.broadcast_to(z_,[len(t) for t in q.a]); m=z_.shape[0]; q2=O((0,.01,0,.01,0,.01),.0016); q2.b=(-(m-1)*q.h,)+q.b[1:]; q2.a=[np.arange(2*m-1)]+q.a[1:]; ra.append(('nhua',*q2.luoi(np.concatenate([z_[:0:-1],z_],0))))
