@@ -2,7 +2,7 @@
 import sys,os,math,json,time; sys.path.insert(0,'/tmp/w'); import dung as D; from phong import *
 BC=['CK30','CK32','CK66','CK67','CK69','CK79','CK99','CKA300','BK990','CD48','CD44','CD70','CD07G','CE01','CT04']; LV=['LD01','LD02','LD03','LD05','LB01','LT03','LT04','LT04-CD','LT04-CT','LV02']; UT=['UT14','UT01','KHONG']
 if os.environ.get('NHO'): BC,LV=['CK30','CT04'],['LD01','LT04']
-ma=sys.argv[1]; O=os.environ.get('RA','/tmp/w/ra-net')+'/%s/'%ma; os.makedirs(O,exist_ok=True); q=1; F,S,SR=1792,1024,1536; X2=2; N=int(os.environ.get('MAU',14)); CHI=sys.argv[3].split(',') if len(sys.argv)>3 else None; PH=float(sys.argv[2]) if len(sys.argv)>2 else .45
+ma=sys.argv[1]; O=os.environ.get('RA','/tmp/w/ra-net')+'/%s/'%ma; os.makedirs(O,exist_ok=True); q=1; F,S,SR=1792,1024,1536; X2=2; N=int(os.environ.get('MAU',10)); CHI=sys.argv[3].split(',') if len(sys.argv)>3 else None; PH=float(sys.argv[2]) if len(sys.argv)>2 else .45
 Y,Z=D.MAT[1],D.MAT[2]
 def px(x,y,z): d=Z-z; return (F/2*(1+x/d),F/2*(1-(y-Y)/d))
 kieu,po=D.S[ma]['ut']; TREN={'UT14':.36+.73,'UT15':.45+.58,'UT01':.56+.39}
