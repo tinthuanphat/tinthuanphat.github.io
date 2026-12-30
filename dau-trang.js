@@ -1,17 +1,17 @@
 /* Đầu trang sản phẩm nổi bật, dùng chung cho web và app: đổi mẫu là đổi màu nền, sản phẩm cũ bay lên,
    sản phẩm mới trồi từ dưới lên, tên mẫu chạy sau lưng, lá / giọt nước / cánh hoa bay có chiều sâu.
    Đổi bằng ảnh nhỏ, nút mũi tên, vuốt, hoặc tự chạy mỗi 6 giây. Kiểu nằm ở dau-trang.css.
-   Thêm mẫu: ảnh tách nền img/dau-trang/<MÃ>.webp và <MÃ>-nho.webp, rồi thêm 1 dòng vào DS.
+   Thêm mẫu: ảnh tách nền img/dau-trang/<MÃ>.webp và <MÃ>-nho.webp, rồi thêm 1 dòng vào DS. anh: tên tệp ảnh nếu khác mã.
    mau: [nền ngoài, quầng sáng giữa] · bay: giot | la | hoa | vang | <MÃ> · rong: hàng nằm ngang (lavabo) · nghieng: hàng phẳng, xoay nhẹ */
 (function(){
 "use strict";
 var DS=[
-  {ma:"CK32", ten:"Bồn cầu Vega", phu:"Vành Rimless, xả xoáy kép", nd:"Vành không khe rãnh nên dễ lau chùi. Men Ultra Ceramic, nắp êm, xả 2 nút 3.5L/6L.", chu:"Vega", bay:"la", mau:["#062a1d","#1d7a50"]},
-  {ma:"CK99", ten:"Bồn cầu Lux", phu:"1 khối dáng hiện đại", nd:"Thân liền khối gọn gàng, nắp êm mỏng, men Nano kháng khuẩn chống bám bẩn.", chu:"Lux", bay:"hoa", mau:["#2c0a1b","#8b2a55"]},
+  {ma:"CK32", anh:"CK32-that", ten:"Bồn cầu Vega", phu:"Vành Rimless, xả xoáy kép", nd:"Vành không khe rãnh nên dễ lau chùi. Men Ultra Ceramic, nắp êm, xả 2 nút 3.5L/6L.", chu:"Vega", bay:"la", mau:["#062a1d","#1d7a50"]},
+  {ma:"CK99", anh:"CK99-that", ten:"Bồn cầu Lux", phu:"1 khối dáng hiện đại", nd:"Thân liền khối gọn gàng, nắp êm mỏng, men Nano kháng khuẩn chống bám bẩn.", chu:"Lux", bay:"vang", mau:["#12171f","#566577"]},
   {ma:"LD01", ten:"Lavabo đặt bàn", phu:"Dáng chữ nhật", nd:"Đặt nổi trên mặt đá, men chống bám bẩn, hợp phòng tắm hiện đại.", chu:"Lavabo", bay:"giot", rong:1, mau:["#2e1408","#9a4d20"]},
-  {ma:"CK79", ten:"Bồn cầu Everest", phu:"1 khối, nắp êm", nd:"Men Nano chống bám bẩn, bề mặt sứ bóng, dễ vệ sinh.", chu:"Everest", bay:"giot", mau:["#051f42","#1c66b8"]},
+  {ma:"CK79", anh:"CK79-that", ten:"Bồn cầu Everest", phu:"1 khối, nắp êm", nd:"Men Nano chống bám bẩn, bề mặt sứ bóng, dễ vệ sinh.", chu:"Everest", bay:"giot", mau:["#051f42","#1c66b8"]},
   {ma:"BM005", ten:"Gạch bông gió", phu:"37 mẫu lấy sáng, thông gió", nd:"Xây tường rào, vách ngăn, giếng trời. Gạch màu trắng, nhiều hoa văn để chọn.", chu:"Bông gió", bay:"BM005-nho", nghieng:1, mau:["#06292d","#1e7f86"]},
-  {ma:"BK990", ten:"Sale thanh lý", phu:"Bồn cầu BK990", nd:"Giá thanh lý, số lượng có hạn.", chu:"Sale", bay:"vang", mau:["#2f1c02","#a36c0d"]}
+  {ma:"BK990", anh:"BK990-that", ten:"Sale thanh lý", phu:"Bồn cầu BK990", nd:"Giá thanh lý, số lượng có hạn.", chu:"Sale", bay:"vang", mau:["#2f1c02","#a36c0d"]}
 ];
 /* Vật bay: trái %, trên %, cỡ px, độ mờ px, độ sâu (càng lớn càng gần), góc */
 var BAY=[[7,12,62,0,1.5,-20],[40,7,26,3,.5,40],[63,16,34,2,.7,95],[93,9,54,1,1.3,15],[30,80,38,1.5,.9,150],[4,83,74,0,1.8,60],[66,84,58,0,1.6,-50],[70,40,28,3,.5,200]];
@@ -28,13 +28,13 @@ window.dauTrang=function(khung,o){
     return '<div class="dt-o" aria-hidden="true" style="--n1:'+d.mau[0]+';--n2:'+d.mau[1]+'">'+
       '<div class="dt-nen"></div><div class="dt-chu" aria-hidden="true"><div>'+chay+chay+'</div></div>'+
       '<div class="dt-bay" aria-hidden="true">'+BAY.map(function(b,k){return '<i style="left:'+b[0]+'%;top:'+b[1]+'%;--s:'+b[2]+'px;--sau:'+b[4]+';--k:'+k+'"><img data-src="'+goc+(/-nho$/.test(d.bay)?d.bay:"bay-"+d.bay)+'.webp" alt="" style="--g:'+b[5]+'deg;filter:blur('+b[3]+'px)"></i>';}).join("")+'</div>'+
-      '<div class="dt-sp'+(d.rong?" rong":"")+(d.nghieng?" nghieng":"")+'"><div class="dt-trong"><img data-src="'+goc+d.ma+'.webp" alt="'+esc(d.ten+" "+d.ma)+'" draggable="false"></div></div>'+
+      '<div class="dt-sp'+(d.rong?" rong":"")+(d.nghieng?" nghieng":"")+'"><div class="dt-trong"><img data-src="'+goc+(d.anh||d.ma)+'.webp" alt="'+esc(d.ten+" "+d.ma)+'" draggable="false"></div></div>'+
       '<div class="dt-loi"><b class="dt-ten"><span><em>'+esc(d.ten)+'</em></span><span><em>'+esc(d.phu)+'</em></span></b>'+
         '<p>'+d.nd.split(" ").map(function(t,k){return '<span style="--k:'+k+'">'+esc(t)+'</span>';}).join(" ")+'</p>'+
         '<div class="dt-mua"><button type="button" class="dt-xem">Xem sản phẩm</button><span class="dt-gia"></span></div></div></div>';
   }).join("")+
   '<div class="dt-chon"><div class="dt-hang"><div class="dt-dem" aria-hidden="true"></div><button type="button" class="dt-mt truoc" aria-label="Mẫu trước">‹</button><button type="button" class="dt-mt sau" aria-label="Mẫu sau">›</button></div><div class="dt-nho">'+ds.map(function(d){
-    return '<button type="button" aria-label="'+esc(d.ten+" "+d.ma)+'"><img src="'+goc+d.ma+'-nho.webp" alt=""></button>';}).join("")+
+    return '<button type="button" aria-label="'+esc(d.ten+" "+d.ma)+'"><img src="'+goc+(d.anh||d.ma)+'-nho.webp" alt=""></button>';}).join("")+
   '</div><div class="dt-tien"><i></i></div></div>';
   var O=[].slice.call(khung.querySelectorAll(".dt-o")), N=[].slice.call(khung.querySelectorAll(".dt-nho button")), tien=khung.querySelector(".dt-tien i"), dem=khung.querySelector(".dt-dem");
 
