@@ -108,3 +108,4 @@ h1,h2,h3,.gia,.ma,.ten-hang h1{letter-spacing:-.01em}
   .cho-hien{opacity:1;transform:none}.the-anh:not(.xong-anh)>img:first-child{opacity:1}
 }
 @media print{.cho-hien{opacity:1!important;transform:none!important}.the-anh>img{opacity:1!important}}
+@media (max-width:640px){.mo-360.cuon{aspect-ratio:16/10}}
