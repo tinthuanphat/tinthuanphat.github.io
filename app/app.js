@@ -183,7 +183,8 @@ function veTaiKhoan(){
   if(laDL() && zalo.daily && zalo.daily!==zalo.khach) dsLh.push("Zalo đơn đại lý: <b>"+esc(zalo.daily)+"</b>");
   $("lien-he").innerHTML = dsLh.join("<br>") || "Chưa có số liên hệ.";
 }
-function veLai(){ veNhom(); veDs(); veTrangChu(); veCombo(); veGio(); veTaiKhoan(); if(dangXem) xem(dangXem,true); }
+var dauTr;
+function veLai(){ if(dauTr) dauTr.capNhat(); veNhom(); veDs(); veTrangChu(); veCombo(); veGio(); veTaiKhoan(); if(dangXem) xem(dangXem,true); }
 
 /* ---------- Trang chủ: banner, báo giá miễn phí, chính sách, tư vấn, cửa hàng ---------- */
 function khoiTaoTrangChu(){
@@ -203,23 +204,7 @@ function khoiTaoTrangChu(){
     return '<details class="tv"><summary><span>'+esc(t.tieuDe)+'<small>'+esc(t.tomTat)+'</small></span></summary><div class="tv-noi">'+
       t.doan.map(function(d){return '<p>'+esc(d)+'</p>';}).join("")+'</div></details>'; }).join("");
   $("muc-tv").classList.toggle("an", !(window.TU_VAN||[]).length);
-  // Banner trượt
-  var BN=[["CK99","Bồn cầu 1 khối dáng hiện đại"],["LD01","Lavabo đặt bàn"],["BK990","Sale thanh lý, số lượng có hạn"],["BM005","Gạch bông gió 37 mẫu"],["CK32","Bồn cầu Vega vành Rimless"]];
-  var bn=$("banner"), bo=[], bv=0, hen;
-  BN.forEach(function(b){ var p=timSp(b[0]); if(!p||!p.anh[0]) return;
-    var d=document.createElement("div"); d.className="bn-o";
-    d.innerHTML=imgTag(p,0)+'<div class="bn-chu"><b>'+esc(b[1])+'</b>'+(giaBan(p)?'<span>Từ '+tien(giaBan(p))+'</span>':'')+'</div>';
-    d.onclick=function(){ xem(p.ma); }; bn.appendChild(d); bo.push(d); });
-  var ch=document.createElement("div"); ch.className="bn-cham"; bn.appendChild(ch);
-  bo.forEach(function(o,i){ var c=document.createElement("button"); c.setAttribute("aria-label","Ảnh "+(i+1));
-    c.onclick=function(e){ e.stopPropagation(); dat(i); chay(); }; ch.appendChild(c); });
-  function dat(i){ bv=(i+bo.length)%bo.length; bo.forEach(function(o,k){o.classList.toggle("hien",k===bv);});
-    ch.querySelectorAll("button").forEach(function(c,k){c.classList.toggle("chon",k===bv);}); }
-  function chay(){ clearInterval(hen); hen=setInterval(function(){ dat(bv+1); },5000); }
-  if(bo.length){ dat(0); chay(); var x0=null;
-    bn.addEventListener("touchstart",function(e){x0=e.touches[0].clientX;},{passive:true});
-    bn.addEventListener("touchend",function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40){ dat(bv+(dx<0?1:-1)); chay(); } x0=null; });
-  } else bn.classList.add("an");
+  dauTr=dauTrang($("banner"),{goc:"../",tim:timSp,gia:function(p){ return giaBan(p)?"Từ "+tien(giaBan(p)):""; },mo:function(p){ xem(p.ma); }});
 }
 window.guiYeuCau = function(){
   var ten=$("yc-ten").value.trim(), sdt=$("yc-sdt").value.trim(), nd=$("yc-nd").value.trim(), tb=$("yc-tb"), nut=$("yc-nut");

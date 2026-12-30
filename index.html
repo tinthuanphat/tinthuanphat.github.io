@@ -181,18 +181,6 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 .cb-chu>b{color:var(--xanh-dam);font-size:16px}
 .cb-tk{background:#fde8e8;color:var(--gia);font-size:12px;padding:2px 8px;border-radius:10px;font-weight:700}
 /* Banner trượt */
-.banner{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:21/8;background:#0d1b2a;margin-bottom:14px}
-.bn-o{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;cursor:pointer}
-.bn-o.hien{opacity:1}
-.bn-o img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 6s ease}
-.bn-o.hien img{transform:scale(1)}
-.bn-chu{position:absolute;left:0;right:0;bottom:0;padding:40px 22px 20px;background:linear-gradient(transparent,rgba(3,20,40,.82));color:#fff}
-.bn-chu b{display:block;font-size:24px;transform:translateY(14px);opacity:0;transition:all .6s .3s}
-.bn-chu span{font-size:15px;opacity:0;transition:opacity .6s .5s}
-.bn-o.hien .bn-chu b{transform:none;opacity:1}.bn-o.hien .bn-chu span{opacity:.9}
-.bn-cham{position:absolute;right:14px;bottom:12px;display:flex;gap:6px;z-index:2}
-.bn-cham button{width:9px;height:9px;border-radius:5px;border:0;background:rgba(255,255,255,.5);padding:0;cursor:pointer;transition:width .3s}
-.bn-cham button.chon{width:24px;background:#fff}
 /* Khối nổi bật có tab */
 .noi-bat-dau{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 12px}
 .noi-bat-dau h2{margin:0 10px 0 0}
@@ -278,7 +266,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
   .loc-phu select{margin-left:0}
   .hd-luoi{grid-template-columns:1fr 1fr}.hd:not(:last-child)::after{display:none}
   .xem-nhanh{display:none}
-  .banner{aspect-ratio:4/3}.bn-chu{padding-bottom:36px}.slogan{font-size:13px;padding:5px 12px;letter-spacing:0}.bn-chu b{font-size:19px}.bn-chu span{font-size:13px}
+  .slogan{font-size:13px;padding:5px 12px;letter-spacing:0}
   .bg-form{grid-template-columns:1fr}
   .ban-do{grid-template-columns:1fr}
   .noi{display:none}
@@ -292,7 +280,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 }
 @keyframes rung{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-14deg)}88%{transform:rotate(14deg)}92%{transform:rotate(-10deg)}96%{transform:rotate(8deg)}}
 @media print{
-  .loc,.noi,.lop-phu,.thanh-duoi,.len-dau,.moi-bg,.banner,.bg-khoi{display:none!important}
+  .loc,.noi,.lop-phu,.thanh-duoi,.len-dau,.moi-bg,.dt,.bg-khoi{display:none!important}
   .cho-hien{opacity:1;transform:none}
   .the{break-inside:avoid}
   body{background:#fff}
@@ -304,6 +292,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 .mo-360.tu-phoi img{object-position:50% 78%}@media(max-width:640px){.mo-360.tu-phoi{aspect-ratio:1/1;max-height:none}.mo-360.tu-phoi img{height:64%;object-position:60% 60%}.mo-360.tu-phoi div{padding-top:40px}}.mo-360 i{position:absolute;right:14px;top:14px;font-style:normal;font-weight:800;background:#ffd34d;color:#3b2a00;border-radius:16px;padding:5px 14px}
 </style>
 <link rel="stylesheet" href="hieu-ung.css">
+<link rel="stylesheet" href="dau-trang.css">
 </head>
 <body>
 
@@ -340,7 +329,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 
 <main>
   <div class="chi-home">
-  <div class="banner" id="banner"><div class="bn-cham" id="bn-cham"></div></div>
+  <div class="dt" id="banner"></div>
   <div class="cam-ket">
     <div class="ck"><span class="bieu-tuong"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#giot"/></svg></span><div><b>Men Nano kháng khuẩn</b>Chống bám bẩn, dễ vệ sinh</div></div>
     <div class="ck"><span class="bieu-tuong"><svg class="bt" aria-hidden="true"><use href="bieu-tuong.svg#baove"/></svg></span><div><b>Bảo hành chính hãng</b>Phần sứ 10 năm, phụ kiện 2 năm</div></div>
@@ -459,6 +448,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
 <script src="app/cau-hinh.js"></script>
 <script src="gia-moi.js"></script>
 <script src="hieu-ung.js"></script>
+<script src="dau-trang.js"></script>
 <script src="so-sanh.js"></script>
 <script src="chia-se.js"></script>
 <script src="xem-360.js"></script>
@@ -650,21 +640,9 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
       t.doan.map(function(d){return '<p>'+d+'</p>';}).join("")+'</div></details>';}).join("");
   if(!(window.TU_VAN||[]).length)document.getElementById("tu-van").classList.add("an");
 
-  // Banner trượt
-  var BN=[["CK99","Bồn cầu 1 khối dáng hiện đại","Men Nano kháng khuẩn, nắp êm"],["LD01","Lavabo đặt bàn","Dáng chữ nhật, men chống bám bẩn"],
-          ["BK990","Sale thanh lý","Số lượng có hạn"],["BM005","Gạch bông gió","37 mẫu cho tường rào, vách ngăn"],["CK32","Bồn cầu Vega","Vành Rimless, xả xoáy kép"]];
-  var bn=document.getElementById("banner"),bc=document.getElementById("bn-cham"),bv=0,bo=[],bt2;
-  BN.forEach(function(b){var p=SAN_PHAM.filter(function(x){return x.ma===b[0];})[0];if(!p)return;
-    var d=document.createElement("div");d.className="bn-o";var a=p.anh[0][0];
-    d.innerHTML='<img alt="'+tieuDe(p)+'" src="'+nguon(a)+'" onerror="__dp(this,\''+a+'\')"'+(bo.length?' loading="lazy"':'')+'><div class="bn-chu"><b>'+b[1]+'</b><span>'+b[2]+'<em class="bn-gia" data-ma="'+p.ma+'" style="font-style:normal">'+(p.gia?' · Từ '+tien(p.gia):'')+'</em></span></div>';
-    d.onclick=function(){mo(p);};bn.insertBefore(d,bc);bo.push(d);
-    var c=document.createElement("button");c.setAttribute("aria-label","Ảnh "+bo.length);var k=bo.length-1;c.onclick=function(e){e.stopPropagation();bDat(k);bChay();};bc.appendChild(c);});
-  function bDat(i){bv=(i+bo.length)%bo.length;bo.forEach(function(o,k){o.classList.toggle("hien",k===bv);});bc.querySelectorAll("button").forEach(function(c,k){c.classList.toggle("chon",k===bv);});}
-  function bChay(){clearInterval(bt2);bt2=setInterval(function(){bDat(bv+1);},5000);}
-  if(bo.length){bDat(0);bChay();var bx=null;
-    bn.addEventListener("touchstart",function(e){bx=e.touches[0].clientX;},{passive:true});
-    bn.addEventListener("touchend",function(e){if(bx===null)return;var dx=e.changedTouches[0].clientX-bx;if(Math.abs(dx)>40){bDat(bv+(dx<0?1:-1));bChay();}bx=null;});}
-  else bn.classList.add("an");
+  // Đầu trang sản phẩm nổi bật (dau-trang.js)
+  var dauTr=dauTrang(document.getElementById("banner"),{tim:function(ma){return SAN_PHAM.filter(function(x){return x.ma===ma;})[0];},
+    gia:function(p){return p.gia?"Từ "+tien(p.gia):"";},mo:mo});
 
   // Tin tức & khuyến mãi
   var tinLop=document.createElement("div");tinLop.className="moi-bg";tinLop.innerHTML='<div class="moi-hop tin-hop"><button class="dong-x" type="button" aria-label="Đóng">×</button><div id="tin-ct"></div></div>';
@@ -754,7 +732,7 @@ body:not(.dang-loc) .loc-phu,.dang-loc .chi-home{display:none}
   };});
 
   function veHet(){veTabs();veONhom();veNoiBat();veCombo();ve();
-    document.querySelectorAll(".bn-gia").forEach(function(e){var p=timMa(e.dataset.ma);e.textContent=p&&p.gia?" · Từ "+tien(p.gia):"";});
+    dauTr.capNhat();
     if(hien&&lop.classList.contains("mo")){var g=document.getElementById("ct-gia");g.textContent=hien.gia?"Giá lẻ: "+tien(hien.gia):"Giá: Liên hệ";g.className="gia"+(hien.gia?"":" lh");}
     window.__quan();}
   document.querySelectorAll("#o-nhom,#noi-bat-khoi,#combo-khoi,.cam-ket,#gioi-thieu").forEach(function(e){e.classList.add("cho-hien");});

@@ -102,9 +102,6 @@ h1,h2,h3,.gia,.ma,.ten-hang h1{letter-spacing:-.01em}
   .dong-x{width:44px;height:44px}
   .loc-them{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.loc-them>*{flex:none;white-space:nowrap}
   .chk{min-height:44px;display:inline-flex;align-items:center;gap:6px}.chk input{width:20px;height:20px}
-  .bn-cham{gap:0}.bn-cham button{position:relative;width:26px;height:26px;background:none}
-  .bn-cham button::before{content:"";position:absolute;left:8px;top:8px;width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);transition:all .3s}
-  .bn-cham button.chon{width:40px;background:none}.bn-cham button.chon::before{width:24px;background:#fff}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
