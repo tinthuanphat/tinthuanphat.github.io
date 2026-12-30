@@ -37,11 +37,26 @@ var A=$$(".anh2 img"), L=$$(".ds li"), phong=-1;
 L.forEach(function(l,i){ l.firstChild.onclick=function(){ if(YEN){ canh2(i/(P.length-1)); return; } var c=$("#c2"), d=c.offsetHeight-innerHeight; scrollTo({top:c.offsetTop+d*((i+.1)/(P.length-1)*.9+.05),behavior:"smooth"}); }; });
 function canh2(p){
   var q=YEN?p*(P.length-1):doan(p,.05,.95)*(P.length-1);
-  A.forEach(function(e,i){ if(!i){ e.style.transform="scale("+(1.02)+")"; return; }
+  A.forEach(function(e,i){ if(!i) return;
     var t=em2(kep((q-(i-1)-.25)/.6)), h=(100-100*t).toFixed(2)+"%";
-    e.style.transform="scale(1.02)"; e.style.visibility=t?"visible":"hidden";
+    e.style.visibility=t?"visible":"hidden";
     e.style.clipPath=i%2?"inset(0 0 0 "+h+")":"inset("+h+" 0 0 0)"; });
-  var k=Math.min(P.length-1,Math.floor(q+.45)); if(k!==phong){ phong=k; $("#xem-phong").href="phoi-canh.html?bc=CK32&pc="+P[k][0]; L.forEach(function(l,i){ l.classList.toggle("chon",i===k); }); $("#c2 .dinh").style.backgroundColor=P[k][2]; }
+  var k=Math.min(P.length-1,Math.floor(q+.45)); if(k!==phong){ phong=k; $("#xem-phong").href="phoi-canh.html?bc=CK32&pc="+P[k][0]; doiSoi(); L.forEach(function(l,i){ l.classList.toggle("chon",i===k); }); $("#c2 .dinh").style.backgroundColor=P[k][2]; }
+}
+
+/* Vòng soi: thấy trước phòng kế tiếp qua một vòng tròn. Máy tính theo chuột, điện thoại tự trôi chậm.
+   Vòng soi, câu chữ sáng dần, tiêu đề mờ rõ dần và nút hút theo chuột dựa theo công thức trong MotionSites claude-skill (MIT, Copyright (c) 2026 MotionSites). */
+var soi=new Image(), O2=$(".anh2"), CHUOT=matchMedia("(hover:hover) and (pointer:fine)").matches, sx=0, sy=0, tx=0, ty=0, dang=0, thay2=false;
+soi.className="soi"; soi.alt=""; O2.appendChild(soi); O2.insertAdjacentHTML("beforeend",'<i class="vong-soi" aria-hidden="true"></i>');
+function doiSoi(){ soi.src="../img/trai-nghiem/phong/"+P[(phong+1)%P.length][0]+".webp"; }
+function datSoi(){ O2.style.setProperty("--x",sx.toFixed(1)+"px"); O2.style.setProperty("--y",sy.toFixed(1)+"px"); }
+function duoiSoi(){ sx+=(tx-sx)*.12; sy+=(ty-sy)*.12; datSoi(); dang=Math.abs(tx-sx)+Math.abs(ty-sy)>.3?requestAnimationFrame(duoiSoi):0; }
+if(!YEN&&CHUOT){
+  O2.addEventListener("pointermove",function(e){ var k=O2.getBoundingClientRect(), moi=!O2.classList.contains("sang"); tx=e.clientX-k.left; ty=e.clientY-k.top; if(moi){ sx=tx; sy=ty; } O2.classList.add("sang"); if(!dang) dang=requestAnimationFrame(duoiSoi); });
+  O2.addEventListener("pointerleave",function(){ O2.classList.remove("sang"); });
+} else if(!YEN&&"IntersectionObserver" in window){
+  var troi=function(t){ if(!thay2) return; sx=O2.clientWidth*(.5+.42*Math.sin(t/2600)); sy=O2.clientHeight*(.5+.36*Math.cos(t/1900)); datSoi(); requestAnimationFrame(troi); };
+  new IntersectionObserver(function(v){ var t=v[v.length-1].isIntersecting; O2.classList.toggle("sang",t); if(t&&!thay2){ thay2=true; requestAnimationFrame(troi); } else thay2=t; },{threshold:.6}).observe(O2);
 }
 $("#c2 .dinh").style.transition="background-color .6s";
 
@@ -66,6 +81,20 @@ var R=$(".ray"), RA=$$(".the img");
 function canh4(p){ var d=R.scrollWidth-innerWidth, x=d*doan(p,.04,.96); R.style.transform="translate3d("+(-x)+"px,0,0)";
   RA.forEach(function(e){ var t=e.parentNode, s=(t.offsetLeft+t.offsetWidth/2-x-innerWidth/2)/innerWidth; e.style.transform="translateX("+s*-16+"%) rotate("+s*9+"deg) scale("+(1-Math.min(.18,Math.abs(s)*.2))+")"; }); }
 
+/* ----- Câu giới thiệu sáng dần từng chữ theo tay cuộn ----- */
+var CAU=$("#c5 p"), TU=[];
+[].slice.call(CAU.childNodes).forEach(function(n){ var dam=n.nodeType===1, f=document.createDocumentFragment();
+  n.textContent.split(/(\s+)/).forEach(function(t){ if(!t.trim()){ f.appendChild(document.createTextNode(t)); return; } var e=document.createElement(dam?"b":"span"); e.textContent=t; TU.push(e); f.appendChild(e); });
+  CAU.replaceChild(f,n); });
+function cau(tren,h){ var q=kep((.85*h-tren)/(.32*h+CAU.offsetHeight*.55)); TU.forEach(function(e,i){ e.style.opacity=(.16+.84*kep((q-i/TU.length*.9)/.12)).toFixed(3); }); }
+
+/* ----- Nút hút nhẹ theo chuột ----- */
+if(!YEN&&CHUOT) $$(".nut").forEach(function(b){ var o=b.parentNode, gan=false, X=0, Y1=0;
+  o.addEventListener("mousemove",function(e){ var k=b.getBoundingClientRect(), dx=e.clientX-(k.left-X+k.width/2), dy=e.clientY-(k.top-Y1+k.height/2), t=Math.abs(dx)<k.width/2+60&&Math.abs(dy)<k.height/2+50;
+    if(t){ gan=true; X=dx/5; Y1=dy/4; b.style.transition="transform .3s ease-out"; b.style.transform="translate("+X+"px,"+Y1+"px)"; } else if(gan) tha(); });
+  function tha(){ gan=false; X=Y1=0; b.style.transition="transform .6s ease-in-out"; b.style.transform=""; }
+  o.addEventListener("mouseleave",tha); });
+
 var C=[["#c1",canh1],["#c2",canh2],["#c3",canh3],["#c4",canh4]].map(function(c){return {e:$(c[0]),f:c[1],p:-1};});
 
 /* Nút và giá: hiện giá có sẵn trước, Google Sheets trả lời thì sửa lại */
@@ -84,6 +113,7 @@ function ho(t){ var dt=Math.min(50,t-truoc||16); truoc=t; ys+=(scrollY-ys)*(1-Ma
   if(ys!==scrollY) requestAnimationFrame(ho); else chay=false; }
 function hien(){ var h=$("#c1 .dinh").offsetHeight;
   C.forEach(function(c){ var o=c.e.offsetTop, d=c.e.offsetHeight-h; if(ys<o-h*1.2&&c.p===0||ys>o+d+h*1.2&&c.p===1) return; var p=kep((ys-o)/d); if(p===c.p) return; c.p=p; c.f(p); });
+  var k5=$("#c5"); if(ys>k5.offsetTop-h*1.1&&ys<k5.offsetTop+k5.offsetHeight*1.1) cau(k5.offsetTop+CAU.offsetTop-ys,h);
   $(".vach").style.transform="scaleX("+kep(ys/(doc.scrollHeight-h))+")"; }
 function goi(){ if(!chay){ chay=true; truoc=performance.now(); requestAnimationFrame(ho); } }
 addEventListener("scroll",goi,{passive:true}); addEventListener("resize",function(){ C.forEach(function(c){c.p=-1;}); hien(); });
