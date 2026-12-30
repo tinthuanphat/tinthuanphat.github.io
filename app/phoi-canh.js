@@ -208,7 +208,7 @@ function moPhong2(giu) {
 var khungNet = null, henGoc = 0, khungXoay = [], gocXoay = 0, maXoay = "", chieu = 1;
 // hàng gắn tường (lavabo treo, bồn tiểu, bồn xổm két treo): ảnh chỉ quay qua lại trước tường, không vòng ra lưng tường
 function ganTuong(ma) { return /^(LT|LV|UT|CT)/.test(ma); }
-function gocDau(ma) { return ganTuong(ma) ? 8 : ma === "CD48" || ma === "CD44" ? 20 : ma[0] === "C" || ma === "BK990" ? 1 : 0; }   // mở ở góc nghiêng giống ảnh sản phẩm để khách nhận ra mẫu ngay
+function gocDau(ma) { return ganTuong(ma) ? 8 : ma === "CD48" || ma === "CD44" ? 19 : ma[0] === "C" || ma === "BK990" ? 1 : 0; }   // mở ở góc nghiêng giống ảnh sản phẩm để khách nhận ra mẫu ngay
 function moXoay() {
   var ma = chon[goc]; if (ma === maXoay) { veLai(); return Promise.resolve(); } maXoay = ma; khungXoay = []; khungNet = null; gocXoay = gocDau(ma); chieu = 1; var xong = 0, dau = gocDau(ma);
   function tai(i) { return anh(XOAY + ma + "/" + ("0" + i).slice(-2) + ".webp").then(function (h) { if (ma !== maXoay) return; khungXoay[i] = h; xong++; $("dang").style.width = xong === SO_GOC ? "0" : xong / SO_GOC * 100 + "%"; veLai(); }); }
