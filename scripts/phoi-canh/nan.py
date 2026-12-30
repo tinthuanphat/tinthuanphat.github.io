@@ -11,6 +11,18 @@ def smax(a,b,k): return -smin(-a,-b,k)
 def noi(rows,muot=None):  # nội suy mượt các mặt cắt theo độ cao
     r=np.array(rows,float); f=PchipInterpolator(r[:,0],r[:,1:],axis=0); a,b=r[0,0],r[-1,0]; Y=np.arange(a-.05,b+.05,.0005); q=f(np.clip(Y,a,b)); q=q if b-a<.12 else gaussian_filter1d(q,(muot or(.010 if a>=0 else .006))/.0005,axis=0,mode='nearest')   # làm mượt để vệt bóng trên men không gợn sóng
     return (lambda y:np.stack([np.interp(np.clip(y,a,b),Y,q[:,i]) for i in range(q.shape[1])],-1))
+def em(rows,H):  # nắn các mặt cắt theo 1 đường cong chữ S sạch (độ cong = 1 bướu lõm + 1 bướu lồi), để vệt sáng trên men chạy liền một mạch như đồ thật
+    from scipy.optimize import least_squares
+    r=np.array(rows,float); Y=np.linspace(0,H,80); f=PchipInterpolator(r[:,0],r[:,1:],axis=0)(np.minimum(Y,r[-1,0])); R=lambda m,k:k*np.logaddexp(0,(Y-m)/k); ra=[]; sai=[]   # R: đường gãy bo tròn
+    T=np.clip((H-Y)/.02,.35,1)
+    for i in range(f.shape[1]):
+        q=f[:,i]
+        if np.ptp(q)<.004 or i==4: ra.append(q); sai.append(0); continue
+        g=lambda p:p[0]+p[1]*Y+p[2]*R(p[3]*.1,max(.008,abs(p[4])*.01))-p[5]*R(p[6]*.1,max(.008,abs(p[7])*.01)); b=None
+        for m1,m2 in((1.6,3.),(2.2,3.3),(1.2,2.6),(2.6,3.4)):
+            z=least_squares(lambda p:np.r_[(g(p)-q)*T*1000,.05*(abs(p[4])<.8),.3*p[2],.3*p[5]],[q[0],0,.5,m1,2,.5,m2,2],loss='soft_l1',f_scale=3); b=z if b is None or z.cost<b.cost else b
+        e=g(b.x); e=e if abs(e-q).max()<.005 else q; ra.append(e); sai.append(round(float(abs(e-q).max()*1000),1))
+    return [[float(y),*map(float,a)] for y,a in zip(Y[::3],np.stack(ra,1)[::3])],sai
 class O:  # lưới điểm trong một hộp
     def __init__(s,b,h): 
         s.b,s.h=b,h; s.a=[np.arange(b[2*i],b[2*i+1]+h,h,dtype=np.float32) for i in range(3)]; s.x=s.a[0][:,None,None]; s.y=s.a[1][None,:,None]; s.z=s.a[2][None,None,:]
@@ -55,12 +67,12 @@ def nut(kieu,y,z,x=0):  # nút xả mạ crôm trên nắp két
         o=O((x-.03,x+.03,y-.004,y+.014,z-.03,z+.03),.0006); de=smin(tru(o,x,y+.001,z,.0275,.006,.003),elip(o,x,y+.002,z,.0245,.0065,.0245),.003); ranh=np.abs(o.x-x-.004*np.cos(o.z*0))-.0006; de=smax(de,-smax(ranh,o.y*0+(y+.0055)-o.y,.0005),.001); return [('crom',*o.luoi(de))]
     if kieu=='bau':
         o=O((x-.036,x+.036,y-.004,y+.013,z-.024,z+.024),.0006); de=smin(tru(o,x,y+.001,z,.0335,.006,.003,rz=.0215),elip(o,x,y+.002,z,.029,.006,.0175),.002); de=smax(de,-smax(np.abs(o.x-x-.006)-.0006,(y+.005)-o.y,.0005),.001); return [('crom',*o.luoi(de))]
-    if kieu=='vuong':
-        o=O((x-.036,x+.036,y-.004,y+.013,z-.024,z+.024),.0006); de=hopbo(o,x,y+.001,z,.064,.008,.040,.0035); a=hopbo(o,x-.010,y+.0055,z,.036,.006,.030,.002); b=hopbo(o,x+.0195,y+.0055,z,.018,.006,.030,.002); return [('crom',*o.luoi(np.minimum(np.minimum(de,a),b)))]
+    if kieu=='vuong':   # nút chữ nhật nằm gần sát mặt nắp, chia 2 phím bằng một khe mảnh
+        o=O((x-.036,x+.036,y-.004,y+.010,z-.024,z+.024),.0005); de=hopbo(o,x,y+.001,z,.064,.006,.040,.0028); a=smin(hopbo(o,x-.0105,y+.0025,z,.0345,.0056,.0325,.0022),hopbo(o,x+.0185,y+.0025,z,.0205,.0056,.0325,.0022),.0004); return [('crom',*o.luoi(np.minimum(de,a)))]
 def gat(x,y,z,dai=.075,k=1):  # tay gạt mạ crôm ở mặt trước két
     o=O((x-.03,x+dai+.01,y-.03,y+.025,z-.004,z+.036),.0007); de=tru(o,x,y,z+.005,.017,.012,.004,'z'); co=tru(o,x,y,z+.014,.009,.018,.003,'z'); u=np.clip((o.x-x)/dai,0,1); can=np.sqrt(((o.y-(y-.010*u**1.5))/(.0085-.002*u))**2+((o.z-(z+.022-.003*u))/.0055)**2)-1; can=smax(can*.0055,smax(-(o.x-x+.009),o.x-x-dai,.004),.006); return [('crom',*o.luoi(smin(smin(de,co,.004),can,.005)))]
 def boncau(s):
-    L,W,H=s['kt']; h=s.get('h',.0026); o=O((0,W/2+.02,-.004,H+.02,-.006,L+.02),h); yr=s['vanh']; doc=s.get('doc',.0)   # doc: vành sau cao hơn vành trước
+    L,W,H=s['kt']; s=dict(s); s['than'],sai=em(s['than'],max(s['vanh'],.30)+.03) if s.get('em',1) else (s['than'],0); print('em lệch mm',sai); h=s.get('h',.0026); o=O((0,W/2+.02,-.004,H+.02,-.006,L+.02),h); yr=s['vanh']; doc=s.get('doc',.0)   # doc: vành sau cao hơn vành trước
     vanh=lambda oo:yr+doc*np.clip((L-.05-oo.z)/(L-.25),0,1.05)
     k=[list(q) for q in s['ket']]; roi=s.get('roi'); y0,y1=k[0][0],k[-1][0]
     if roi:
