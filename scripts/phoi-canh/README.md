@@ -6,6 +6,7 @@ Trang `app/phoi-canh.html` chỉ hiện ảnh đã kết xuất sẵn. Ảnh là
 |---|---|
 | `nan.py` | Nặn khối men sứ liền mạch (bo góc, chỗ nối trơn) rồi xuất lưới `kd/<MÃ>.npz` |
 | `maubc.py` | Dáng 14 bồn cầu, nặn theo ảnh sản phẩm trong app: mỗi mã 1 bảng thông số |
+| `dang-chot.json` | Số đo đã chồng khớp lên ảnh sản phẩm, đè lên `maubc.py`. Thêm mẫu mới: `matna.py` tách nền ảnh, ghi điểm neo vào `neo.json`, `khop.py <MÃ> <ảnh> 22` tự canh, `apkhop.py` + `chupkhop.py` + `ghepkhop.py` để so ảnh thật với khối |
 | `mauchau.py` | Dáng lavabo, bồn tiểu, bồn xổm, nặn theo ảnh sản phẩm trong app |
 | `napkhoi.py` | Đưa khối đã nặn vào phòng, gắn vật liệu men, inox, tem hiệu |
 | `xemnan.py` | Chụp thử 1 mã trên nền xám để so với ảnh trong app |
