@@ -1,0 +1,91 @@
+/* Trang chuyển động khi cuộn. Mỗi cảnh ghim màn hình, tiến độ cuộn 0..1 điều khiển toàn bộ chuyển động. */
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);}, $$=function(s){return [].slice.call(document.querySelectorAll(s));};
+var YEN=matchMedia("(prefers-reduced-motion:reduce)").matches, doc=document.documentElement;
+function kep(x){return x<0?0:x>1?1:x;}
+function doan(p,a,b){return kep((p-a)/(b-a));}              // tiến độ con trong đoạn a..b
+function hep(){return innerWidth<=820||innerWidth<innerHeight;}
+function em(x){return 1-Math.pow(1-x,3);}
+function em2(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+function tien(x){return x.toLocaleString("vi-VN")+" đ";}
+var APP=/[?&]tu=app/.test(location.search);   // mở từ app thì các nút quay về app, mở từ web thì về web
+function sp(ma){return SAN_PHAM.filter(function(p){return p.ma===ma;})[0];}
+function lienKet(ma){return APP?"./#xem="+ma:"../#"+ma;}
+
+/* ----- Cảnh 1 ----- */
+var N=24, khung=[], cv=$("#xoay"), g=cv.getContext("2d"), veGan=-1;
+function ve(i){ i=(i%N+N)%N; for(var k=0;k<N;k++){ var a=khung[(i+k)%N], b=khung[(i-k+N)%N]; a=a&&a.ok?a:b&&b.ok?b:null; if(a) break; }
+  if(!a||a===veGan) return; veGan=a; g.clearRect(0,0,cv.width,cv.height); g.drawImage(a,0,0,cv.width,cv.height); }
+function nap(i){ if(khung[i]) return; var m=new Image(); khung[i]=m; m.onload=function(){ m.ok=1; veGan=-1; ve(gocNay); }; m.src="../img/trai-nghiem/xoay/"+(i<10?"0":"")+i+".webp"; }
+var gocNay=0; nap(0); [6,12,18,3,9,15,21].forEach(nap); addEventListener("load",function(){ for(var i=0;i<N;i++) nap(i); });
+var Y=$$("#c1 .y"), moc=[[.16,.34],[.36,.54],[.56,.74]];
+function canh1(p){
+  var z=em2(doan(p,0,.16)); gocNay=Math.round(em2(doan(p,.06,.86))*N)%N; ve(gocNay);
+  cv.style.transform="translate(-50%,-50%) translateY("+(1-z)*16+"%) scale("+((hep()?1.12:1.42)-(hep()?.12:.42)*z-.12*doan(p,.8,.92))+")";
+  $("#c1 .chu-lon").style.transform="translate("+(12-24*p)+"%,-50%)";
+  var m=$(".mo-dau"),r=doan(p,.05,.15); m.style.opacity=1-r; m.style.transform="translateY("+(-60*r)+"px)"; $(".keo").style.opacity=1-doan(p,.01,.05);
+  Y.forEach(function(e,i){ var v=em(doan(p,moc[i][0],moc[i][0]+.06)), x=doan(p,moc[i][1]-.05,moc[i][1]); e.style.opacity=v*(1-x); e.style.transform="translateY("+((1-v)*50-x*50)+"px)"; });
+  var c=em(doan(p,.82,.92)); $(".gia1").style.opacity=c; $(".gia1").style.transform="translateY("+(1-c)*40+"px)"; $(".gia1").style.pointerEvents=c>.5?"auto":"none";
+}
+
+/* ----- Cảnh 2: ảnh cùng góc máy, bồn cầu đứng yên, phòng quét đổi từ trên xuống / ngang ----- */
+var P=[["thien-nhien","Gần gũi thiên nhiên","#24402c"],["dong-duong","Đông Dương","#3a2f27"],["resort","Resort thư giãn","#33302c"],["sang-trong","Sang trọng","#5a4032"],["cong-nghiep","Công nghiệp","#25282b"],["japandi","Japandi","#4b3a2c"]];
+$(".anh2").innerHTML=P.map(function(x,i){return '<img src="../img/trai-nghiem/phong/'+x[0]+'.webp" alt="Bồn cầu CK32 trong phòng tắm '+x[1]+'"'+(i?' loading="lazy"':'')+' style="z-index:'+i+'">';}).join("");
+$(".ds").innerHTML=P.map(function(x){return '<li><button type="button">'+x[1]+'</button></li>';}).join("");
+var A=$$(".anh2 img"), L=$$(".ds li"), phong=-1;
+L.forEach(function(l,i){ l.firstChild.onclick=function(){ if(YEN){ canh2(i/(P.length-1)); return; } var c=$("#c2"), d=c.offsetHeight-innerHeight; scrollTo({top:c.offsetTop+d*((i+.1)/(P.length-1)*.9+.05),behavior:"smooth"}); }; });
+function canh2(p){
+  var q=YEN?p*(P.length-1):doan(p,.05,.95)*(P.length-1);
+  A.forEach(function(e,i){ if(!i){ e.style.transform="scale("+(1.02)+")"; return; }
+    var t=em2(kep((q-(i-1)-.25)/.6)), h=(100-100*t).toFixed(2)+"%";
+    e.style.transform="scale(1.02)"; e.style.visibility=t?"visible":"hidden";
+    e.style.clipPath=i%2?"inset(0 0 0 "+h+")":"inset("+h+" 0 0 0)"; });
+  var k=Math.min(P.length-1,Math.floor(q+.45)); if(k!==phong){ phong=k; $("#xem-phong").href="phoi-canh.html?bc=CK32&pc="+P[k][0]; L.forEach(function(l,i){ l.classList.toggle("chon",i===k); }); $("#c2 .dinh").style.backgroundColor=P[k][2]; }
+}
+$("#c2 .dinh").style.transition="background-color .6s";
+
+/* ----- Cảnh 3: 25 viên bay vô ghép thành 1 m² ----- */
+var T=$(".tuong"), V=[]; function ngau(i,k){ var x=Math.sin(i*127.1+k*311.7)*43758.5453; return (x-Math.floor(x))*2-1; }
+for(var i=0;i<25;i++){ var m=document.createElement("img"); m.src="../img/trai-nghiem/BM005.webp"; m.alt=""; T.appendChild(m); var c=i%5, r=4-Math.floor(i/5); m.style.gridArea=(r+1)+"/"+(c+1);
+  V.push({e:m,x:ngau(i,1)*230-120*(c<2?1:0),y:-160-Math.abs(ngau(i,2))*330,z:300+ngau(i,3)*420,a:ngau(i,4)*200,b:ngau(i,5)*220,d:i/25}); }
+function canh3(p){
+  var n=0, w=em2(doan(p,.74,.92));
+  V.forEach(function(v){ var t=doan(p,.05+v.d*.5,.05+v.d*.5+.17), u=em(t), k=1-u; if(t>.86) n++;
+    v.e.style.opacity=kep(t*5); v.e.style.transform=k?"translate3d("+v.x*k+"%,"+v.y*k+"%,"+v.z*k+"px) rotateX("+v.a*k+"deg) rotateY("+v.b*k+"deg)":"none"; });
+  $(".dem").textContent=n; T.style.transform="translateY(-50%) rotateY("+(-22+22*em2(doan(p,.05,.85)))+"deg) rotateX("+(8-8*doan(p,.05,.85))+"deg)";
+  if(hep()) T.style.transform=T.style.transform.replace("translateY(-50%)","");
+  $(".troi").style.transform="translate(-50%,-50%) translate("+(46-34*p)+"vw,"+(46-(hep()?24:62)*em(p))+"vh)";
+  $(".kq").style.opacity=w; $(".kq").style.transform="translateY("+(1-w)*30+"px)"; $(".kq").style.pointerEvents=w>.5?"auto":"none";
+}
+
+/* ----- Cảnh 4: ảnh tách nền dùng chung với đầu trang (img/dau-trang) ----- */
+$(".cuoi").insertAdjacentHTML("beforebegin",[["CK99","Bồn cầu Lux, dáng liền khối","#2c0a1b","#8b2a55"],["LD01","Lavabo đặt bàn chữ nhật","#2e1408","#9a4d20"],["CK79","Bồn cầu Everest, nắp êm","#0a3d3f","#1f8a8c"],["BK990","Bồn cầu thanh lý, số lượng có hạn","#3a2302","#a36c0d"]]
+  .filter(function(x){return sp(x[0]);}).map(function(x){ return '<a class="the" href="'+lienKet(x[0])+'" style="--n:'+x[2]+';--s:'+x[3]+'"><img src="../img/dau-trang/'+x[0]+'.webp" alt="'+x[1]+' '+x[0]+'"><div><b>'+x[1]+'</b><span data-gia="'+x[0]+'"></span></div></a>'; }).join(""));
+var R=$(".ray"), RA=$$(".the img");
+function canh4(p){ var d=R.scrollWidth-innerWidth, x=d*doan(p,.04,.96); R.style.transform="translate3d("+(-x)+"px,0,0)";
+  RA.forEach(function(e){ var t=e.parentNode, s=(t.offsetLeft+t.offsetWidth/2-x-innerWidth/2)/innerWidth; e.style.transform="translateX("+s*-16+"%) rotate("+s*9+"deg) scale("+(1-Math.min(.18,Math.abs(s)*.2))+")"; }); }
+
+var C=[["#c1",canh1],["#c2",canh2],["#c3",canh3],["#c4",canh4]].map(function(c){return {e:$(c[0]),f:c[1],p:-1};});
+
+/* Nút và giá: hiện giá có sẵn trước, Google Sheets trả lời thì sửa lại */
+$("#ve").href=$("#ve").getAttribute(APP?"data-app":"href"); $("#xem-ck").href=lienKet("CK32"); $("#xem-gach").href=APP?"./#nhom=BONG":"../#nhom=BONG";
+$("#so-gach").textContent=SAN_PHAM.filter(function(p){return p.nhom==="BONG";}).length;
+function veGia(){
+  $$("[data-gia]").forEach(function(e){ var m=e.getAttribute("data-gia"), p=sp(m); e.textContent=(e.tagName==="SPAN"?m+(p&&p.gia?" · ":""):"")+(p&&p.gia?"Từ "+tien(p.gia):""); });
+  var g=sp("BM005"); $("#gia-m2").textContent=g&&g.gia?"1 m² từ "+tien(g.gia*(g.vienM2||25)):"";
+}
+veGia(); if(window.layGiaMoi) layGiaMoi(veGia);
+if(YEN){ doc.classList.add("yen"); canh2(0); canh3(1); ve(0); cv.style.transform="translate(-50%,-56%) scale(.86)"; return; }
+
+/* Trễ nhẹ cho mượt: tiến độ đuổi theo vị trí cuộn */
+var ys=scrollY, chay=false, truoc=0;
+function ho(t){ var dt=Math.min(50,t-truoc||16); truoc=t; ys+=(scrollY-ys)*(1-Math.exp(-dt/70)); if(Math.abs(scrollY-ys)<.4) ys=scrollY; hien();
+  if(ys!==scrollY) requestAnimationFrame(ho); else chay=false; }
+function hien(){ var h=$("#c1 .dinh").offsetHeight;
+  C.forEach(function(c){ var o=c.e.offsetTop, d=c.e.offsetHeight-h; if(ys<o-h*1.2&&c.p===0||ys>o+d+h*1.2&&c.p===1) return; var p=kep((ys-o)/d); if(p===c.p) return; c.p=p; c.f(p); });
+  $(".vach").style.transform="scaleX("+kep(ys/(doc.scrollHeight-h))+")"; }
+function goi(){ if(!chay){ chay=true; truoc=performance.now(); requestAnimationFrame(ho); } }
+addEventListener("scroll",goi,{passive:true}); addEventListener("resize",function(){ C.forEach(function(c){c.p=-1;}); hien(); });
+C.forEach(function(c){ c.f(0); }); hien();
+})();
