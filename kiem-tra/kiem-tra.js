@@ -65,10 +65,10 @@ function phai(dk, ghi) { if (!dk) throw new Error(ghi); }
     const tai = async (u) => { if (u.includes('#')) await p.goto('about:blank'); await p.goto(BASE + u, { waitUntil: 'networkidle' }); await p.waitForTimeout(300); };
     const tran = async () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-    await muc(T + 'Trang cuộn: đổi phòng, đủ 25 viên, giá và nút đúng', async () => {
+    await muc(T + 'Trang cuộn: đổi mẫu, đủ 25 viên, giá và nút đúng', async () => {
       await tai('app/trai-nghiem.html');
       const den = async (id, t) => { await p.evaluate(([id, t]) => { const e = document.getElementById(id); scrollTo({ top: e.offsetTop + (e.offsetHeight - innerHeight) * t, behavior: 'instant' }); }, [id, t]); await p.waitForTimeout(900); };
-      await den('c2', .98); phai(/pc=japandi/.test(await p.locator('#xem-phong').getAttribute('href')), 'Cuộn hết cảnh 2 mà chưa tới phòng cuối');
+      await den('c2', .98); phai(/#CK67$/.test(await p.locator('#xem-mau').getAttribute('href')), 'Cuộn hết cảnh 2 mà chưa tới mẫu cuối');
       await den('c3', 1); phai(await p.locator('.dem').textContent() === '25' && /747\.500/.test(await p.locator('#gia-m2').textContent()), 'Sai số viên hoặc giá 1 m²');
       await den('c1', 1); await p.click('#xem-ck'); await p.waitForTimeout(600); phai(/#CK32$/.test(p.url()) && await p.locator('.lop-phu.mo').count() === 1, 'Nút Xem sản phẩm không mở CK32');
     });
